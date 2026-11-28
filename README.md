@@ -11,14 +11,14 @@ Framework-agnostic JSON. Consumers map names into CSS, Swift, or other platforms
 | Path | What it is |
 |---|---|
 | `tokens.json` | Authored shared source, DTCG format |
-| `tokens/` | Export dirs: `web/`, `native/` when generators exist |
+| `tokens/` | Export dirs: `web/`, `native/`, `email/` |
 | `assets/design-tokens.svg` | The logo: one colour, shape only, paint it through a CSS mask. The same file is `public/design-tokens.svg` on efolusi.com. The marks of all Efolusi products come from `efolusi/efolusi` (`public/<product>.svg`) |
 | `docs/consumers.md` | How Meridian and Glamor use this repo |
 | `docs/motion.md` | The motion scale, its reduced-motion rule and the renames |
 | `docs/status.md` | The status layer, the brand and sand mappings, the loop durations |
 | `docs/glass.md` | The warm glass palette, `glass.strength` and the material derived from it, the fallbacks, the rules for components |
 | `docs/sizes.md` | The font size steps down to `text.4xs` and the control heights with their `-plus` steps |
-| `scripts/build.mjs` | Builds `tokens/web/` and `tokens/native/` from `tokens.json` |
+| `scripts/build.mjs` | Builds `tokens/web/`, `tokens/native/` and `tokens/email/` from `tokens.json` |
 | `scripts/check-contrast.mjs` | The contrast gate: every text and icon pair on glass against the worst backdrop, in CI |
 | `tests/` | Checks aliases, names, and that exports are up to date |
 
@@ -41,6 +41,7 @@ npm run contrast  # AA for every pair on glass, light and dark
 | `tokens/web/{colors,typography,spacing,effects}.css` | Meridian sync | Same tokens, split like Meridian's `tokens/` |
 | `tokens/web/tokens.js` | Meridian, scripts | `tokens["text-primary"]`, `modes.dark[...]` |
 | `tokens/native/GlamorTokens.swift` | Glamor | `GlamorTokens.Color.textPrimary` (values only) |
+| `tokens/email/email-tokens.json` | `@efolusi/email` (the email layout of every product) | `roles["bg-btn"].light`, `roles["bg-btn"].dark`, `size.body`, `font` |
 
 ## Ecosystem
 
