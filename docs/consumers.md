@@ -17,9 +17,11 @@ How Meridian and Glamor use this repo.
 
 Web and native tokens stay identical only if both consumers move together:
 
-1. Tag the new design-tokens version.
-2. Re-vendor it in Meridian (`node scripts/sync_tokens.mjs <tag>`) and in Glamor (set `TOKENS_VERSION` and `TOKENS_COMMIT`, run `scripts/vendor-tokens.sh`), to the same tag.
-3. Neither Meridian nor Glamor releases while it pins a different design-tokens version than the other.
+1. Set `version` in `package.json` and the top `CHANGELOG.md` heading to the same `vX.Y.Z - YYYY-MM-DD` (`npm test` checks this).
+2. Merge to main once `checks` is green.
+3. Tag the merge commit `vX.Y.Z` and publish a release whose title is the tag, `vX.Y.Z`, and nothing else. Check it with `gh release list`.
+4. Re-vendor it in Meridian (`node scripts/sync_tokens.mjs <tag>`) and in Glamor (set `TOKENS_VERSION` and `TOKENS_COMMIT`, run `scripts/vendor-tokens.sh`), to the same tag.
+5. Neither Meridian nor Glamor releases while it pins a different design-tokens version than the other.
 
 A release that renames a token (0.4.0 renamed `dur.med`, `ease.out`, `ease.in-out` and `ease.spring`) lists every old and new name in its CHANGELOG and in [motion.md](motion.md); the consumer updates its callers in its own change, with no alias.
 
