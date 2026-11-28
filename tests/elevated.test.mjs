@@ -159,5 +159,4 @@ test("docs say when to use it and the CHANGELOG lists it in v0.10.0 as a MINOR",
   assert.match(unreleased, /Semver level: MINOR\./);
   assert.match(unreleased, /surface\.elevated/);
   assert.match(unreleased, /shadow\.elevated/);
-  assert.equal(JSON.parse(read("package.json")).version, "0.10.0", "the package carries the released version");
 });

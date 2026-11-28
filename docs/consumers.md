@@ -17,9 +17,11 @@ How Meridian and Glamor use this repo.
 
 Web and native tokens stay identical only if both consumers move together:
 
-1. Tag the new design-tokens version.
-2. Re-vendor it in Meridian (`node scripts/sync_tokens.mjs <tag>`) and in Glamor (set `TOKENS_VERSION` and `TOKENS_COMMIT`, run `scripts/vendor-tokens.sh`), to the same tag.
-3. Neither Meridian nor Glamor releases while it pins a different design-tokens version than the other.
+1. Set `version` in `package.json` and the top `CHANGELOG.md` heading to the same `vX.Y.Z - YYYY-MM-DD` (`npm test` checks this).
+2. Merge to main once `checks` is green.
+3. Tag the merge commit `vX.Y.Z` and publish a release whose title is the tag, `vX.Y.Z`, and nothing else. Check it with `gh release list`.
+4. Re-vendor it in Meridian (`node scripts/sync_tokens.mjs <tag>`) and in Glamor (set `TOKENS_VERSION` and `TOKENS_COMMIT`, run `scripts/vendor-tokens.sh`), to the same tag.
+5. Neither Meridian nor Glamor releases while it pins a different design-tokens version than the other.
 
 A release that renames a token (0.4.0 renamed `dur.med`, `ease.out`, `ease.in-out` and `ease.spring`) lists every old and new name in its CHANGELOG and in [motion.md](motion.md); the consumer updates its callers in its own change, with no alias.
 
@@ -38,7 +40,7 @@ One token, one name per platform, derived by `scripts/build.mjs`:
 | `control.h-sm` | `--control-h-sm` | `GlamorTokens.Length.controlHSm` |
 | `sand.25` | `--sand-25` | `GlamorTokens.Color.sand25` |
 
-Swift groups by kind: `Color` (light/dark pair), `Length` (points), `Compact` (compact-density lengths), `Number`, `Em`, `Duration` (seconds), `Curve`. A number that differs in dark gets a second constant with `Dark` appended (`materialThickDark`). Values written as CSS math (`calc`, `min`, `max`, the glass material) stay live in CSS and are evaluated to numbers in `tokens.js` and Swift. Font stacks and box-shadows are web-only and not in Swift. A token can also be marked web-only in `tokens.json` (`"web-only": true` in its extension); `dur.long` is. The motion scale, its reduced-motion rule and the 0.4.0 renames are in [motion.md](motion.md). The font size steps and control heights are in [sizes.md](sizes.md).
+Swift groups by kind: `Color` (light/dark pair), `Length` (points), `Compact` (compact-density lengths), `Number`, `Em`, `Duration` (seconds), `Curve`. A number that differs in dark gets a second constant with `Dark` appended (`materialThickDark`). Values written as CSS math (`calc`, `min`, `max`, the glass material) stay live in CSS and are evaluated to numbers in `tokens.js` and Swift. Font stacks and box-shadows are web-only and not in Swift. A token can also be marked web-only in `tokens.json` (`"web-only": true` in its extension); none is today. The motion scale, its reduced-motion rule and the 0.4.0 renames are in [motion.md](motion.md). The font size steps and control heights are in [sizes.md](sizes.md).
 
 ## Modes
 

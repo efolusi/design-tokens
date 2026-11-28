@@ -1,0 +1,36 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { statSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+
+// DT28: output size budget in bytes. Measured at v0.10.0 (23716, 19238, 32572); each limit is that size plus 20%, rounded up
+// to 100. The last five releases grew each file by under 4% in total. Raise a limit only in the pull request that needs it.
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const LIMITS = {
+  "tokens/web/tokens.css": 28500,
+  "tokens/web/tokens.js": 23100,
+  "tokens/native/GlamorTokens.swift": 39100,
+};
+
+// One message per file over its limit; an empty list means the budget holds.
+const overBudget = (sizes, limits) =>
+  Object.entries(limits)
+    .filter(([file, limit]) => sizes[file] > limit)
+    .map(([file, limit]) => `${file} is ${sizes[file]} bytes, over its limit of ${limit}`);
+
+const sizeOf = (file) => statSync(join(ROOT, file)).size;
+const sizes = Object.fromEntries(Object.keys(LIMITS).map((f) => [f, sizeOf(f)]));
+
+test("tokens.css, tokens.js and GlamorTokens.swift stay under their size limit", () => {
+  assert.deepEqual(overBudget(sizes, LIMITS), []);
+});
+
+test("the check names a file that grows past its limit", () => {
+  const grown = { ...sizes, "tokens/web/tokens.js": LIMITS["tokens/web/tokens.js"] + 1 };
+  assert.deepEqual(overBudget(grown, LIMITS), [`tokens/web/tokens.js is ${LIMITS["tokens/web/tokens.js"] + 1} bytes, over its limit of 23100`]);
+});
+
+test("a file exactly at its limit passes", () => {
+  assert.deepEqual(overBudget({ ...sizes, "tokens/web/tokens.css": LIMITS["tokens/web/tokens.css"] }, LIMITS), []);
+});
