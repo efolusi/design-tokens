@@ -20,7 +20,7 @@ Web and native tokens stay identical only if both consumers move together:
 1. Set `version` in `package.json` and the top `CHANGELOG.md` heading to the same `vX.Y.Z - YYYY-MM-DD` (`npm test` checks this).
 2. Merge to main once `checks` is green.
 3. Release candidate: run both consumer checks against the merge commit (see [Release candidate](#release-candidate)). Fix on main and repeat while either check fails.
-4. Tag the same merge commit `vX.Y.Z` and publish a release whose title is the tag, `vX.Y.Z`, and nothing else. Check it with `gh release list`.
+4. Run `node scripts/release.mjs` on main: it checks the version, the branch, the tree, the tests and `build.mjs --check`, then prints the commands. Tag the same merge commit `vX.Y.Z` with them and publish a release whose title is the tag, `vX.Y.Z`, and nothing else. Check it with `gh release list`.
 5. Re-vendor it in Meridian (`node scripts/sync_tokens.mjs <tag>`) and in Glamor (set `TOKENS_VERSION` and `TOKENS_COMMIT`, run `scripts/vendor-tokens.sh`), to the same tag.
 6. Neither Meridian nor Glamor releases while it pins a different design-tokens version than the other.
 

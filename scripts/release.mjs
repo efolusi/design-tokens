@@ -1,0 +1,74 @@
+#!/usr/bin/env node
+// DT30: release gate. Checks, then PRINTS the tag and release commands. It never tags, pushes or publishes:
+// tagging is the coordinator's step (docs/consumers.md, "Releasing a new version").
+import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+
+export const HEADING = /^## v(\d+\.\d+\.\d+) - \d{4}-\d{2}-\d{2}$/;
+const headings = (log) => log.split("\n").filter((l) => l.startsWith("## "));
+
+// One message per problem; an empty list means the release is consistent.
+export function releaseProblems(version, log) {
+  const all = headings(log);
+  const out = all.filter((h) => !HEADING.test(h)).map((h) => `heading is not "## vX.Y.Z - YYYY-MM-DD": ${h}`);
+  const top = all[0]?.match(HEADING)?.[1];
+  if (top !== version) out.push(`package.json is ${version}, the top CHANGELOG heading is ${top}`);
+  return out;
+}
+
+// The checks that need no command run. `branch` and `status` come from git (`status` is `git status --porcelain`).
+export function gitProblems({ branch, status }) {
+  const out = [];
+  if (branch !== "main") out.push(`not on main: on ${branch || "a detached head"}`);
+  if (status.trim() !== "") out.push("the working tree is not clean");
+  return out;
+}
+
+// The body of the top CHANGELOG section, for the release notes.
+export function topNotes(log) {
+  const lines = log.split("\n");
+  const start = lines.findIndex((l) => l.startsWith("## "));
+  if (start < 0) return "";
+  const end = lines.findIndex((l, i) => i > start && l.startsWith("## "));
+  return lines.slice(start + 1, end < 0 ? undefined : end).join("\n").trim();
+}
+
+// Title and tag message are the tag, vX.Y.Z, and nothing else.
+export function releaseCommands(version, sha) {
+  const tag = `v${version}`;
+  return [
+    `git tag -a ${tag} -m ${tag} ${sha}`,
+    `git push origin ${tag}`,
+    `gh release create ${tag} --verify-tag --title ${tag} --notes "$(node scripts/release.mjs --notes)"`,
+    `gh release list`,
+  ];
+}
+
+const sh = (cmd, args) => execFileSync(cmd, args, { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+
+function main(argv) {
+  const log = readFileSync(join(ROOT, "CHANGELOG.md"), "utf8");
+  if (argv.includes("--notes")) return console.log(topNotes(log));
+  const version = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")).version;
+  const problems = [
+    ...releaseProblems(version, log),
+    ...gitProblems({ branch: sh("git", ["branch", "--show-current"]).trim(), status: sh("git", ["status", "--porcelain"]) }),
+  ];
+  if (problems.length === 0) {
+    for (const [name, cmd, args] of [["npm test", "npm", ["test"]], ["build.mjs --check", "node", ["scripts/build.mjs", "--check"]]]) {
+      try { sh(cmd, args); } catch (e) { problems.push(`${name} failed:\n${e.stdout ?? ""}${e.stderr ?? ""}`.trimEnd()); }
+    }
+  }
+  if (problems.length > 0) {
+    console.error(problems.map((p) => `- ${p}`).join("\n"));
+    process.exit(1);
+  }
+  console.log(`Checks pass for v${version}. Run these yourself (the script does not tag, push or publish):\n`);
+  console.log(releaseCommands(version, sh("git", ["rev-parse", "HEAD"]).trim()).join("\n"));
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) main(process.argv.slice(2));
