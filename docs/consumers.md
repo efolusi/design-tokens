@@ -35,7 +35,35 @@ Both consumer checks compare against a tag, not a branch, so the candidate is an
 
 Pass when both checks and both consumer runs are green. A token rename or removal that the consumer still uses fails here, before the final tag, so the fix is a new commit on main and a new `-rc.N`. The final tag goes on the same commit the candidate passed on.
 
-This is text, not a script in this repo: both checks need a consumer checkout and the network, and Glamor's is bash, so a script here would not run on every system. Meridian's `--check` already runs against its own pinned tag in its CI; this step is the one that tests the next tag.
+`node scripts/rc-check.mjs vX.Y.Z-rc.N --meridian <path> --glamor <path>` runs the table above for you (DT29). It takes the candidate tag from this checkout (it must be annotated: a lightweight tag is refused), copies each consumer checkout to a throwaway folder, lets the consumer take the candidate there, runs its own `--check`, and prints one line per consumer:
+
+```
+Meridian  PASS  sync_tokens.mjs --check on v0.11.0-rc.1 (pinned v0.10.0)
+Glamor    FAIL  taking v0.11.0-rc.1: fatal: path 'tokens/native/GlamorTokens.swift' does not exist in '...'
+```
+
+Exit 0 when both pass, 1 when one fails, 2 when it refuses (a missing checkout path, a checkout without its script, a tag that is missing or lightweight; the reason is on stderr). It needs no network: the consumers' `git ls-remote`, `git clone` and `curl` calls are pointed at this checkout, and the consumer checkouts are never changed. Glamor's script is bash, so it runs on macOS and Linux. It does not run the consumers' own builds and tests: those stay the second half of the pass rule above.
+
+A CI step is a proposal, not enabled. It would run on the rc tag push and needs both consumer repos checked out beside this one:
+
+```yaml
+on:
+  push:
+    tags: ["v*-rc.*"]
+jobs:
+  rc-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4          # this repo; the tag must be annotated
+        with: { fetch-depth: 0 }
+      - uses: actions/checkout@v4
+        with: { repository: efolusi/meridian, path: meridian }
+      - uses: actions/checkout@v4
+        with: { repository: efolusi/glamor, path: glamor }
+      - run: node scripts/rc-check.mjs "$GITHUB_REF_NAME" --meridian meridian --glamor glamor
+```
+
+The two consumer checkouts need a token that can read both repos, which `GITHUB_TOKEN` does not have across repositories; that decision and the secret are the owner's. Until then the step is run by hand.
 
 A release that renames a token (0.4.0 renamed `dur.med`, `ease.out`, `ease.in-out` and `ease.spring`) lists every old and new name in its CHANGELOG and in [motion.md](motion.md); the consumer updates its callers in its own change, with no alias.
 
