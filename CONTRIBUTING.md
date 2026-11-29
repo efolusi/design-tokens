@@ -18,6 +18,17 @@ No generator or CI gate yet. Until scripts land:
 2. Say in the PR which consumer you tested (Meridian path, Glamor path, or both).
 3. Do not invent a second vocabulary for one platform.
 
+### Workflow files
+
+When a pull request changes a file in `.github/workflows/`, run both linters over it and fix every high and medium finding:
+
+```sh
+actionlint
+zizmor --offline .github/workflows
+```
+
+They are not in CI on purpose. Each is a separate program to install (actionlint is a Go binary, zizmor is a Python or Rust tool), and this repo has no dependency tree to hang them on. What CI does check is the one rule zizmor found here (`tests/workflows.test.mjs`: no checkout keeps its token).
+
 ## Rules
 
 - Prefer additive tokens over renaming. Renames need a migration note in both consumer repos.
