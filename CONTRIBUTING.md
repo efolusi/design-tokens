@@ -31,6 +31,7 @@ They are not in CI on purpose. Each is a separate program to install (actionlint
 
 ## Rules
 
+- Every surface, text, border, accent and status colour token has a `$description` that says when to use it. `npm run build` fails without one.
 - Prefer additive tokens over renaming. Renames need a migration note in both consumer repos.
 - No secrets or `.env` files.
 - Keep Apache-2.0 unless the project relicenses.
