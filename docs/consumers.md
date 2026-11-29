@@ -20,9 +20,23 @@ Web and native tokens stay identical only if both consumers move together:
 
 1. Set `version` in `package.json` and the top `CHANGELOG.md` heading to the same `vX.Y.Z - YYYY-MM-DD` (`npm test` checks this).
 2. Merge to main once `checks` is green.
-3. Tag the merge commit `vX.Y.Z` and publish a release whose title is the tag, `vX.Y.Z`, and nothing else. Check it with `gh release list`.
-4. Re-vendor it in Meridian (`node scripts/sync_tokens.mjs <tag>`) and in Glamor (set `TOKENS_VERSION` and `TOKENS_COMMIT`, run `scripts/vendor-tokens.sh`), to the same tag.
-5. Neither Meridian nor Glamor releases while it pins a different design-tokens version than the other.
+3. Release candidate: run both consumer checks against the merge commit (see [Release candidate](#release-candidate)). Fix on main and repeat while either check fails.
+4. Tag the same merge commit `vX.Y.Z` and publish a release whose title is the tag, `vX.Y.Z`, and nothing else. Check it with `gh release list`.
+5. Re-vendor it in Meridian (`node scripts/sync_tokens.mjs <tag>`) and in Glamor (set `TOKENS_VERSION` and `TOKENS_COMMIT`, run `scripts/vendor-tokens.sh`), to the same tag.
+6. Neither Meridian nor Glamor releases while it pins a different design-tokens version than the other.
+
+### Release candidate
+
+Both consumer checks compare against a tag, not a branch, so the candidate is an annotated tag, `vX.Y.Z-rc.N`, on the merge commit, pushed and never published as a release (Glamor resolves the tag with `^{}`, which a lightweight tag fails). Run each check in a throwaway worktree of the consumer, so nothing of the consumer's main changes:
+
+| Consumer | Take the candidate | Then run |
+|---|---|---|
+| Meridian | `node scripts/sync_tokens.mjs vX.Y.Z-rc.N` | `node scripts/sync_tokens.mjs --check`, then Meridian's own test run on the new CSS |
+| Glamor | set `TOKENS_VERSION` to `vX.Y.Z-rc.N` and `TOKENS_COMMIT` to the merge commit, run `scripts/vendor-tokens.sh` | `scripts/vendor-tokens.sh --check`, then Glamor's own build and tests on the new Swift |
+
+Pass when both checks and both consumer runs are green. A token rename or removal that the consumer still uses fails here, before the final tag, so the fix is a new commit on main and a new `-rc.N`. The final tag goes on the same commit the candidate passed on.
+
+This is text, not a script in this repo: both checks need a consumer checkout and the network, and Glamor's is bash, so a script here would not run on every system. Meridian's `--check` already runs against its own pinned tag in its CI; this step is the one that tests the next tag.
 
 A release that renames a token (0.4.0 renamed `dur.med`, `ease.out`, `ease.in-out` and `ease.spring`) lists every old and new name in its CHANGELOG and in [motion.md](motion.md); the consumer updates its callers in its own change, with no alias.
 
