@@ -118,7 +118,7 @@ const numeric = (v) => (isMath(v) ? evaluate(v) : Number(String(v).replace(/px$/
 // Meridian's file split: tokens/{colors,typography,spacing,effects}.css.
 const FILE_OF = {
   typography: ["font", "leading", "tracking", "weight"],
-  spacing: ["container", "control", "icon", "radius", "sidebar", "space", "table", "tap"],
+  spacing: ["breakpoint", "container", "control", "icon", "radius", "sidebar", "space", "table", "tap"],
   effects: ["dur", "ease", "glass", "guard", "hold", "material", "motion", "opacity", "shadow", "shift", "z"],
 };
 export function cssFile(t) {

@@ -235,6 +235,10 @@ public enum GlamorTokens {
         public static let radiusFull: Double = 999.0
         public static let containerMax: Double = 1200.0
         public static let containerText: Double = 720.0
+        public static let breakpointXs: Double = 480.0
+        public static let breakpointSm: Double = 640.0
+        public static let breakpointMd: Double = 768.0
+        public static let breakpointLg: Double = 1024.0
         public static let controlHXs: Double = 24.0
         public static let controlHSm: Double = 28.0
         public static let controlHSmPlus: Double = 32.0
