@@ -27,6 +27,10 @@
   --radius-full: 999px;
   --container-max: 1200px;
   --container-text: 720px;
+  --breakpoint-xs: 480px;
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
   --control-h-xs: 24px;
   --control-h-sm: 28px;
   --control-h-sm-plus: 32px;

@@ -25,6 +25,7 @@ export function load(path = join(ROOT, "tokens.json")) {
           type: val.$type,
           value: val.$value,
           modes: val.$extensions?.[EXT]?.modes ?? {},
+          description: val.$description,
           // A token marked web-only is in the CSS and the JS, and not in Swift.
           webOnly: val.$extensions?.[EXT]?.["web-only"] === true,
         });
@@ -32,7 +33,26 @@ export function load(path = join(ROOT, "tokens.json")) {
     }
   };
   walk(doc, []);
+  const missing = descriptionProblems(tokens);
+  if (missing.length) throw new Error(`role tokens without a usable $description:\n  ${missing.join("\n  ")}`);
   return { base, modeDefs, tokens };
+}
+
+// A colour role is a surface, a text colour, a border, an accent or a status. Each says when to use it (DT36).
+// The text sizes (text.md and the like) are lengths, not roles.
+export const ROLE_GROUPS = ["surface", "text", "border", "accent", "status"];
+
+// One message per role token whose $description is missing, blank or a stub of fewer than four words.
+export function descriptionProblems(tokens) {
+  const out = [];
+  for (const t of tokens) {
+    if (!ROLE_GROUPS.includes(t.path[0]) || t.type !== "color") continue;
+    const name = t.path.join(".");
+    const text = String(t.description ?? "").trim();
+    if (!text) out.push(`${name}: no $description`);
+    else if (text.split(/\s+/).length < 4) out.push(`${name}: $description is not a sentence about when to use it: ${text}`);
+  }
+  return out;
 }
 
 // "text.primary" -> "text-primary"; "accent._" -> "accent"
@@ -118,7 +138,7 @@ const numeric = (v) => (isMath(v) ? evaluate(v) : Number(String(v).replace(/px$/
 // Meridian's file split: tokens/{colors,typography,spacing,effects}.css.
 const FILE_OF = {
   typography: ["font", "leading", "tracking", "weight"],
-  spacing: ["container", "control", "icon", "radius", "sidebar", "space", "table", "tap"],
+  spacing: ["breakpoint", "container", "control", "icon", "radius", "sidebar", "space", "table", "tap"],
   effects: ["dur", "ease", "glass", "guard", "hold", "material", "motion", "opacity", "shadow", "shift", "z"],
 };
 export function cssFile(t) {
