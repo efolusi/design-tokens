@@ -13,7 +13,7 @@ No tagged release yet. Until the first tag, only `main` is supported.
 
 This repo holds design tokens and generated platform exports. It has no hosted backend, no telemetry, and collects no data. A malicious token edit can retheme every Meridian and Glamor consumer. A compromised release pipeline could publish poisoned exports.
 
-Report privately to **hi@efolusi.com**. Do not open a public issue. Include the file, a reproduction, and impact. We read every report and answer as soon as we can.
+Report privately via [GitHub private vulnerability reporting](https://github.com/efolusi/design-tokens/security/advisories/new). If you cannot use GitHub, write to **security@efolusi.com**. Do not open a public issue. Include the file, a reproduction, and impact. We read every report and answer as soon as we can.
 
 ## Scope
 
