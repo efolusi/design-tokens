@@ -21,6 +21,7 @@ Framework-agnostic JSON. Consumers map names into CSS, Swift, or other platforms
 | `docs/breakpoints.md` | The four viewport width steps (`breakpoint.xs` to `breakpoint.lg`) and why CSS keeps the width as a literal |
 | `scripts/build.mjs` | Builds `tokens/web/`, `tokens/native/` and `tokens/email/` from `tokens.json` |
 | `scripts/check-contrast.mjs` | The contrast gate: every text and icon pair on glass against the worst backdrop, in CI |
+| `scripts/rc-check.mjs` | The release-candidate check: Meridian and Glamor each take a candidate tag and run their own `--check`, one line each |
 | `tests/` | Checks aliases, names, and that exports are up to date |
 
 ## Status

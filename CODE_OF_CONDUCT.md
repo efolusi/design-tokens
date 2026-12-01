@@ -15,6 +15,6 @@ design-tokens is a welcoming project. Participating (issues, PRs, discussions, r
 - Sustained disruption of discussions or reviews.
 
 ## Enforcement
-Report violations privately to **conduct@efolusi.com**. Maintainers will review within 7 days and may warn, remove content, or ban, in proportion to the violation. Maintainers who violate this code are held to a higher standard, not a lower one.
+Report violations privately to **hi@efolusi.com**. Maintainers will read every report, answer as soon as they can, and may warn, remove content, or ban, in proportion to the violation. Maintainers who violate this code are held to a higher standard, not a lower one.
 
 This code applies in all project spaces and when representing the project publicly.

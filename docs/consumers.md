@@ -20,8 +20,8 @@ Web and native tokens stay identical only if both consumers move together:
 
 1. Set `version` in `package.json` and the top `CHANGELOG.md` heading to the same `vX.Y.Z - YYYY-MM-DD` (`npm test` checks this).
 2. Merge to main once `checks` is green.
-3. Release candidate: run both consumer checks against the merge commit (see [Release candidate](#release-candidate)). Fix on main and repeat while either check fails.
-4. Tag the same merge commit `vX.Y.Z` and publish a release whose title is the tag, `vX.Y.Z`, and nothing else. Check it with `gh release list`.
+3. Release candidate: push the annotated tag `vX.Y.Z-rc.N` on the merge commit; CI runs both consumer checks (see [Release candidate](#release-candidate)). Fix on main and repeat while either check fails.
+4. Run `node scripts/release.mjs` on main: it checks the version, the branch, the tree, the tests and `build.mjs --check`, then prints the commands. Tag the same merge commit `vX.Y.Z` with them and publish a release whose title is the tag, `vX.Y.Z`, and nothing else. Check it with `gh release list`.
 5. Re-vendor it in Meridian (`node scripts/sync_tokens.mjs <tag>`) and in Glamor (set `TOKENS_VERSION` and `TOKENS_COMMIT`, run `scripts/vendor-tokens.sh`), to the same tag.
 6. Neither Meridian nor Glamor releases while it pins a different design-tokens version than the other.
 
@@ -36,7 +36,23 @@ Both consumer checks compare against a tag, not a branch, so the candidate is an
 
 Pass when both checks and both consumer runs are green. A token rename or removal that the consumer still uses fails here, before the final tag, so the fix is a new commit on main and a new `-rc.N`. The final tag goes on the same commit the candidate passed on.
 
-This is text, not a script in this repo: both checks need a consumer checkout and the network, and Glamor's is bash, so a script here would not run on every system. Meridian's `--check` already runs against its own pinned tag in its CI; this step is the one that tests the next tag.
+`node scripts/rc-check.mjs vX.Y.Z-rc.N --meridian <path> --glamor <path>` runs the table above for you (DT29). It takes the candidate tag from this checkout (it must be annotated: a lightweight tag is refused), copies each consumer checkout to a throwaway folder, lets the consumer take the candidate there, runs its own `--check`, and prints one line per consumer:
+
+```
+Meridian  PASS  sync_tokens.mjs --check on v0.11.0-rc.1 (pinned v0.10.0)
+Glamor    FAIL  taking v0.11.0-rc.1: fatal: path 'tokens/native/GlamorTokens.swift' does not exist in '...'
+```
+
+Exit 0 when both pass, 1 when one fails, 2 when it refuses (a missing checkout path, a checkout without its script, a tag that is missing or lightweight; the reason is on stderr). It needs no network: the consumers' `git ls-remote`, `git clone` and `curl` calls are pointed at this checkout, and the consumer checkouts are never changed. Glamor's script is bash, so it runs on macOS and Linux. It does not run the consumers' own builds and tests: those stay the second half of the pass rule above.
+
+CI runs it. [`.github/workflows/rc-check.yml`](../.github/workflows/rc-check.yml) starts on every pushed tag that matches `v*-rc.*` (or by hand from the Actions tab with the tag as input). It checks out this repo with all tags, checks out `efolusi/meridian` and `efolusi/glamor` (both public, so the default read token is enough and the workflow uses no secret), and runs `node scripts/rc-check.mjs "$tag" --meridian meridian --glamor glamor` on `ubuntu-latest`. It has `contents: read`, keeps no credentials and pushes nothing. A red run is a failed candidate: fix on main and push a new `-rc.N`.
+
+What CI does not cover (DT29 stays open for these):
+
+- Meridian's and Glamor's own test and build runs on the new CSS and Swift. Run them by hand in the throwaway worktree: they are the second half of the pass rule above.
+- A tag that CI never saw. A lightweight tag is refused with exit 2, so the run goes red; check the tag with `git cat-file -t refs/tags/vX.Y.Z-rc.N` before pushing.
+- The first real run. The workflow was checked with `actionlint` and `zizmor --offline` only; it has not run on a pushed tag yet, so the first `-rc` tag is also its test.
+- A consumer that goes private: its checkout would then need a token that can read it, and that secret is the owner's decision.
 
 A release that renames a token (0.4.0 renamed `dur.med`, `ease.out`, `ease.in-out` and `ease.spring`) lists every old and new name in its CHANGELOG and in [motion.md](motion.md); the consumer updates its callers in its own change, with no alias.
 

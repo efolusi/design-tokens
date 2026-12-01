@@ -1,0 +1,58 @@
+name: rc-check
+
+# DT29: a release candidate tag (annotated vX.Y.Z-rc.N) is taken by Meridian and Glamor
+# in throwaway copies, and each runs its own --check. See docs/consumers.md, "Release candidate".
+on:
+  push:
+    tags: ["v*-rc.*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Annotated release candidate tag already pushed to this repo, such as v0.11.0-rc.1
+        required: true
+        type: string
+
+concurrency:
+  group: rc-check-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  rc-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      RC_TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - name: Tag name is a candidate tag
+        run: |
+          case "$RC_TAG" in
+            v[0-9]*.[0-9]*.[0-9]*-rc.[0-9]*) ;;
+            *) echo "not a release candidate tag: $RC_TAG" >&2; exit 1 ;;
+          esac
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          # The candidate must stay an annotated tag, so all tags are fetched.
+          ref: refs/tags/${{ inputs.tag || github.ref_name }}
+          fetch-depth: 0
+          fetch-tags: true
+          # Nothing in this workflow pushes, so the token is not kept.
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          # Public repo: the default read token is enough, no secret.
+          repository: efolusi/meridian
+          path: meridian
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          repository: efolusi/glamor
+          path: glamor
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: node scripts/rc-check.mjs "$RC_TAG" --meridian meridian --glamor glamor
