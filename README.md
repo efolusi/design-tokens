@@ -32,7 +32,7 @@ Framework-agnostic JSON. Consumers map names into CSS, Swift, or other platforms
 Needs Node 20 or newer. No dependencies.
 
 ```bash
-npm run build   # write tokens/web/ and tokens/native/
+npm run build   # write tokens/web/, tokens/native/ and tokens/email/
 npm test        # aliases, names, stale exports, swiftc type-check
 npm run contrast  # AA for every pair on glass, light and dark
 ```

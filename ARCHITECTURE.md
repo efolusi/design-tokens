@@ -9,6 +9,7 @@ design-tokens/
 ├── tokens.json           # authored shared source (DTCG)
 ├── tokens/web/           # tokens.css, 4 split .css, tokens.js (generated)
 ├── tokens/native/        # GlamorTokens.swift (generated)
+├── tokens/email/         # email-tokens.json (generated)
 ├── docs/                 # consumers.md, motion.md, status.md, glass.md, sizes.md, breakpoints.md
 ├── scripts/              # build.mjs, check-contrast.mjs
 ├── tests/                # node --test
@@ -18,7 +19,7 @@ design-tokens/
 ## Rules
 
 1. **Root `tokens.json` is the contract.** Do not bury it under a product folder.
-2. **Keep exports shallow.** `tokens/web/` and `tokens/native/` only. No per-app nesting.
+2. **Keep exports shallow.** `tokens/web/`, `tokens/native/` and `tokens/email/` only. No per-app nesting.
 3. **Do not hand-edit generated files.** Change `tokens.json`, run `npm run build`. `npm test` fails on stale exports.
 
 ## Authored vs generated
@@ -28,6 +29,7 @@ design-tokens/
 | `tokens.json` | Authors | Source, committed |
 | `tokens/web/*` | `scripts/build.mjs` | Generated, committed |
 | `tokens/native/*` | `scripts/build.mjs` | Generated, committed |
+| `tokens/email/*` | `scripts/build.mjs` | Generated, committed |
 
 ## Consumers
 

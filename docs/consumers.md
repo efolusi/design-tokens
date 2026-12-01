@@ -6,7 +6,7 @@ How Meridian, Glamor and the email package use this repo.
 |---|---|---|---|
 | [Meridian](https://github.com/efolusi/meridian) | CSS, React, CDN / npm | `tokens.json`, `tokens/web/*.css` | `tokens/design-tokens.lock.json`; `scripts/sync_tokens.mjs --check` (upstream in CI) |
 | [Glamor](https://github.com/efolusi/glamor) | SwiftUI | `tokens/native/GlamorTokens.swift` | `TOKENS_VERSION` and `TOKENS_COMMIT` in `scripts/vendor-tokens.sh`; `--check` |
-| `@efolusi/email` (sso-cloud `packages/email`, shared by every -cloud product) | Node, TypeScript; emails cannot read CSS variables | `tokens/email/email-tokens.json` | The tag it was copied from, written beside the file; a test in that package compares the copy to the tag (MD194) |
+| `@efolusi/email` (sso-cloud `packages/email`, shared by every -cloud product) | Node, TypeScript; emails cannot read CSS variables | `tokens/email/email-tokens.json` | The tag it was copied from, written beside the file; a test in that package will compare the copy to the tag (MD194) |
 
 ## Shared rules
 

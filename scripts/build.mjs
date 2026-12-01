@@ -393,7 +393,11 @@ export function buildEmail({ tokens }) {
     return `#${[r, g, b].map((x) => x.toString(16).padStart(2, "0")).join("").toUpperCase()}`;
   };
   const roles = Object.fromEntries(EMAIL_ROLES.map(([role, key]) => [role, { token: key, light: hex(key, null), dark: hex(key, "dark") }]));
-  const size = Object.fromEntries(EMAIL_SIZES.map(([name, key]) => [name, resolve(valueIn(token(key), null), null)]));
+  const size = Object.fromEntries(EMAIL_SIZES.map(([name, key]) => {
+    const v = resolve(valueIn(token(key), null), null);
+    if (!/^\d+(\.\d+)?px$/.test(String(v))) throw new Error(`email: size ${name} (${key}) is not a plain px length: ${v}`);
+    return [name, v];
+  }));
   return `${JSON.stringify({ $generated: "Generated from tokens.json by scripts/build.mjs. Do not edit.", roles, size, font: EMAIL_FONT }, null, 2)}\n`;
 }
 
