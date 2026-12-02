@@ -1,0 +1,141 @@
+{
+  "$generated": "Generated from tokens.json by scripts/build.mjs. Do not edit.",
+  "roles": {
+    "bg-page": {
+      "token": "surface.page",
+      "light": "#FCFBF9",
+      "dark": "#1C1814"
+    },
+    "bg-card": {
+      "token": "surface.card",
+      "light": "#FFFFFF",
+      "dark": "#26201B"
+    },
+    "bd-card": {
+      "token": "border.default",
+      "light": "#EDE9E1",
+      "dark": "#3A322A"
+    },
+    "t-ink": {
+      "token": "text.primary",
+      "light": "#1E1A14",
+      "dark": "#F3EFE7"
+    },
+    "t-body": {
+      "token": "text.secondary",
+      "light": "#5A5042",
+      "dark": "#CFC6B7"
+    },
+    "t-muted": {
+      "token": "text.muted",
+      "light": "#6B624E",
+      "dark": "#A89E8D"
+    },
+    "t-link": {
+      "token": "text.link",
+      "light": "#7A4E2B",
+      "dark": "#DBA582"
+    },
+    "bg-btn": {
+      "token": "accent._",
+      "light": "#CD8F69",
+      "dark": "#CD8F69"
+    },
+    "bd-btn": {
+      "token": "accent.edge",
+      "light": "#A0693C",
+      "dark": "#CD8F69"
+    },
+    "t-btn": {
+      "token": "accent.contrast",
+      "light": "#1E1A14",
+      "dark": "#1E1A14"
+    },
+    "bg-note": {
+      "token": "accent.subtle",
+      "light": "#F4E9D2",
+      "dark": "#3A2418"
+    },
+    "bd-note": {
+      "token": "accent.subtle-border",
+      "light": "#EFCFAC",
+      "dark": "#5A3622"
+    },
+    "t-note": {
+      "token": "accent.subtle-fg",
+      "light": "#5C3A1F",
+      "dark": "#EFCFAC"
+    },
+    "bg-success": {
+      "token": "status.success.bg",
+      "light": "#EBF5EC",
+      "dark": "#1C2B1F"
+    },
+    "bd-success": {
+      "token": "status.success.border",
+      "light": "#BFE0C6",
+      "dark": "#2E4A34"
+    },
+    "t-success": {
+      "token": "status.success.text",
+      "light": "#2F7A40",
+      "dark": "#5FB86E"
+    },
+    "bg-warning": {
+      "token": "status.warning.bg",
+      "light": "#FDF3E0",
+      "dark": "#2E2413"
+    },
+    "bd-warning": {
+      "token": "status.warning.border",
+      "light": "#F3D9A8",
+      "dark": "#4A3A1D"
+    },
+    "t-warning": {
+      "token": "status.warning.text",
+      "light": "#B05109",
+      "dark": "#D9822B"
+    },
+    "bg-danger": {
+      "token": "status.danger.bg",
+      "light": "#FDEEEC",
+      "dark": "#321B18"
+    },
+    "bd-danger": {
+      "token": "status.danger.border",
+      "light": "#F5C6C0",
+      "dark": "#54291F"
+    },
+    "t-danger": {
+      "token": "status.danger.text",
+      "light": "#B91C1C",
+      "dark": "#F47765"
+    },
+    "bg-info": {
+      "token": "status.info.bg",
+      "light": "#EAF2FB",
+      "dark": "#16222F"
+    },
+    "bd-info": {
+      "token": "status.info.border",
+      "light": "#BBD5F2",
+      "dark": "#24405E"
+    },
+    "t-info": {
+      "token": "status.info.text",
+      "light": "#1F5FA8",
+      "dark": "#6FA8E6"
+    }
+  },
+  "size": {
+    "body": "16px",
+    "small": "13px",
+    "title": "26px",
+    "button": "16px",
+    "radiusCard": "16px",
+    "radiusButton": "10px",
+    "radiusNotice": "10px",
+    "tap": "44px"
+  },
+  "font": "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif"
+}

@@ -2,6 +2,7 @@
 //   tokens/web/tokens.css             CSS custom properties, same names as Meridian
 //   tokens/web/tokens.js              ES module of resolved values per mode
 //   tokens/native/GlamorTokens.swift  values only, no SwiftUI import
+//   tokens/email/email-tokens.json    resolved hex per email role, light and dark, for the email layout (DT38)
 // Usage: node scripts/build.mjs [--check]
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -357,6 +358,49 @@ ${body}
 `;
 }
 
+// ---- Email (DT38, MD159) ----
+// An email cannot read CSS variables, so the email layout gets resolved values: one JSON file, light and dark hex per role,
+// a few sizes and one font stack. The role names are the class names the layout hangs its dark rules on
+// (bg- background, bd- border, t- text). Every value is opaque hex: no alias, no alpha, no var().
+export const EMAIL_ROLES = [
+  ["bg-page", "surface.page"], ["bg-card", "surface.card"], ["bd-card", "border.default"],
+  ["t-ink", "text.primary"], ["t-body", "text.secondary"], ["t-muted", "text.muted"], ["t-link", "text.link"],
+  ["bg-btn", "accent._"], ["bd-btn", "accent.edge"], ["t-btn", "accent.contrast"],
+  ["bg-note", "accent.subtle"], ["bd-note", "accent.subtle-border"], ["t-note", "accent.subtle-fg"],
+  ["bg-success", "status.success.bg"], ["bd-success", "status.success.border"], ["t-success", "status.success.text"],
+  ["bg-warning", "status.warning.bg"], ["bd-warning", "status.warning.border"], ["t-warning", "status.warning.text"],
+  ["bg-danger", "status.danger.bg"], ["bd-danger", "status.danger.border"], ["t-danger", "status.danger.text"],
+  ["bg-info", "status.info.bg"], ["bd-info", "status.info.border"], ["t-info", "status.info.text"],
+];
+export const EMAIL_SIZES = [
+  ["body", "text.lg"], ["small", "text.sm"], ["title", "text.3xl"], ["button", "text.lg"],
+  ["radiusCard", "radius.md"], ["radiusButton", "radius.sm"], ["radiusNotice", "radius.sm"], ["tap", "tap.min"],
+];
+// Mail clients drop web fonts (SO236: no remote font), so the brand faces are not in the stack.
+export const EMAIL_FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif";
+
+export function buildEmail({ tokens }) {
+  const resolve = resolver(tokens);
+  const byKey = new Map(tokens.map((t) => [t.path.join("."), t]));
+  const token = (key) => {
+    const t = byKey.get(key);
+    if (!t) throw new Error(`email: no token ${key}`);
+    return t;
+  };
+  const hex = (key, mode) => {
+    const [r, g, b, a] = parseColor(resolve(valueIn(token(key), mode), mode));
+    if (a !== 1) throw new Error(`email: ${key} is not opaque in ${mode ?? "light"}`);
+    return `#${[r, g, b].map((x) => x.toString(16).padStart(2, "0")).join("").toUpperCase()}`;
+  };
+  const roles = Object.fromEntries(EMAIL_ROLES.map(([role, key]) => [role, { token: key, light: hex(key, null), dark: hex(key, "dark") }]));
+  const size = Object.fromEntries(EMAIL_SIZES.map(([name, key]) => {
+    const v = resolve(valueIn(token(key), null), null);
+    if (!/^\d+(\.\d+)?px$/.test(String(v))) throw new Error(`email: size ${name} (${key}) is not a plain px length: ${v}`);
+    return [name, v];
+  }));
+  return `${JSON.stringify({ $generated: "Generated from tokens.json by scripts/build.mjs. Do not edit.", roles, size, font: EMAIL_FONT }, null, 2)}\n`;
+}
+
 export const OUTPUTS = {
   "tokens/web/tokens.css": buildCss,
   "tokens/web/colors.css": part("colors"),
@@ -365,6 +409,7 @@ export const OUTPUTS = {
   "tokens/web/effects.css": part("effects"),
   "tokens/web/tokens.js": buildJs,
   "tokens/native/GlamorTokens.swift": buildSwift,
+  "tokens/email/email-tokens.json": buildEmail,
 };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

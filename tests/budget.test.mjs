@@ -11,6 +11,7 @@ const LIMITS = {
   "tokens/web/tokens.css": 28500,
   "tokens/web/tokens.js": 23100,
   "tokens/native/GlamorTokens.swift": 39100,
+  "tokens/email/email-tokens.json": 3800, // DT38: 3118 bytes at the first build, plus 20%, rounded up to 100
 };
 
 // One message per file over its limit; an empty list means the budget holds.
@@ -22,7 +23,7 @@ const overBudget = (sizes, limits) =>
 const sizeOf = (file) => statSync(join(ROOT, file)).size;
 const sizes = Object.fromEntries(Object.keys(LIMITS).map((f) => [f, sizeOf(f)]));
 
-test("tokens.css, tokens.js and GlamorTokens.swift stay under their size limit", () => {
+test("tokens.css, tokens.js, GlamorTokens.swift and email-tokens.json stay under their size limit", () => {
   assert.deepEqual(overBudget(sizes, LIMITS), []);
 });
 

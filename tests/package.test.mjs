@@ -41,7 +41,7 @@ test("the check reports a missing target", () => {
 
 test("the check reports a target that files does not cover", () => {
   const problems = exportProblems({ ...pkg, files: ["tokens.json", "tokens/native/"] }, () => true);
-  assert.equal(problems.length, 6);
+  assert.equal(problems.length, 7);
   assert.ok(problems.every((m) => m.endsWith("is not covered by files")));
   assert.ok(problems.some((m) => m.startsWith("./tokens.css:")));
 });

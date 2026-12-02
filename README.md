@@ -11,7 +11,7 @@ Framework-agnostic JSON. Consumers map names into CSS, Swift, or other platforms
 | Path | What it is |
 |---|---|
 | `tokens.json` | Authored shared source, DTCG format |
-| `tokens/` | Export dirs: `web/`, `native/` when generators exist |
+| `tokens/` | Export dirs: `web/`, `native/`, `email/` |
 | `assets/design-tokens.svg` | The logo: one colour, shape only, paint it through a CSS mask. The same file is `public/design-tokens.svg` on efolusi.com. The marks of all Efolusi products come from `efolusi/efolusi` (`public/<product>.svg`) |
 | `docs/consumers.md` | How Meridian and Glamor use this repo |
 | `docs/motion.md` | The motion scale, its reduced-motion rule and the renames |
@@ -19,7 +19,7 @@ Framework-agnostic JSON. Consumers map names into CSS, Swift, or other platforms
 | `docs/glass.md` | The warm glass palette, `glass.strength` and the material derived from it, the fallbacks, the rules for components |
 | `docs/sizes.md` | The font size steps down to `text.4xs` and the control heights with their `-plus` steps |
 | `docs/breakpoints.md` | The four viewport width steps (`breakpoint.xs` to `breakpoint.lg`) and why CSS keeps the width as a literal |
-| `scripts/build.mjs` | Builds `tokens/web/` and `tokens/native/` from `tokens.json` |
+| `scripts/build.mjs` | Builds `tokens/web/`, `tokens/native/` and `tokens/email/` from `tokens.json` |
 | `scripts/check-contrast.mjs` | The contrast gate: every text and icon pair on glass against the worst backdrop, in CI |
 | `scripts/rc-check.mjs` | The release-candidate check: Meridian and Glamor each take a candidate tag and run their own `--check`, one line each |
 | `tests/` | Checks aliases, names, and that exports are up to date |
@@ -32,7 +32,7 @@ Framework-agnostic JSON. Consumers map names into CSS, Swift, or other platforms
 Needs Node 20 or newer. No dependencies.
 
 ```bash
-npm run build   # write tokens/web/ and tokens/native/
+npm run build   # write tokens/web/, tokens/native/ and tokens/email/
 npm test        # aliases, names, stale exports, swiftc type-check
 npm run contrast  # AA for every pair on glass, light and dark
 ```
@@ -43,6 +43,7 @@ npm run contrast  # AA for every pair on glass, light and dark
 | `tokens/web/{colors,typography,spacing,effects}.css` | Meridian sync | Same tokens, split like Meridian's `tokens/` |
 | `tokens/web/tokens.js` | Meridian, scripts | `tokens["text-primary"]`, `modes.dark[...]` |
 | `tokens/native/GlamorTokens.swift` | Glamor | `GlamorTokens.Color.textPrimary` (values only) |
+| `tokens/email/email-tokens.json` | `@efolusi/email` (the email layout of every product) | `roles["bg-btn"].light`, `roles["bg-btn"].dark`, `size.body`, `font` |
 
 ## Ecosystem
 
