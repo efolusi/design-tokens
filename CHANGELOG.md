@@ -2,6 +2,16 @@
 
 Releases are tags on this repo. Consumers re-vendor to the same tag (see [docs/consumers.md](docs/consumers.md)).
 
+## v0.11.0 - 2026-12-02
+
+Semver level: MINOR. Tokens and one generated file are added; nothing is renamed, removed or changed in value, so no consumer draws anything differently.
+
+- **Breakpoints** (DT34, [docs/breakpoints.md](docs/breakpoints.md)). The group `breakpoint` has four named widths: `xs` 480 px, `sm` 640 px, `md` 768 px, `lg` 1024 px. CSS cannot read a custom property in a media query, so the values stay literal widths in CSS; `tests/breakpoints.test.mjs` fails a CSS or mode-block width that is not `min-width: W` or `max-width: W-1` of a step. The generated files gain four additive lines each: `--breakpoint-xs` to `--breakpoint-lg` in `tokens/web/spacing.css` and `tokens/web/tokens.css`, the same keys in `tokens/web/tokens.js`, and the Swift `Length` constants `breakpointXs` to `breakpointLg` in `tokens/native/GlamorTokens.swift`.
+- **Every role token has a description** (DT36). The 34 surface, text, border, accent and status role tokens carry a one-line `$description` that says when to use them. `load()` in the build throws for a role colour token with no description or fewer than four words, and `tests/descriptions.test.mjs` pins it. No value changes.
+- **Email tokens** (DT38, [docs/consumers.md](docs/consumers.md)). `tokens/email/email-tokens.json` is built from `tokens.json`: 25 roles (light and dark hex, with the token each comes from), 8 sizes and one font stack, for mail layouts that cannot read CSS variables. It is in `exports` and `files` (`@efolusi/design-tokens/email-tokens.json`) and in the size budget; `tests/email.test.mjs` checks it is current, hex only, and that every text role reads 4.5:1 on its background in both themes.
+- **Release tooling and checks** (DT26 to DT32, DT42). `scripts/release.mjs` (the gate before a tag), `scripts/rc-check.mjs` (the release-candidate check against Meridian and Glamor), tests for the exports map, size limits, version and docs tables, and the contact address `hi@efolusi.com`. Repository tooling; no token change.
+- **What a consumer does**: re-vendor to v0.11.0. Meridian: `node scripts/sync_tokens.mjs v0.11.0`, then `--check` (four new custom properties, nothing else moves). Glamor: set `TOKENS_VERSION` and `TOKENS_COMMIT`, run `scripts/vendor-tokens.sh` (four new `Length` constants; the API file gains four lines). `@efolusi/email` (the shared email layout in sso-cloud): read colours, sizes and the font stack from `tokens/email/email-tokens.json` instead of copies, and delete the copies. Not in this release: `opacity.disabled` 0.5 (DT35) and the dark `--surface-sunken` (DT37), which wait for the owner's look cards.
+
 ## v0.10.0 - 2026-11-28
 
 Semver level: MINOR. Two tokens are added; nothing is renamed or removed. Planned as v0.10.0, before Meridian 2.6.0.

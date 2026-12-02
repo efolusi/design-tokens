@@ -11,7 +11,7 @@ design-tokens/
 ├── tokens/native/        # GlamorTokens.swift (generated)
 ├── tokens/email/         # email-tokens.json (generated)
 ├── docs/                 # consumers.md, motion.md, status.md, glass.md, sizes.md, breakpoints.md
-├── scripts/              # build.mjs, check-contrast.mjs
+├── scripts/              # build.mjs, check-contrast.mjs, release.mjs, rc-check.mjs
 ├── tests/                # node --test
 └── README, ARCHITECTURE, CONTRIBUTING, SECURITY, …
 ```
@@ -33,7 +33,7 @@ design-tokens/
 
 ## Consumers
 
-- **Meridian** maps tokens into CSS custom properties and related web artifacts. Today it still vendors its own `tokens.json`.
+- **Meridian** maps tokens into CSS custom properties and related web artifacts. It vendors `tokens.json` and `tokens/web/*.css` at a tag (`tokens/design-tokens.lock.json`, `scripts/sync_tokens.mjs --check`).
 - **Glamor** maps the same roles into Swift (`K` / `MK`) and will consume `tokens/native/GlamorTokens.swift` and wrap the values in SwiftUI types.
 
 Details: [docs/consumers.md](docs/consumers.md).
