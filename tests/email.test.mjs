@@ -46,7 +46,7 @@ test("the values are the ones the sso and pay samples were built from", () => {
 // Text on what it is drawn on, at 4.5:1 in both themes. The notice roles sit on their own background; the rest on card and page.
 const PAIRS = [
   ...["t-ink", "t-body", "t-muted", "t-link"].flatMap((t) => ["bg-card", "bg-page"].map((b) => [t, b])),
-  ["t-btn", "bg-btn"], ["t-note", "bg-note"],
+  ["t-btn", "bg-btn"], ["t-note", "bg-note"], ["t-ink", "bg-note"], ["t-link", "bg-note"],
   ...["success", "warning", "danger", "info"].map((s) => [`t-${s}`, `bg-${s}`]),
 ];
 
