@@ -1,16 +1,19 @@
 # Motion
 
-The shared motion scale: durations, curves, distance steps, enter scales and holds. Web (Meridian) reads it from `tokens/web/effects.css`; native (Glamor) reads the same numbers from `tokens/native/GlamorTokens.swift`. Source: the `dur`, `ease`, `shift`, `hold` and `guard` groups and `motion.enter-scale` in `tokens.json`.
+The shared motion scale: durations, curves, distance steps, enter scales and holds. Web (Meridian) reads it from `tokens/web/effects.css`; native (Glamor) reads the same numbers from `tokens/native/GlamorTokens.swift`. Source: the `dur`, `ease`, `spring`, `shift`, `hold` and `guard` groups and `motion.enter-scale` in `tokens.json`.
 
 ## Durations
 
 | Token | CSS | Value | Use |
 |---|---|---|---|
 | `dur.fast` | `--dur-fast` | 120 ms | A symbol swap, a copied check, a hover or focus colour. Also the reduced-motion fade. |
+| `dur.hover` | `--dur-hover` | 120 ms | A hover fill or colour. An alias of `dur.fast`, so a hover is never a number of its own. |
 | `dur.base` | `--dur-base` | 200 ms | Something arriving or leaving in place: a notice, a menu, a card state. |
 | `dur.slow` | `--dur-slow` | 250 ms | A panel or drawer opening in place, and the exit of a modal. Only `dur.modal` is longer. |
 | `dur.progress` | `--dur-progress` | 250 ms | A bar moving to a new value. Use the `linear` keyword with it: a keyword has no numbers to share. |
+| `dur.indicator` | `--dur-indicator` | 300 ms | A tab, segment or selection marker travelling between two places. The one move longer than `dur.slow`, because it covers distance. Web: `ease.enter`. Native: a spring of this duration. |
 | `dur.modal` | `--dur-modal` | 400 ms | A modal, a drawer or a panel arriving. The one long duration, on web and native. |
+| `dur.spin` | `--dur-spin` | 800 ms | One turn of a rotating loading spinner, with `linear`. |
 | `dur.loop` | `--dur-loop` | 1400 ms | One turn of a looping pulse (skeleton, pending row, loader). Stopped under reduced motion, not shortened. |
 | `dur.loop-slow` | `--dur-loop-slow` | 1600 ms | One turn of a slower loop (shimmer, status ring). Use `linear` for a shimmer. |
 
@@ -20,7 +23,7 @@ All four are `cubic-bezier` with four numbers. Every enter, exit and state chang
 
 | Token | CSS | Curve | Use |
 |---|---|---|---|
-| `ease.standard` | `--ease-standard` | `.65, 0, .35, 1` | A change in place. |
+| `ease.standard` | `--ease-standard` | `.65, 0, .35, 1` | A pulse or a loop that runs both ways, such as a breathing dot. Not a state change: that takes `ease.enter` or `ease.exit`. |
 | `ease.enter` | `--ease-enter` | `.22, 1, .36, 1` | Arriving: fast start, decelerates, no overshoot. |
 | `ease.exit` | `--ease-exit` | `.22, 1, .36, 1` | Leaving: the same curve as `ease.enter`. An exit uses ease-out too. |
 | `ease.emphasised` | `--ease-emphasised` | `.3, 1.04, .35, 1` | One clear moment: a toast landing, a counter finishing. Overshoots slightly. |
@@ -62,7 +65,19 @@ The fast enter is the floor: nothing is shorter than `dur.fast`, so it exits at 
 
 - Press 0.98 and fast 120 are the house values. `motion.press` is 0.98 and `dur.fast` is 120 ms, on every control, in both libraries. A product does not pick its own press scale or hover time.
 - Ease-out for every enter, exit and state change. Loops use `linear`: a skeleton, a shimmer, a spinner.
+- A hover takes `dur.hover`, which is `dur.fast`. Web and native use the same 120 ms.
 - Springs are for things with weight, and only on native: a sheet opening, a drag settling, a slider thumb. A colour or opacity change never takes a spring. A spring has `bounce` 0.
+
+## Springs
+
+Native only. The web has no spring: it takes `ease.enter` at the same duration. A spring is written with a duration and `bounce` 0, as `Animation.spring(duration:bounce:)`.
+
+| Token | Swift | Value | Use |
+|---|---|---|---|
+| `spring.small` | `springSmall` | 0.3 s | A small swap: an icon, a switch thumb, a symbol. |
+| `spring.panel` | `springPanel` | 0.4 s | A sheet, a drawer or a panel. The duration of `dur.modal`. |
+
+A moving indicator takes a spring of `dur.indicator` (0.3 s). The springs are marked `native-only` in `tokens.json`: they are in `GlamorTokens.swift` and not in the CSS or the JS.
 
 ## Holds and delays
 
@@ -80,7 +95,7 @@ Behaviour constants, so a web skeleton and a native spinner wait the same time. 
 
 The rule every consumer follows:
 
-- `dur.base`, `dur.slow` and `dur.modal` become the `dur.fast` fade, with no travel. `shift.*` is 0 and the enter scales are 1.
+- `dur.base`, `dur.slow`, `dur.indicator` and `dur.modal` become the `dur.fast` fade, with no travel. `shift.*` is 0 and the enter scales are 1.
 - Movement, scale and blur run only under `prefers-reduced-motion: no-preference`. Under `reduce`, an enter or an exit is an opacity cross-fade. The press scale stays: it is brief feedback, not travel.
 - `dur.progress` becomes an instant jump. Shimmer and counters show the final state at once.
 - `ease.emphasised` becomes `ease.standard`: it is the one curve that overshoots, and a bounce is motion. `ease.standard`, `ease.enter` and `ease.exit` stay as they are, because none of their control points leaves the 0 to 1 range.
@@ -92,7 +107,8 @@ Web: `effects.css` swaps the tokens (durations, shifts and the curve) inside `@m
 
 - Take a duration and a curve from the tokens. A literal duration or curve in a component is a bug.
 - Animate `opacity` and `transform`. A `transition` on `width`, `height`, `top` or `left` makes the browser lay the page out on every frame.
-- Hold the motion budget: product UI never runs longer than `dur.slow`, except a modal, a drawer or a panel arriving, which takes `dur.modal`.
+- Hold the motion budget: product UI never runs longer than `dur.slow`, except a modal, a drawer or a panel arriving, which takes `dur.modal`, and a marker travelling between two places, which takes `dur.indicator`.
+- A loading spinner keeps turning under reduced motion (a frozen one reads as a hung page); every other loop stops.
 - A notice follows the rules in Notices below.
 
 ## Notices

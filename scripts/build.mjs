@@ -27,8 +27,10 @@ export function load(path = join(ROOT, "tokens.json")) {
           value: val.$value,
           modes: val.$extensions?.[EXT]?.modes ?? {},
           description: val.$description,
-          // A token marked web-only is in the CSS and the JS, and not in Swift.
+          // A token marked web-only is in the CSS and the JS, and not in Swift. One marked native-only is the other way round.
           webOnly: val.$extensions?.[EXT]?.["web-only"] === true,
+          // A token marked native-only is in Swift, and not in the CSS or the JS (the springs: the web has none).
+          nativeOnly: val.$extensions?.[EXT]?.["native-only"] === true,
         });
       } else walk(val, [...path, key]);
     }
@@ -140,7 +142,7 @@ const numeric = (v) => (isMath(v) ? evaluate(v) : Number(String(v).replace(/px$/
 const FILE_OF = {
   typography: ["font", "leading", "tracking", "weight"],
   spacing: ["breakpoint", "container", "control", "icon", "radius", "sidebar", "space", "table", "tap"],
-  effects: ["dur", "ease", "glass", "guard", "hold", "material", "motion", "opacity", "shadow", "shift", "z"],
+  effects: ["dur", "ease", "glass", "guard", "hold", "material", "motion", "opacity", "shadow", "shift", "spring", "z"],
 };
 export function cssFile(t) {
   if (t.path[0] === "text") return t.type === "color" ? "colors" : "typography";
@@ -171,6 +173,8 @@ export function changesIn(all) {
 // Mode blocks come from root $extensions: each block is a selector, optionally inside @media.
 // `declarations` (color-scheme) and `rules` (::selection) are not tokens; only files with colors get them.
 export function buildCss({ base, modeDefs, tokens, all = tokens }, { extras = true } = {}) {
+  tokens = tokens.filter((t) => !t.nativeOnly);
+  all = all.filter((t) => !t.nativeOnly);
   const changes = changesIn(all);
   const lines = (list, pick, decls) => [
     ...(extras ? Object.entries(decls ?? {}).map(([k, v]) => `${k}: ${v};`) : []),
@@ -205,6 +209,7 @@ export function buildCss({ base, modeDefs, tokens, all = tokens }, { extras = tr
 const FALLBACK = { "increased-dark": ["increased-dark", "dark"] };
 
 export function buildJs({ modeDefs, tokens }) {
+  tokens = tokens.filter((t) => !t.nativeOnly);
   const resolve = resolver(tokens);
   // Number-kind tokens (opacity, z, weight, leading) become JS numbers.
   const value = (t, mode) => {

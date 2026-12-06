@@ -341,12 +341,17 @@ public enum GlamorTokens {
     /// Durations in seconds.
     public enum Duration {
         public static let durFast: Double = 0.12
+        public static let durHover: Double = 0.12
         public static let durBase: Double = 0.2
         public static let durSlow: Double = 0.25
         public static let durProgress: Double = 0.25
+        public static let durIndicator: Double = 0.3
         public static let durModal: Double = 0.4
+        public static let durSpin: Double = 0.8
         public static let durLoop: Double = 1.4
         public static let durLoopSlow: Double = 1.6
+        public static let springSmall: Double = 0.3
+        public static let springPanel: Double = 0.4
         public static let holdSpinnerDelay: Double = 0.3
         public static let holdSpinnerMin: Double = 0.5
         public static let holdConfirm: Double = 1.5

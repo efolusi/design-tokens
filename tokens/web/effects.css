@@ -18,10 +18,13 @@
   --ease-exit: cubic-bezier(.22,1,.36,1);
   --ease-emphasised: cubic-bezier(.3,1.04,.35,1);
   --dur-fast: 120ms;
+  --dur-hover: var(--dur-fast);
   --dur-base: 200ms;
   --dur-slow: 250ms;
   --dur-progress: 250ms;
+  --dur-indicator: 300ms;
   --dur-modal: 400ms;
+  --dur-spin: 800ms;
   --dur-loop: 1400ms;
   --dur-loop-slow: 1600ms;
   --shift-sm: var(--space-1);
@@ -141,6 +144,7 @@
     --dur-base: var(--dur-fast);
     --dur-slow: var(--dur-fast);
     --dur-progress: 0ms;
+    --dur-indicator: var(--dur-fast);
     --dur-modal: var(--dur-fast);
     --shift-sm: 0;
     --shift-md: 0;
