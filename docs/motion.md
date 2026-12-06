@@ -14,8 +14,8 @@ The shared motion scale: durations, curves, distance steps, enter scales and hol
 | `dur.indicator` | `--dur-indicator` | 300 ms | A tab, segment or selection marker travelling between two places. The one move longer than `dur.slow`, because it covers distance. Web: `ease.enter`. Native: a spring of this duration. |
 | `dur.modal` | `--dur-modal` | 400 ms | A modal, a drawer or a panel arriving. The one long duration, on web and native. |
 | `dur.spin` | `--dur-spin` | 800 ms | One turn of a rotating loading spinner, with `linear`. |
-| `dur.loop` | `--dur-loop` | 1400 ms | One turn of a looping pulse (skeleton, pending row, loader). Stopped under reduced motion, not shortened. |
-| `dur.loop-slow` | `--dur-loop-slow` | 1600 ms | One turn of a slower loop (shimmer, status ring). Use `linear` for a shimmer. |
+| `dur.loop` | `--dur-loop` | 1400 ms | One turn of a looping pulse that signals loading (skeleton, pending row, loader). Keeps running under reduced motion at this duration, not shortened. |
+| `dur.loop-slow` | `--dur-loop-slow` | 1600 ms | One turn of a slower loop that signals loading (shimmer, status ring). Use `linear` for a shimmer. Under reduced motion a loading shimmer becomes an in-place pulse over this duration. |
 
 ## Curves
 
@@ -108,7 +108,7 @@ Web: `effects.css` swaps the tokens (durations, shifts and the curve) inside `@m
 - Take a duration and a curve from the tokens. A literal duration or curve in a component is a bug.
 - Animate `opacity` and `transform`. A `transition` on `width`, `height`, `top` or `left` makes the browser lay the page out on every frame.
 - Hold the motion budget: product UI never runs longer than `dur.slow`, except a modal, a drawer or a panel arriving, which takes `dur.modal`, and a marker travelling between two places, which takes `dur.indicator`.
-- A loading spinner keeps turning under reduced motion (a frozen one reads as a hung page); every other loop stops.
+- A loop that signals loading keeps running under reduced motion, at its own duration and not shortened: a spinner (`dur.spin`), a skeleton or loader pulse (`dur.loop`), a shimmer, which becomes an in-place pulse over `dur.loop-slow`. A frozen one reads as a hung page. A loop that does not signal loading (a caret, a marquee, a growing ring, a decoration) stops. Native: a loading indicator keeps running, `reduceMotion` stops the rest.
 - A notice follows the rules in Notices below.
 
 ## Notices

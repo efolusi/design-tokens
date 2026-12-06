@@ -241,6 +241,26 @@ test("the springs are native only: in Swift with bounce left to the doc, never i
   for (const m of Object.values(modes)) assert.equal(Object.keys(m).some((k) => k.startsWith("spring-")), false);
 });
 
+// DT51: a loop that signals loading keeps running under reduced motion (Meridian MD122); only the others stop.
+test("the loop tokens say a loading loop keeps running under reduced motion and a decorative one stops, in the source and the docs", () => {
+  const json = JSON.parse(read("tokens.json"));
+  for (const k of ["loop", "loop-slow"]) {
+    const text = json.dur[k].$description;
+    assert.match(text, /signals loading/, k);
+    assert.doesNotMatch(text, /loop stops under reduced motion/i, k);
+  }
+  assert.match(json.dur.loop.$description, /keeps running under reduced motion/);
+  assert.match(json.dur["loop-slow"].$description, /in-place pulse/);
+  const doc = read("docs/motion.md");
+  assert.match(doc, /\| `dur\.loop` \|[^\n]*signals loading[^\n]*Keeps running under reduced motion/);
+  assert.match(doc, /A loop that signals loading keeps running under reduced motion/);
+  assert.match(doc, /A loop that does not signal loading[^\n]*stops/);
+  assert.doesNotMatch(doc, /Stopped under reduced motion, not shortened/);
+  assert.doesNotMatch(read("docs/status.md"), /a loop is stopped under reduced motion, not shortened/);
+  // the tokens themselves stay one value: a loop is never shortened
+  for (const k of ["dur.loop", "dur.loop-slow", "dur.spin"]) assert.ok(!("reduced-motion" in token(k).modes), k);
+});
+
 test("ease.standard is for pulses and loops; a state change takes ease.enter or ease.exit", () => {
   assert.match(JSON.parse(read("tokens.json")).ease.standard.$description, /pulse or a loop/);
   assert.match(JSON.parse(read("tokens.json")).ease.standard.$description, /Not for a state change/);
