@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { load, parseColor, points, valueIn, resolver, changesIn, buildCss, cssName, swiftName } from "../scripts/build.mjs";
+import { load, parseColor, points, valueIn, resolver, changesIn, buildCss, buildJs, buildSwift, cssName, swiftName } from "../scripts/build.mjs";
 
 // DT32: table-driven tests for the exported helpers of scripts/build.mjs.
 // Each case names its input and the exact output or the exact error text.
@@ -222,6 +222,39 @@ test("load: a file without extensions has no modes and an empty base", () => {
     writeFileSync(file, JSON.stringify({ a: { b: { $type: "number", $value: 2 } } }));
     const { base, modeDefs: defs, tokens } = load(file);
     assert.deepEqual([base, defs, tokens.length], [{}, {}, 1]);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+// DT-M1: a token marked native-only is in Swift and not in the CSS or the JS (the springs).
+test("native-only: load reads the flag; the CSS and the JS leave the token out, Swift keeps it and resolves its alias", () => {
+  const dir = mkdtempSync(join(tmpdir(), "dtm1-"));
+  try {
+    const file = join(dir, "tokens.json");
+    const EXT = "com.efolusi.meridian";
+    writeFileSync(file, JSON.stringify({
+      $extensions: { [EXT]: { base: { selector: ":root" } } },
+      dur: { modal: { $type: "duration", $value: "400ms" } },
+      spring: {
+        $description: "ignored",
+        panel: { $type: "duration", $value: "{dur.modal}", $extensions: { [EXT]: { "native-only": true } } },
+        small: { $type: "duration", $value: "300ms", $extensions: { [EXT]: { "native-only": true } } },
+      },
+    }));
+    const src = load(file);
+    assert.deepEqual(src.tokens.map((t) => [t.path.join("."), t.nativeOnly, t.webOnly]), [
+      ["dur.modal", false, false],
+      ["spring.panel", true, false],
+      ["spring.small", true, false],
+    ]);
+    const css = buildCss(src);
+    assert.match(css, /--dur-modal: 400ms;/);
+    assert.doesNotMatch(css, /--spring-/);
+    assert.doesNotMatch(buildJs(src), /spring-/);
+    const swift = buildSwift(src);
+    assert.match(swift, /static let springPanel: Double = 0\.4\b/);
+    assert.match(swift, /static let springSmall: Double = 0\.3\b/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
