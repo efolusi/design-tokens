@@ -11,7 +11,7 @@ The shared motion scale: durations, curves, distance steps, enter scales and hol
 | `dur.base` | `--dur-base` | 200 ms | Something arriving or leaving in place: a notice, a menu, a card state. |
 | `dur.slow` | `--dur-slow` | 250 ms | A panel or drawer opening in place, and the exit of a modal. Only `dur.modal` is longer. |
 | `dur.progress` | `--dur-progress` | 250 ms | A bar moving to a new value. Use the `linear` keyword with it: a keyword has no numbers to share. |
-| `dur.indicator` | `--dur-indicator` | 300 ms | A tab, segment or selection marker travelling between two places. The one move longer than `dur.slow`, because it covers distance. Web: `ease.enter`. Native: a spring of this duration. |
+| `dur.indicator` | `--dur-indicator` | 300 ms | A tab, segment or selection marker travelling between two places. The one move longer than `dur.slow`, because it covers distance. Web only: `ease.enter`. Native tab and place switches are instant, so native has no indicator time. |
 | `dur.modal` | `--dur-modal` | 400 ms | A modal, a drawer or a panel arriving. The one long duration, on web and native. |
 | `dur.spin` | `--dur-spin` | 800 ms | One turn of a rotating loading spinner, with `linear`. |
 | `dur.loop` | `--dur-loop` | 1400 ms | One turn of a looping pulse that signals loading (skeleton, pending row, loader). Keeps running under reduced motion at this duration, not shortened. |
@@ -48,7 +48,7 @@ A surface that enters grows from a scale below 1. The larger the surface, the sm
 | `motion.enter-scale.sm` | `--motion-enter-scale-sm` | 0.97 | A tooltip, a dropdown. |
 | `motion.enter-scale.lg` | `--motion-enter-scale-lg` | 0.98 | A modal, a panel. |
 
-`motion.press` (0.98) and `motion.lift` (1.012) are the press and hover scales of controls, not enter scales.
+`motion.press` (0.98) and `motion.lift` (1.012) are the press and hover scales of web controls, not enter scales. Both are web only: native presses and hovers with a colour, so neither is in `GlamorTokens.swift`.
 
 ## Exit pairing
 
@@ -63,21 +63,14 @@ The fast enter is the floor: nothing is shorter than `dur.fast`, so it exits at 
 
 ## House values
 
-- Press 0.98 and fast 120 are the house values. `motion.press` is 0.98 and `dur.fast` is 120 ms, on every control, in both libraries. A product does not pick its own press scale or hover time.
+- Press 0.98 and fast 120 are the house values. `motion.press` is 0.98 on every web control and `dur.fast` is 120 ms in both libraries. Native presses with a colour. A product does not pick its own press scale or hover time.
 - Ease-out for every enter, exit and state change. Loops use `linear`: a skeleton, a shimmer, a spinner.
-- A hover takes `dur.hover`, which is `dur.fast`. Web and native use the same 120 ms.
+- On the web a hover takes `dur.hover`, which is `dur.fast`. A native hover follows the native app's own rule.
 - Springs are for things with weight, and only on native: a sheet opening, a drag settling, a slider thumb. A colour or opacity change never takes a spring. A spring has `bounce` 0.
 
 ## Springs
 
-Native only. The web has no spring: it takes `ease.enter` at the same duration. A spring is written with a duration and `bounce` 0, as `Animation.spring(duration:bounce:)`.
-
-| Token | Swift | Value | Use |
-|---|---|---|---|
-| `spring.small` | `springSmall` | 0.3 s | A small swap: an icon, a switch thumb, a symbol. |
-| `spring.panel` | `springPanel` | 0.4 s | A sheet, a drawer or a panel. The duration of `dur.modal`. |
-
-A moving indicator takes a spring of `dur.indicator` (0.3 s). The springs are marked `native-only` in `tokens.json`: they are in `GlamorTokens.swift` and not in the CSS or the JS.
+There are no spring tokens. The web has no spring: it takes `ease.enter` at the same duration. A native spring is written with the duration of the matching `dur.*` token and `bounce` 0, as `Animation.spring(duration:bounce:)`, and stays inside the native app's own limits (Glamor's `base` and `slow` are such springs).
 
 ## Holds and delays
 

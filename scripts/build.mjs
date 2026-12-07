@@ -29,7 +29,7 @@ export function load(path = join(ROOT, "tokens.json")) {
           description: val.$description,
           // A token marked web-only is in the CSS and the JS, and not in Swift. One marked native-only is the other way round.
           webOnly: val.$extensions?.[EXT]?.["web-only"] === true,
-          // A token marked native-only is in Swift, and not in the CSS or the JS (the springs: the web has none).
+          // A token marked native-only is in Swift, and not in the CSS or the JS. No token uses it today: tests/build-helpers.test.mjs keeps it working.
           nativeOnly: val.$extensions?.[EXT]?.["native-only"] === true,
         });
       } else walk(val, [...path, key]);
@@ -142,7 +142,7 @@ const numeric = (v) => (isMath(v) ? evaluate(v) : Number(String(v).replace(/px$/
 const FILE_OF = {
   typography: ["font", "leading", "tracking", "weight"],
   spacing: ["breakpoint", "container", "control", "icon", "radius", "sidebar", "space", "table", "tap"],
-  effects: ["dur", "ease", "glass", "guard", "hold", "material", "motion", "opacity", "shadow", "shift", "spring", "z"],
+  effects: ["dur", "ease", "glass", "guard", "hold", "material", "motion", "opacity", "shadow", "shift", "z"],
 };
 export function cssFile(t) {
   if (t.path[0] === "text") return t.type === "color" ? "colors" : "typography";
@@ -214,7 +214,7 @@ export function buildJs({ modeDefs, tokens }) {
   // Number-kind tokens (opacity, z, weight, leading) become JS numbers.
   const value = (t, mode) => {
     const v = resolve(valueIn(t, mode), mode);
-    if (swiftKind(t) === "Number") return numeric(v);
+    if (isNumberToken(t)) return numeric(v);
     return isMath(v) ? `${evaluate(v)}px` : v;
   };
   const base = Object.fromEntries(tokens.map((t) => [cssName(t.path), value(t, null)]));
@@ -266,11 +266,14 @@ export function points(s) {
 }
 
 // The Swift section for a token, or null when it is web-only.
+// A unitless number: a JS number, and in Swift a Number. A web-only one is still a number in the JS (motion.press).
+export const isNumberToken = (t) => ["leading", "opacity", "weight", "z"].includes(t.path[0]) || t.type === "number";
+
 export function swiftKind(t) {
   if (t.webOnly) return null;
   if (t.type === "color") return "Color";
   if (t.path[0] === "font" || t.type === "shadow") return null; // CSS font stacks and box-shadows
-  if (["leading", "opacity", "weight", "z"].includes(t.path[0]) || t.type === "number") return "Number";
+  if (isNumberToken(t)) return "Number";
   if (t.path[0] === "tracking") return "Em";
   if (t.type === "duration") return "Duration";
   if (t.type === "cubicBezier") return "Curve";

@@ -207,7 +207,8 @@ test("dur.indicator is 300 ms, the one move longer than dur.slow, and falls to t
   assert.match(css, /^  --dur-indicator: 300ms;/m);
   const block = css.match(/@media \(prefers-reduced-motion:reduce\) \{\n  :root \{\n([\s\S]*?)\n  \}\n\}/)[1];
   assert.match(block, /--dur-indicator: var\(--dur-fast\);/);
-  assert.match(swift, /static let durIndicator: Double = 0\.3\b/);
+  assert.equal(t.webOnly, true, "native tab and place switches are instant");
+  assert.doesNotMatch(swift, /durIndicator/);
   const ms = (name) => Number(token(name).value.replace("ms", ""));
   assert.ok(ms("dur.indicator") > ms("dur.slow") && ms("dur.indicator") < ms("dur.modal"));
 });
@@ -222,23 +223,23 @@ test("dur.spin is 800 ms on web and native; a loading spinner is not shortened o
   assert.match(swift, /static let durSpin: Double = 0\.8\b/);
 });
 
-test("the springs are native only: in Swift with bounce left to the doc, never in the CSS or the JS", async () => {
-  for (const name of ["spring.small", "spring.panel"]) {
+// DT52: Glamor's rule is that nothing moves longer than dur.slow and its base and slow already are bounce 0 springs, so no
+// spring token exists; press and lift are web scales, native presses with a colour.
+test("there are no spring tokens: a native spring takes a dur token and bounce 0, and no unused constant sits in Swift", () => {
+  for (const name of ["spring.small", "spring.panel"]) assert.equal(token(name), undefined, name);
+  assert.doesNotMatch(swift, /springSmall|springPanel/);
+  assert.doesNotMatch(read("docs/motion.md"), /spring\.small|spring\.panel|springSmall|springPanel/);
+});
+
+test("motion.press and motion.lift are web only: in the CSS and the JS, not in Swift", () => {
+  for (const name of ["motion.press", "motion.lift"]) {
     const t = token(name);
-    assert.ok(t, name);
-    assert.equal(t.nativeOnly, true, name);
-    assert.equal(t.webOnly, false, name);
-    assert.equal(t.type, "duration", name);
+    assert.equal(t.webOnly, true, name);
+    assert.equal(t.nativeOnly, false, name);
   }
-  assert.equal(token("spring.small").value, "300ms");
-  assert.equal(token("spring.panel").value, "{dur.modal}");
-  assert.equal(resolve(token("spring.panel").value, null), token("dur.modal").value);
-  assert.match(swift, /static let springSmall: Double = 0\.3\b/);
-  assert.match(swift, /static let springPanel: Double = 0\.4\b/);
-  for (const file of ["tokens.css", "effects.css"]) assert.doesNotMatch(read(`tokens/web/${file}`), /--spring-/, file);
-  const { tokens, modes } = await import("../tokens/web/tokens.js");
-  assert.equal(Object.keys(tokens).some((k) => k.startsWith("spring-")), false);
-  for (const m of Object.values(modes)) assert.equal(Object.keys(m).some((k) => k.startsWith("spring-")), false);
+  assert.match(css, /--motion-press: 0\.98;/);
+  assert.match(css, /--motion-lift: 1\.012;/);
+  assert.doesNotMatch(swift, /motionPress|motionLift/);
 });
 
 // DT51: a loop that signals loading keeps running under reduced motion (Meridian MD122); only the others stop.
