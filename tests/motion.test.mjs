@@ -187,7 +187,7 @@ test("the motion tokens live in effects.css and nowhere else", () => {
   for (const name of ["dur-base", "dur-modal", "ease-exit", "shift-lg", "shift-xl", "motion-enter-scale-sm", "hold-notice", "guard-click"]) assert.match(all, new RegExp(`--${name}:`), name);
 });
 
-// DT-M1 (2026-12-06 motion and feel audit): the tokens the audit found missing.
+// The tokens the motion audit found missing.
 test("a hover is dur.fast: dur.hover is an alias, so a hover is never a number of its own (120 ms, not 100 ms); it is web only", () => {
   const t = token("dur.hover");
   assert.ok(t);

@@ -229,7 +229,7 @@ test("load: a file without extensions has no modes and an empty base", () => {
 
 // motion.press and motion.lift are web only. A web-only number stays a number in the JS (it was a string before the fix).
 test("web-only: a number token is a number in the JS and out of Swift", () => {
-  const dir = mkdtempSync(join(tmpdir(), "dt52-"));
+  const dir = mkdtempSync(join(tmpdir(), "web-only-"));
   try {
     const file = join(dir, "tokens.json");
     const EXT = "com.efolusi.meridian";
