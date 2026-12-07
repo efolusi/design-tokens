@@ -2,6 +2,17 @@
 
 Releases are tags on this repo. Consumers re-vendor to the same tag (see [docs/consumers.md](docs/consumers.md)).
 
+## v0.12.0 - 2026-12-07
+
+Semver level: MINOR (version 0.x: a removal from the Swift output is a minor step). Tokens are added and three are marked web only; on the web nothing is renamed or changed in value, so no web consumer draws anything differently until it reads a new token. In the Swift output two unused constants are removed.
+
+- **Motion tokens for the web.** `dur.hover` (`--dur-hover`, an alias of `dur.fast`, 120 ms) for a hover fill or colour; `dur.indicator` (`--dur-indicator`, 300 ms, `dur.fast` under reduced motion) for a tab, segment or selection marker travelling between two places, the one move allowed longer than `dur.slow`; `dur.spin` (`--dur-spin`, 800 ms, with `linear`) for one turn of a loading spinner, which Meridian used to define itself. `dur.hover` and `dur.indicator` are web only: a native hover and a native tab switch are instant.
+- **Web only, and out of the Swift output.** `motion.press` (0.98) and `motion.lift` (1.012) keep their values in the CSS and the JS and are marked `web-only`: native presses and lifts with a colour. `GlamorTokens.Number.motionPress` and `motionLift` are removed from `GlamorTokens.swift`; Glamor's sources do not read them. `GlamorTokens.Duration.durSpin` is added.
+- **A web-only number stays a number.** A `web-only` token of a number kind came out of `tokens.js` as a string; it is a number now (a test pins it).
+- **Descriptions say what is true.** `ease.standard` is for pulses and loops that run both ways, not for a state change. `dur.loop` and `dur.loop-slow`, `docs/motion.md` and `docs/status.md` say that a loop that signals loading keeps running under reduced motion and one that only decorates stops.
+- **Menus and popovers fade in** (`docs/glass.md`). Sheets and drawers never animate opacity. Menus and popovers may: the fade is its own animation over `dur.fast` on `ease.enter`, so the panel is opaque after 120 ms while the move runs over `dur.base`. A longer fade, opacity on content that must stay readable and any entrance that ignores reduced motion stay forbidden.
+- **What a consumer does**: re-vendor to v0.12.0. Meridian: `node scripts/sync_tokens.mjs v0.12.0`, then `--check`, and delete its own `--dur-spin` from `tokens/base.css`. Glamor: set `TOKENS_VERSION` and `TOKENS_COMMIT`, run `scripts/vendor-tokens.sh`; `motionPress` and `motionLift` leave the file (search `Sources/` and `Tests/` for them first: none read them at the time of writing) and `durSpin` appears. Products take the tokens through Meridian and change nothing.
+
 ## v0.11.0 - 2026-12-02
 
 Semver level: MINOR. Tokens and one generated file are added; nothing is renamed, removed or changed in value, so no consumer draws anything differently.
