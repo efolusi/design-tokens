@@ -7,7 +7,7 @@ The shared motion scale: durations, curves, distance steps, enter scales and hol
 | Token | CSS | Value | Use |
 |---|---|---|---|
 | `dur.fast` | `--dur-fast` | 120 ms | A symbol swap, a copied check, a hover or focus colour. Also the reduced-motion fade. |
-| `dur.hover` | `--dur-hover` | 120 ms | A hover fill or colour. An alias of `dur.fast`, so a hover is never a number of its own. |
+| `dur.hover` | `--dur-hover` | 120 ms | A hover fill or colour on the web. An alias of `dur.fast`, so a hover is never a number of its own. Web only: a native hover follows the native app's own rule. |
 | `dur.base` | `--dur-base` | 200 ms | Something arriving or leaving in place: a notice, a menu, a card state. |
 | `dur.slow` | `--dur-slow` | 250 ms | A panel or drawer opening in place, and the exit of a modal. Only `dur.modal` is longer. |
 | `dur.progress` | `--dur-progress` | 250 ms | A bar moving to a new value. Use the `linear` keyword with it: a keyword has no numbers to share. |

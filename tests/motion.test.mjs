@@ -188,14 +188,15 @@ test("the motion tokens live in effects.css and nowhere else", () => {
 });
 
 // DT-M1 (2026-12-06 motion and feel audit): the tokens the audit found missing.
-test("a hover is dur.fast: dur.hover is an alias, so web and native share one number (120 ms, not 100 ms)", () => {
+test("a hover is dur.fast: dur.hover is an alias, so a hover is never a number of its own (120 ms, not 100 ms); it is web only", () => {
   const t = token("dur.hover");
   assert.ok(t);
   assert.equal(t.type, "duration");
   assert.equal(t.value, "{dur.fast}");
   assert.equal(resolve(t.value, null), token("dur.fast").value);
   assert.match(css, /^  --dur-hover: var\(--dur-fast\);/m);
-  assert.match(swift, /static let durHover: Double = 0\.12\b/);
+  assert.equal(t.webOnly, true, "a native hover follows the native app's own rule");
+  assert.doesNotMatch(swift, /durHover/);
   assert.ok(!("reduced-motion" in t.modes), "a hover colour keeps its time under reduced motion, like dur.fast");
 });
 
