@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { load, parseColor, points, valueIn, resolver, changesIn, buildCss, cssName, swiftName } from "../scripts/build.mjs";
+import { load, parseColor, points, valueIn, resolver, changesIn, buildCss, buildJs, buildSwift, cssName, swiftName } from "../scripts/build.mjs";
 
 // DT32: table-driven tests for the exported helpers of scripts/build.mjs.
 // Each case names its input and the exact output or the exact error text.
@@ -222,6 +222,25 @@ test("load: a file without extensions has no modes and an empty base", () => {
     writeFileSync(file, JSON.stringify({ a: { b: { $type: "number", $value: 2 } } }));
     const { base, modeDefs: defs, tokens } = load(file);
     assert.deepEqual([base, defs, tokens.length], [{}, {}, 1]);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+// motion.press and motion.lift are web only. A web-only number stays a number in the JS (it was a string before the fix).
+test("web-only: a number token is a number in the JS and out of Swift", () => {
+  const dir = mkdtempSync(join(tmpdir(), "web-only-"));
+  try {
+    const file = join(dir, "tokens.json");
+    const EXT = "com.efolusi.meridian";
+    writeFileSync(file, JSON.stringify({
+      $extensions: { [EXT]: { base: { selector: ":root" } } },
+      motion: { press: { $type: "number", $value: "0.98", $extensions: { [EXT]: { "web-only": true } } } },
+    }));
+    const src = load(file);
+    assert.match(buildJs(src), /"motion-press": 0\.98\b/);
+    assert.match(buildCss(src), /--motion-press: 0\.98;/);
+    assert.doesNotMatch(buildSwift(src), /motionPress/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

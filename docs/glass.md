@@ -98,7 +98,7 @@ Forced colours are the component's job (Meridian): system colours, no blur, and 
 
 - Blur only what content scrolls under: bars, toolbars, the tab bar, sheets, popovers. Cards and panels use `material.regular` without a backdrop blur.
 - At most four blurred surfaces on screen. Never nest a blurred surface in another: the outer one becomes the backdrop root and the inner one blurs nothing.
-- Sheets and popovers never animate their opacity. An opacity entrance shows the text behind them for the length of the animation. Enter by transform only.
+- Sheets and drawers never animate their opacity. An opacity entrance shows the text behind them for the length of the animation. Enter by transform only. Menus and popovers are the exception: they fade in as they move, and the fade is bounded. Its own animation runs over `dur.fast` on `ease.enter`, so the panel is opaque after 120 ms while the move runs over `dur.base`. A fade longer than `dur.fast`, an opacity change on content that must stay readable (the text inside the panel, a sheet, a drawer) and any entrance that ignores reduced motion stay forbidden. Under reduced motion they cross-fade over `dur.fast`.
 - Only `text.primary` sits on chrome glass; `text.secondary` sits on clear and thick glass, where the gate below proves it.
 - No coloured glow (owner, 2026-11-22: the shadow under the orange buttons looked too big). A filled button (accent, brand band, danger) has a contact shadow only: at most 3px offset and 8px blur, its coloured part at most 0.16 alpha; hover adds at most 2px of blur; in dark no coloured shadow at all. Glass bars and sheets use the neutral shadow scale.
 - Decorative text added in CSS gets empty alt text (`content: "On" / ""`).

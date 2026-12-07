@@ -55,4 +55,4 @@ Added: `border.hover`, `surface.track`, `surface.brand-hover`, `text.disabled`, 
 
 ## Loop durations
 
-`dur.loop` (1400 ms) and `dur.loop-slow` (1600 ms) are one turn of a looping animation: a skeleton pulse, a pending row, a shimmer, a status ring. They are in CSS, JS and Swift. Unlike other durations they have no reduced-motion value, because a loop is stopped under reduced motion, not shortened: the consumer removes the animation inside `prefers-reduced-motion: reduce` (Glamor: `reduceMotion`).
+`dur.loop` (1400 ms) and `dur.loop-slow` (1600 ms) are one turn of a looping animation: a skeleton pulse, a pending row, a shimmer, a status ring. They are in CSS, JS and Swift. Unlike other durations they have no reduced-motion value, because a loop is never shortened. A loop that signals loading (a skeleton, a pending row, a loader) keeps running under reduced motion, since a frozen one reads as a hung page; a shimmer sweep becomes an in-place pulse over `dur.loop-slow`. A loop that does not signal loading stops: the consumer removes the animation inside `prefers-reduced-motion: reduce` (Glamor: `reduceMotion`).

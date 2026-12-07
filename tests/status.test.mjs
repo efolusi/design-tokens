@@ -136,7 +136,7 @@ test("loop durations: 1.4 s and 1.6 s, durations, in CSS, JS and Swift, with no 
   assert.equal(ms("dur.loop-slow"), 1600);
   for (const k of ["dur.loop", "dur.loop-slow"]) {
     assert.equal(byKey.get(k).type, "duration", k);
-    assert.ok(!("reduced-motion" in byKey.get(k).modes), `${k}: a loop stops under reduced motion, it is not shortened`);
+    assert.ok(!("reduced-motion" in byKey.get(k).modes), `${k}: a loop is never shortened under reduced motion`);
   }
   const css = readFileSync(join(ROOT, "tokens/web/effects.css"), "utf8");
   const swift = readFileSync(join(ROOT, "tokens/native/GlamorTokens.swift"), "utf8");

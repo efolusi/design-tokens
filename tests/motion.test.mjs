@@ -187,6 +187,88 @@ test("the motion tokens live in effects.css and nowhere else", () => {
   for (const name of ["dur-base", "dur-modal", "ease-exit", "shift-lg", "shift-xl", "motion-enter-scale-sm", "hold-notice", "guard-click"]) assert.match(all, new RegExp(`--${name}:`), name);
 });
 
+// The tokens the motion audit found missing.
+test("a hover is dur.fast: dur.hover is an alias, so a hover is never a number of its own (120 ms, not 100 ms); it is web only", () => {
+  const t = token("dur.hover");
+  assert.ok(t);
+  assert.equal(t.type, "duration");
+  assert.equal(t.value, "{dur.fast}");
+  assert.equal(resolve(t.value, null), token("dur.fast").value);
+  assert.match(css, /^  --dur-hover: var\(--dur-fast\);/m);
+  assert.equal(t.webOnly, true, "a native hover follows the native app's own rule");
+  assert.doesNotMatch(swift, /durHover/);
+  assert.ok(!("reduced-motion" in t.modes), "a hover colour keeps its time under reduced motion, like dur.fast");
+});
+
+test("dur.indicator is 300 ms, the one move longer than dur.slow, and falls to the fast fade under reduced motion", () => {
+  const t = token("dur.indicator");
+  assert.equal(t.value, "300ms");
+  assert.equal(t.type, "duration");
+  assert.equal(t.modes["reduced-motion"], "{dur.fast}");
+  assert.match(css, /^  --dur-indicator: 300ms;/m);
+  const block = css.match(/@media \(prefers-reduced-motion:reduce\) \{\n  :root \{\n([\s\S]*?)\n  \}\n\}/)[1];
+  assert.match(block, /--dur-indicator: var\(--dur-fast\);/);
+  assert.equal(t.webOnly, true, "native tab and place switches are instant");
+  assert.doesNotMatch(swift, /durIndicator/);
+  const ms = (name) => Number(token(name).value.replace("ms", ""));
+  assert.ok(ms("dur.indicator") > ms("dur.slow") && ms("dur.indicator") < ms("dur.modal"));
+});
+
+test("dur.spin is 800 ms on web and native; a loading spinner is not shortened or stopped by the token", () => {
+  const t = token("dur.spin");
+  assert.equal(t.value, "800ms");
+  assert.equal(t.type, "duration");
+  assert.ok(!("reduced-motion" in t.modes));
+  assert.equal(t.webOnly, false);
+  assert.match(css, /^  --dur-spin: 800ms;/m);
+  assert.match(swift, /static let durSpin: Double = 0\.8\b/);
+});
+
+// Native motion keeps its own rule: nothing moves longer than dur.slow, and its base and slow already are bounce 0 springs, so no
+// spring token exists; press and lift are web scales, native presses with a colour.
+test("there are no spring tokens: a native spring takes a dur token and bounce 0, and no unused constant sits in Swift", () => {
+  for (const name of ["spring.small", "spring.panel"]) assert.equal(token(name), undefined, name);
+  assert.doesNotMatch(swift, /springSmall|springPanel/);
+  assert.doesNotMatch(read("docs/motion.md"), /spring\.small|spring\.panel|springSmall|springPanel/);
+  assert.doesNotMatch(read("docs/motion.md"), /`spring`/, "the source has no spring group");
+});
+
+test("motion.press and motion.lift are web only: in the CSS and the JS, not in Swift", () => {
+  for (const name of ["motion.press", "motion.lift"]) {
+    const t = token(name);
+    assert.equal(t.webOnly, true, name);
+  }
+  assert.match(css, /--motion-press: 0\.98;/);
+  assert.match(css, /--motion-lift: 1\.012;/);
+  assert.doesNotMatch(swift, /motionPress|motionLift/);
+});
+
+// A loop that signals loading keeps running under reduced motion (a frozen spinner reads as a hung page); only the others stop.
+test("the loop tokens say a loading loop keeps running under reduced motion and a decorative one stops, in the source and the docs", () => {
+  const json = JSON.parse(read("tokens.json"));
+  for (const k of ["loop", "loop-slow"]) {
+    const text = json.dur[k].$description;
+    assert.match(text, /signals loading/, k);
+    assert.doesNotMatch(text, /loop stops under reduced motion/i, k);
+  }
+  assert.match(json.dur.loop.$description, /keeps running under reduced motion/);
+  assert.match(json.dur["loop-slow"].$description, /in-place pulse/);
+  const doc = read("docs/motion.md");
+  assert.match(doc, /\| `dur\.loop` \|[^\n]*signals loading[^\n]*Keeps running under reduced motion/);
+  assert.match(doc, /A loop that signals loading keeps running under reduced motion/);
+  assert.match(doc, /A loop that does not signal loading[^\n]*stops/);
+  assert.doesNotMatch(doc, /Stopped under reduced motion, not shortened/);
+  assert.doesNotMatch(read("docs/status.md"), /a loop is stopped under reduced motion, not shortened/);
+  // the tokens themselves stay one value: a loop is never shortened
+  for (const k of ["dur.loop", "dur.loop-slow", "dur.spin"]) assert.ok(!("reduced-motion" in token(k).modes), k);
+});
+
+test("ease.standard is for pulses and loops; a state change takes ease.enter or ease.exit", () => {
+  assert.match(JSON.parse(read("tokens.json")).ease.standard.$description, /pulse or a loop/);
+  assert.match(JSON.parse(read("tokens.json")).ease.standard.$description, /Not for a state change/);
+  assert.match(read("docs/motion.md"), /`ease\.standard`[^\n]*pulse or a loop/);
+});
+
 test("generated outputs are fresh (rebuild with npm run build)", () => {
   for (const [file, build] of Object.entries(OUTPUTS)) assert.equal(read(file), build(src), file);
   assert.equal(buildCss(src).includes("prefers-reduced-motion"), true);

@@ -209,7 +209,7 @@ export function buildJs({ modeDefs, tokens }) {
   // Number-kind tokens (opacity, z, weight, leading) become JS numbers.
   const value = (t, mode) => {
     const v = resolve(valueIn(t, mode), mode);
-    if (swiftKind(t) === "Number") return numeric(v);
+    if (isNumberToken(t)) return numeric(v);
     return isMath(v) ? `${evaluate(v)}px` : v;
   };
   const base = Object.fromEntries(tokens.map((t) => [cssName(t.path), value(t, null)]));
@@ -261,11 +261,14 @@ export function points(s) {
 }
 
 // The Swift section for a token, or null when it is web-only.
+// A unitless number: a JS number, and in Swift a Number. A web-only one is still a number in the JS (motion.press).
+export const isNumberToken = (t) => ["leading", "opacity", "weight", "z"].includes(t.path[0]) || t.type === "number";
+
 export function swiftKind(t) {
   if (t.webOnly) return null;
   if (t.type === "color") return "Color";
   if (t.path[0] === "font" || t.type === "shadow") return null; // CSS font stacks and box-shadows
-  if (["leading", "opacity", "weight", "z"].includes(t.path[0]) || t.type === "number") return "Number";
+  if (isNumberToken(t)) return "Number";
   if (t.path[0] === "tracking") return "Em";
   if (t.type === "duration") return "Duration";
   if (t.type === "cubicBezier") return "Curve";
