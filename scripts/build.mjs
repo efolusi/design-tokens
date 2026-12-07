@@ -27,10 +27,8 @@ export function load(path = join(ROOT, "tokens.json")) {
           value: val.$value,
           modes: val.$extensions?.[EXT]?.modes ?? {},
           description: val.$description,
-          // A token marked web-only is in the CSS and the JS, and not in Swift. One marked native-only is the other way round.
+          // A token marked web-only is in the CSS and the JS, and not in Swift.
           webOnly: val.$extensions?.[EXT]?.["web-only"] === true,
-          // A token marked native-only is in Swift, and not in the CSS or the JS. No token uses it today: tests/build-helpers.test.mjs keeps it working.
-          nativeOnly: val.$extensions?.[EXT]?.["native-only"] === true,
         });
       } else walk(val, [...path, key]);
     }
@@ -173,8 +171,6 @@ export function changesIn(all) {
 // Mode blocks come from root $extensions: each block is a selector, optionally inside @media.
 // `declarations` (color-scheme) and `rules` (::selection) are not tokens; only files with colors get them.
 export function buildCss({ base, modeDefs, tokens, all = tokens }, { extras = true } = {}) {
-  tokens = tokens.filter((t) => !t.nativeOnly);
-  all = all.filter((t) => !t.nativeOnly);
   const changes = changesIn(all);
   const lines = (list, pick, decls) => [
     ...(extras ? Object.entries(decls ?? {}).map(([k, v]) => `${k}: ${v};`) : []),
@@ -209,7 +205,6 @@ export function buildCss({ base, modeDefs, tokens, all = tokens }, { extras = tr
 const FALLBACK = { "increased-dark": ["increased-dark", "dark"] };
 
 export function buildJs({ modeDefs, tokens }) {
-  tokens = tokens.filter((t) => !t.nativeOnly);
   const resolve = resolver(tokens);
   // Number-kind tokens (opacity, z, weight, leading) become JS numbers.
   const value = (t, mode) => {

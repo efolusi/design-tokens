@@ -224,26 +224,26 @@ test("dur.spin is 800 ms on web and native; a loading spinner is not shortened o
   assert.match(swift, /static let durSpin: Double = 0\.8\b/);
 });
 
-// DT52: Glamor's rule is that nothing moves longer than dur.slow and its base and slow already are bounce 0 springs, so no
+// Native motion keeps its own rule: nothing moves longer than dur.slow, and its base and slow already are bounce 0 springs, so no
 // spring token exists; press and lift are web scales, native presses with a colour.
 test("there are no spring tokens: a native spring takes a dur token and bounce 0, and no unused constant sits in Swift", () => {
   for (const name of ["spring.small", "spring.panel"]) assert.equal(token(name), undefined, name);
   assert.doesNotMatch(swift, /springSmall|springPanel/);
   assert.doesNotMatch(read("docs/motion.md"), /spring\.small|spring\.panel|springSmall|springPanel/);
+  assert.doesNotMatch(read("docs/motion.md"), /`spring`/, "the source has no spring group");
 });
 
 test("motion.press and motion.lift are web only: in the CSS and the JS, not in Swift", () => {
   for (const name of ["motion.press", "motion.lift"]) {
     const t = token(name);
     assert.equal(t.webOnly, true, name);
-    assert.equal(t.nativeOnly, false, name);
   }
   assert.match(css, /--motion-press: 0\.98;/);
   assert.match(css, /--motion-lift: 1\.012;/);
   assert.doesNotMatch(swift, /motionPress|motionLift/);
 });
 
-// DT51: a loop that signals loading keeps running under reduced motion (Meridian MD122); only the others stop.
+// A loop that signals loading keeps running under reduced motion (a frozen spinner reads as a hung page); only the others stop.
 test("the loop tokens say a loading loop keeps running under reduced motion and a decorative one stops, in the source and the docs", () => {
   const json = JSON.parse(read("tokens.json"));
   for (const k of ["loop", "loop-slow"]) {

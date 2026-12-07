@@ -1,6 +1,6 @@
 # Motion
 
-The shared motion scale: durations, curves, distance steps, enter scales and holds. Web (Meridian) reads it from `tokens/web/effects.css`; native (Glamor) reads the same numbers from `tokens/native/GlamorTokens.swift`. Source: the `dur`, `ease`, `spring`, `shift`, `hold` and `guard` groups and `motion.enter-scale` in `tokens.json`.
+The shared motion scale: durations, curves, distance steps, enter scales and holds. Web (Meridian) reads it from `tokens/web/effects.css`; native (Glamor) reads the same numbers from `tokens/native/GlamorTokens.swift`. Source: the `dur`, `ease`, `shift`, `hold` and `guard` groups and `motion.enter-scale` in `tokens.json`.
 
 ## Durations
 
