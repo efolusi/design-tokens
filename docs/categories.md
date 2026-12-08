@@ -30,4 +30,4 @@ Distance is OKLab times 100. The test measures every pair of the nine, and each 
 | Normal vision | 8 |
 | Protan, deutan and tritan | 4 |
 
-A deficient view loses a whole axis of colour, so it needs less than normal vision. Four is near the point where two colours can still be told apart side by side; it is not a promise that a person will name them apart. Three of the nine are purples (`category.4`, `7` and `8`): they differ in lightness and chroma, not in hue, so they are the pairs to give a word or an icon first.
+A deficient view loses a whole axis of colour, so it needs less than normal vision. Four is near the point where two colours can still be told apart side by side; it is not a promise that someone will name them apart. Three of the nine are purples (`category.4`, `7` and `8`): they differ in lightness and chroma, not in hue, so they are the pairs to give a word or an icon first.

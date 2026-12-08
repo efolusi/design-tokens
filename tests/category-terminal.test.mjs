@@ -45,7 +45,7 @@ test("a category colour holds 3:1 as a glyph on its 12% tile over every surface,
 });
 
 // Distance between two colours: OKLab, times 100. Under three kinds of colour-vision deficiency the colours are simulated first (Machado 2009,
-// full severity, applied in linear light), so two categories that a person with protan, deutan or tritan vision cannot tell apart fail here.
+// full severity, applied in linear light), so two categories that protan, deutan or tritan vision cannot tell apart fail here.
 const unlin = (v) => 255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * Math.max(0, v) ** (1 / 2.4) - 0.055);
 const CVD = {
   normal: null,
