@@ -2,6 +2,17 @@
 
 Releases are tags on this repo. Consumers re-vendor to the same tag (see [docs/consumers.md](docs/consumers.md)).
 
+## v0.13.0 - 2026-12-08
+
+Semver level: MINOR (additions only: no token is renamed, removed or changed in value, so no consumer draws anything differently until it reads one).
+
+- **Category colours.** `category.1` to `category.9`, nine colours for telling kinds of thing apart, each with a dark value ([docs/categories.md](docs/categories.md)). They are numbered slots, never meanings. Each holds 3:1 as a glyph on its own 12% tile over every surface; every pair is told apart in normal vision and under protan, deutan and tritan simulation, and none sits near the accent or a status colour. Colour is never the only sign: a word or an icon sits beside it.
+- **Terminal colours.** `terminal.bg`, `fg`, `dim`, `cursor`, `selection` and the sixteen ANSI colours, light and dark ([docs/terminal.md](docs/terminal.md)). Every one holds 4.5:1 on `terminal.bg`; the selection is the accent tint.
+- **Two radii between the named ones.** `radius.sm-minus` 8 px and `radius.md-minus` 12 px, so a control and the card around it stay concentric across a 4 px inset.
+- **The folded sidebar.** `sidebar.width-rail` 72 px, between `sidebar.width-icon` 48 px and `sidebar.width` 256 px.
+- **The library gate knows the new pairs.** `scripts/check-contrast.mjs` checks the category glyphs, the terminal text and the cursor (332 pairs became 478). `tests/category-terminal.test.mjs` checks the minimum distance between every pair of categories and to the accent and the status colours, in four vision types, in both themes, and the order of the new radii and the rail width.
+- **What a consumer does**: nothing until it reads one of the tokens. Re-vendor to v0.13.0 to read them: Meridian `node scripts/sync_tokens.mjs v0.13.0`, then `--check` (new custom properties only, no value changes); Glamor set `TOKENS_VERSION` and `TOKENS_COMMIT` in `scripts/vendor-tokens.sh` and run it (`GlamorTokens.swift` gains the new constants, no existing one changes).
+
 ## v0.12.0 - 2026-12-07
 
 Semver level: MINOR (version 0.x: a removal from the Swift output is a minor step). Tokens are added and three are marked web only; on the web nothing is renamed or changed in value, so no web consumer draws anything differently until it reads a new token. In the Swift output two unused constants are removed.
