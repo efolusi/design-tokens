@@ -124,6 +124,26 @@ export function checkContrast(src) {
     const r = ratio(parseColor(ring).slice(0, 3), page);
     rows.push({ theme, what: "Raised card edge (shadow.elevated ring)", against: "page", ratio: Math.round(r * 100) / 100, need, pass: r >= need });
   }
+  // Category colours (a glyph on its own 12% tile) and terminal colours (text on terminal.bg). Both are shared tokens, so the library gate knows them.
+  const SURFACES = ["surface.page", "surface.panel", "surface.card", "surface.card-hover", "surface.sunken", "surface.subtle"];
+  const ANSI = ["black", "red", "green", "yellow", "blue", "magenta", "cyan", "white"].flatMap((n) => [n, `bright-${n}`]);
+  for (const [theme, mode] of [["light", null], ["dark", "dark"]]) {
+    const rgb3 = (key) => parseColor(raw(key, mode)).slice(0, 3);
+    for (let n = 1; n <= 9; n++) {
+      const glyph = rgb3(`category.${n}`);
+      for (const g of SURFACES) {
+        const r = ratio(glyph, mix(glyph, rgb3(g), 0.12));
+        rows.push({ theme, what: "Category glyph on its 12% tile", against: `category.${n} over ${g}`, ratio: Math.round(r * 100) / 100, need: NON_TEXT, pass: r >= NON_TEXT });
+      }
+    }
+    const bg = rgb3("terminal.bg");
+    for (const n of ["fg", "dim", ...ANSI]) {
+      const r = ratio(rgb3(`terminal.${n}`), bg);
+      rows.push({ theme, what: "Terminal text", against: `terminal.${n} on terminal.bg`, ratio: Math.round(r * 100) / 100, need: TEXT, pass: r >= TEXT });
+    }
+    const cursor = ratio(rgb3("terminal.cursor"), bg);
+    rows.push({ theme, what: "Terminal cursor", against: "terminal.bg", ratio: Math.round(cursor * 100) / 100, need: NON_TEXT, pass: cursor >= NON_TEXT });
+  }
   const failures = [
     ...rows.filter((r) => !r.pass),
     ...ghosts.filter((g) => g.ratio > g.limit).map((g) => ({ theme: "", what: "Ghost text behind a sheet", against: g.where, ratio: g.ratio, need: g.limit })),
