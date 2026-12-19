@@ -144,6 +144,27 @@ export function checkContrast(src) {
     const cursor = ratio(rgb3("terminal.cursor"), bg);
     rows.push({ theme, what: "Terminal cursor", against: "terminal.bg", ratio: Math.round(cursor * 100) / 100, need: NON_TEXT, pass: cursor >= NON_TEXT });
   }
+  // Marketing card tones and the strong band (docs/tones.md): text 4.5:1, icons and control edges 3:1, in all four modes.
+  for (const [theme, mode] of EDGE_MODES) {
+    const rgb3 = (key) => parseColor(raw(key, mode)).slice(0, 3);
+    const pair = (what, fg, bg, need) => {
+      const r = ratio(rgb3(fg), rgb3(bg));
+      rows.push({ theme, what, against: `${fg} on ${bg}`, ratio: Math.round(r * 100) / 100, need, pass: r >= need });
+    };
+    for (const tone of ["cocoa", "copper", "sand", "olive"]) {
+      const k = (s) => `tone.${tone}.${s}`;
+      pair("Card tone text", k("on-fill"), k("fill"), TEXT);
+      pair("Card tone muted text", k("muted"), k("fill"), TEXT);
+      pair("Card tone control edge", k("edge"), k("fill"), NON_TEXT);
+      pair("Card tone icon on its disc", k("on-disc"), k("disc"), NON_TEXT);
+    }
+    const b = (s) => `tone.band-strong.${s}`;
+    pair("Strong band text", b("on-fill"), b("fill"), TEXT);
+    pair("Strong band muted text", b("muted"), b("fill"), TEXT);
+    pair("Strong band button fill", b("action"), b("fill"), NON_TEXT);
+    pair("Strong band button label", b("on-action"), b("action"), TEXT);
+    pair("Strong band control edge", b("edge"), b("fill"), NON_TEXT);
+  }
   const failures = [
     ...rows.filter((r) => !r.pass),
     ...ghosts.filter((g) => g.ratio > g.limit).map((g) => ({ theme: "", what: "Ghost text behind a sheet", against: g.where, ratio: g.ratio, need: g.limit })),

@@ -32,8 +32,10 @@
   --copper-500: #CD8F69;
   --copper-600: #BD805A;
   --cocoa-700: var(--brand-900);
+  --cocoa-800: #3A2418;
   --cocoa-900: #3A2012;
   --cocoa-950: var(--brand-950);
+  --olive-900: #2E2413;
   --caramel-500: var(--brand-500);
   --peach-200: var(--brand-200);
   --cream-50: var(--brand-50);
@@ -195,6 +197,40 @@
   --tone-band-on-fill: var(--text-on-brand);
   --tone-amber-fill: var(--warning-100);
   --tone-amber-on-fill: var(--text-primary);
+  --tone-cocoa-fill: var(--cocoa-800);
+  --tone-cocoa-on-fill: var(--brand-100);
+  --tone-cocoa-muted: var(--sand-300);
+  --tone-cocoa-edge: var(--copper-400);
+  --tone-cocoa-disc: var(--brand-800);
+  --tone-cocoa-on-disc: var(--copper-300);
+  --tone-cocoa-outline: var(--tone-cocoa-fill);
+  --tone-copper-fill: var(--copper-300);
+  --tone-copper-on-fill: var(--sand-950);
+  --tone-copper-muted: var(--sand-800);
+  --tone-copper-edge: var(--sand-800);
+  --tone-copper-disc: var(--copper-500);
+  --tone-copper-on-disc: var(--sand-950);
+  --tone-copper-outline: var(--tone-copper-fill);
+  --tone-sand-fill: var(--brand-100);
+  --tone-sand-on-fill: var(--sand-950);
+  --tone-sand-muted: var(--sand-800);
+  --tone-sand-edge: var(--brand-700);
+  --tone-sand-disc: var(--sand-300);
+  --tone-sand-on-disc: var(--brand-700);
+  --tone-sand-outline: var(--sand-200);
+  --tone-olive-fill: var(--olive-900);
+  --tone-olive-on-fill: var(--brand-100);
+  --tone-olive-muted: var(--sand-300);
+  --tone-olive-edge: var(--copper-400);
+  --tone-olive-disc: var(--sand-800);
+  --tone-olive-on-disc: var(--copper-300);
+  --tone-olive-outline: var(--tone-olive-fill);
+  --tone-band-strong-fill: var(--copper-300);
+  --tone-band-strong-on-fill: var(--sand-950);
+  --tone-band-strong-muted: var(--sand-800);
+  --tone-band-strong-edge: var(--sand-800);
+  --tone-band-strong-action: var(--sand-950);
+  --tone-band-strong-on-action: var(--brand-100);
 }
 
 [data-theme="dark"] {
@@ -323,6 +359,15 @@
   --tone-band-on-fill: var(--text-on-brand);
   --tone-amber-fill: var(--warning-100);
   --tone-amber-on-fill: var(--text-primary);
+  --tone-cocoa-outline: var(--sand-700);
+  --tone-sand-outline: var(--tone-sand-fill);
+  --tone-olive-outline: var(--sand-700);
+  --tone-band-strong-fill: var(--cocoa-800);
+  --tone-band-strong-on-fill: var(--brand-100);
+  --tone-band-strong-muted: var(--sand-300);
+  --tone-band-strong-edge: var(--sand-500);
+  --tone-band-strong-action: var(--accent);
+  --tone-band-strong-on-action: var(--accent-contrast);
 }
 
 [data-theme="dark"] ::selection {
@@ -457,6 +502,15 @@
     --tone-band-on-fill: var(--text-on-brand);
     --tone-amber-fill: var(--warning-100);
     --tone-amber-on-fill: var(--text-primary);
+    --tone-cocoa-outline: var(--sand-700);
+    --tone-sand-outline: var(--tone-sand-fill);
+    --tone-olive-outline: var(--sand-700);
+    --tone-band-strong-fill: var(--cocoa-800);
+    --tone-band-strong-on-fill: var(--brand-100);
+    --tone-band-strong-muted: var(--sand-300);
+    --tone-band-strong-edge: var(--sand-500);
+    --tone-band-strong-action: var(--accent);
+    --tone-band-strong-on-action: var(--accent-contrast);
   }
 
   :root:not(:where([data-theme="light"])) ::selection {
