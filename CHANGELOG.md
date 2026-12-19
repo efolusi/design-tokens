@@ -2,6 +2,16 @@
 
 Releases are tags on this repo. Consumers re-vendor to the same tag (see [docs/consumers.md](docs/consumers.md)).
 
+## v0.15.0 - 2026-12-20
+
+Semver level: MINOR (version 0.x: a released value changes and a palette step is removed with no alias). A page or view drawn with `tone.olive` looks different after the bump.
+
+- **`tone.olive` is a green olive.** In v0.14.0 the olive card and the cocoa card were 2.7 apart in OKLab (times 100): two dark brown grounds that read as one colour at a glance, and as the same colour with red-green colour blindness. The olive fill moves from `#2E2413` to `#3C4110` and its icon disc from `sand.800` `#443D32` to `#545A2A`. Cocoa and olive are now 9.9 apart, and 10.0, 8.0 and 8.7 apart with simulated protan, deutan and tritan vision; every pair of card tones is 8 or more apart. The other olive slots keep their tokens and hold their limits in all four modes: text 8.91:1, muted text 6.91:1, the control edge 4.97:1, the icon on its disc 3.96:1 ([docs/tones.md](docs/tones.md)). Cocoa, copper, sand and the strong band do not change.
+- **Palette: `olive.900` is replaced by `olive.800` and `olive.700`.** `olive.800` `#3C4110` is the fill and `olive.700` `#545A2A` the disc, numbered by lightness like `sand.800` and `sand.700`. `olive.900` (`--olive-900`, `tokens.js` `olive-900`, Swift `GlamorTokens.Color.olive900`) is removed with no alias; in this repo only `tone.olive.fill` read it. `#2E2413` stays the dark value of `warning.100`, so `tone.amber` keeps its colour in dark.
+- **The shared-fill rule names every group.** docs/tones.md left out the bands: in light `band` and `sand` share `peach`'s fill and `band-strong` shares `copper`'s; in dark `band-strong` shares `cocoa`'s, with `band`. Olive and amber no longer share a fill in dark.
+- **Tests.** `tests/marketing-tones.test.mjs` holds every pair of card tones at 8 apart (cocoa and olive had a floor of 2.5) and checks that the shared-fill rule in docs/tones.md names exactly the tones that share a fill, per theme. Both failed before the change. `npm run contrast` checks the same 570 pairs; every olive pair passes.
+- **What a consumer does**: re-vendor to v0.15.0. A card drawn with `tone.olive` turns from dark brown to green olive, with a lighter olive disc behind its icon; a reference picture of such a card is taken again. Meridian: `node scripts/sync_tokens.mjs v0.15.0`, then `--check`; `--olive-900` leaves the CSS and `--olive-800` and `--olive-700` arrive, so search for `--olive-900` first and regenerate any list built from the custom properties. Glamor: set `TOKENS_VERSION` and `TOKENS_COMMIT` in `scripts/vendor-tokens.sh` and run it; `olive900` leaves `GlamorTokens.Color`, `olive800` and `olive700` arrive, and the values of `toneOliveFill`, `toneOliveDisc` and `toneOliveOutline` change.
+
 ## v0.14.0 - 2026-12-19
 
 Semver level: MINOR (additions only: no token is renamed, removed or changed in value, so no consumer draws anything differently until it reads one).
