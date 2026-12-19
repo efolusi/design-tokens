@@ -35,7 +35,8 @@
   --cocoa-800: #3A2418;
   --cocoa-900: #3A2012;
   --cocoa-950: var(--brand-950);
-  --olive-900: #2E2413;
+  --olive-700: #545A2A;
+  --olive-800: #3C4110;
   --caramel-500: var(--brand-500);
   --peach-200: var(--brand-200);
   --cream-50: var(--brand-50);
@@ -218,11 +219,11 @@
   --tone-sand-disc: var(--sand-300);
   --tone-sand-on-disc: var(--brand-700);
   --tone-sand-outline: var(--sand-200);
-  --tone-olive-fill: var(--olive-900);
+  --tone-olive-fill: var(--olive-800);
   --tone-olive-on-fill: var(--brand-100);
   --tone-olive-muted: var(--sand-300);
   --tone-olive-edge: var(--copper-400);
-  --tone-olive-disc: var(--sand-800);
+  --tone-olive-disc: var(--olive-700);
   --tone-olive-on-disc: var(--copper-300);
   --tone-olive-outline: var(--tone-olive-fill);
   --tone-band-strong-fill: var(--copper-300);

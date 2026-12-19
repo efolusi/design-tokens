@@ -1,6 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
 import { load, resolver, valueIn, parseColor } from "../scripts/build.mjs";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 // The card tones of a marketing page (cocoa, copper, sand, olive) and the strong band behind its hero.
 // See docs/tones.md. A page shows the four cards side by side, so they must stay four colours in light
@@ -57,11 +62,9 @@ test("text, icons and control edges on a card tone keep their contrast in every 
   assert.deepEqual(low, []);
 });
 
-// OKLab distance times 100. 8 is the floor docs/categories.md uses for colours told apart at a glance. The two dark
-// grounds, cocoa and olive, are the approved look and sit 2.7 apart: they are told apart side by side, by their discs
-// and by their words, so that one pair has the floor of a just-noticeable difference (2.5). Widening it is a look change.
-const FLOOR = 8, DARK_PAIR_FLOOR = 2.5;
-const darkPair = (a, b) => [a, b].sort().join() === "cocoa,olive";
+// OKLab distance times 100. 8 is the floor docs/categories.md uses for colours told apart at a glance, and it holds for
+// every pair of card tones, the two dark grounds (cocoa and olive) included.
+const FLOOR = 8;
 
 test("the four card tones are four colours in light and four in dark", () => {
   const close = [];
@@ -69,12 +72,36 @@ test("the four card tones are four colours in light and four in dark", () => {
     for (let i = 0; i < CARDS.length; i++) {
       for (let j = i + 1; j < CARDS.length; j++) {
         const d = distance(rgb(`tone.${CARDS[i]}.fill`, mode), rgb(`tone.${CARDS[j]}.fill`, mode));
-        const floor = darkPair(CARDS[i], CARDS[j]) ? DARK_PAIR_FLOOR : FLOOR;
-        if (d < floor) close.push(`${CARDS[i]} and ${CARDS[j]} [${mode}]: ${d.toFixed(1)}`);
+        if (d < FLOOR) close.push(`${CARDS[i]} and ${CARDS[j]} [${mode}]: ${d.toFixed(1)}`);
       }
     }
   }
   assert.deepEqual(close, []);
+});
+
+// docs/tones.md warns which tones share a fill, so a page does not put them side by side. The rule has the form
+// "In light: `a`, `b` and `c`; `d` and `e`. In dark: ...": one group per fill, groups split by semicolons. Every pair of
+// tones whose fills are the same colour in a theme must sit in one group of that theme, and every group must be such tones.
+test("the shared-fill rule in docs/tones.md names exactly the tones that share a fill, per theme", () => {
+  const line = readFileSync(join(ROOT, "docs/tones.md"), "utf8").split("\n").find((l) => l.startsWith("- Some tones share a fill"));
+  assert.ok(line, "docs/tones.md has a rule that starts with \"Some tones share a fill\"");
+  const tones = [...new Set(src.tokens.filter((t) => t.path[0] === "tone" && t.path[2] === "fill").map((t) => t.path[1]))];
+  const fill = (tone, mode) => rgb(`tone.${tone}.fill`, mode).join();
+  const problems = [];
+  for (const [mode, label] of [["light", "In light:"], ["dark", "In dark:"]]) {
+    const at = line.indexOf(label);
+    assert.ok(at >= 0, `the rule has a part "${label}"`);
+    const part = line.slice(at + label.length).split(/\.(\s|$)/)[0];
+    const groups = part.split(";").map((g) => [...g.matchAll(/`([a-z-]+)`/g)].map((m) => m[1]));
+    for (const g of groups) if (new Set(g.map((t) => fill(t, mode))).size !== 1) problems.push(`[${mode}] ${g.join(", ")} do not share a fill`);
+    for (let i = 0; i < tones.length; i++) {
+      for (let j = i + 1; j < tones.length; j++) {
+        const [a, b] = [tones[i], tones[j]];
+        if (fill(a, mode) === fill(b, mode) && !groups.some((g) => g.includes(a) && g.includes(b))) problems.push(`[${mode}] ${a} and ${b} share a fill and are not named together`);
+      }
+    }
+  }
+  assert.deepEqual(problems, []);
 });
 
 test("a card that is close to the page carries an outline that shows", () => {

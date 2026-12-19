@@ -21,7 +21,7 @@ Four tones: `cocoa`, `copper`, `sand` and `olive`. A page gives one card one ton
 | `cocoa` | `cocoa.800` `#3A2418` | `brand.100` | `sand.300` | `copper.400` | `brand.800` | `copper.300` | the fill | `sand.700` |
 | `copper` | `copper.300` `#E7B496` | `sand.950` | `sand.800` | `sand.800` | `copper.500` | `sand.950` | the fill | the fill |
 | `sand` | `brand.100` `#F4E9D2` | `sand.950` | `sand.800` | `brand.700` | `sand.300` | `brand.700` | `sand.200` | the fill |
-| `olive` | `olive.900` `#2E2413` | `brand.100` | `sand.300` | `copper.400` | `sand.800` | `copper.300` | the fill | `sand.700` |
+| `olive` | `olive.800` `#3C4110` | `brand.100` | `sand.300` | `copper.400` | `olive.700` | `copper.300` | the fill | `sand.700` |
 
 ## The strong band
 
@@ -41,15 +41,15 @@ The accent fill (`accent._`, copper) is 1.47:1 against the light band, so a copp
 ## Rules
 
 - A card tone has the same values in light and in dark, except the outline. A row of tone cards then shows as many colours in light as in dark.
-- The outline matters where a card is close to the page: `sand` on the light page and `cocoa` and `olive` on the dark page. Elsewhere it equals the fill and draws nothing. With Increase contrast every outline is `border.control`, a 3:1 edge against the page (3.30:1 light, 3.72:1 dark), as `border.default` becomes for every other card.
-- Some tones share a fill: `sand` and `peach` in both themes; in dark, `olive` and `amber`, and `cocoa` and `band`. Do not put such a pair side by side. The older tones (`peach`, `band`, `amber`) carry only `fill` and `on-fill`; the card tones carry all seven slots.
+- The outline matters where a card is close to the page: `sand` on the light page (1.16:1) and the two dark grounds on the dark page (`cocoa` 1.21:1, `olive` 1.64:1). Elsewhere it equals the fill and draws nothing. With Increase contrast every outline is `border.control`, a 3:1 edge against the page (3.30:1 light, 3.72:1 dark), as `border.default` becomes for every other card.
+- Some tones share a fill. In light: `peach`, `band` and `sand`; `copper` and `band-strong`. In dark: `peach` and `sand`; `cocoa`, `band` and `band-strong`. Do not put two of one group side by side. The older tones (`peach`, `band`, `amber`) carry only `fill` and `on-fill`; the card tones carry all seven slots.
 - An icon disc takes the `disc` and `on-disc` of its own card, never a colour from another tone.
 - A tone is not a status and not a category. Colour is never the only sign: a card has a title.
-- `cocoa` and `olive` are the two dark grounds. They are 2.7 apart in OKLab (times 100), told apart side by side but not at a glance, so a page that uses both gives them different discs and titles. The other pairs are 8 or more apart.
+- `cocoa` and `olive` are the two dark grounds: a red brown and a green olive, 9.9 apart in OKLab (times 100). Every pair of card tones is 8 or more apart in light and in dark. Cocoa and olive stay 8 or more apart with simulated protan, deutan and tritan vision too (10.0, 8.0 and 8.7), because olive is also the lighter of the two.
 
 ## Contrast
 
-Measured with the WCAG 2 formula by `scripts/check-contrast.mjs`, which fails the build below the limit. `tests/marketing-tones.test.mjs` checks the same pairs, the distances between the four fills and the warmth of the band in light.
+Measured with the WCAG 2 formula by `scripts/check-contrast.mjs`, which fails the build below the limit. `tests/marketing-tones.test.mjs` checks the same pairs, the distances between the four fills (8 or more for every pair), the warmth of the band in light and that the shared-fill rule above names exactly the tones that share a fill.
 
 | Pair | Limit | Light | Dark | Light, increased | Dark, increased |
 |---|---|---|---|---|---|
@@ -65,10 +65,10 @@ Measured with the WCAG 2 formula by `scripts/check-contrast.mjs`, which fails th
 | `tone.sand.muted` on `tone.sand.fill` | 4.5:1 | 8.90 | 8.90 | 8.90 | 8.90 |
 | `tone.sand.edge` on `tone.sand.fill` | 3:1 | 5.91 | 5.91 | 5.91 | 5.91 |
 | `tone.sand.on-disc` on `tone.sand.disc` | 3:1 | 4.58 | 4.58 | 4.58 | 4.58 |
-| `tone.olive.on-fill` on `tone.olive.fill` | 4.5:1 | 12.65 | 12.65 | 12.65 | 12.65 |
-| `tone.olive.muted` on `tone.olive.fill` | 4.5:1 | 9.81 | 9.81 | 9.81 | 9.81 |
-| `tone.olive.edge` on `tone.olive.fill` | 3:1 | 7.05 | 7.05 | 7.05 | 7.05 |
-| `tone.olive.on-disc` on `tone.olive.disc` | 3:1 | 5.80 | 5.80 | 5.80 | 5.80 |
+| `tone.olive.on-fill` on `tone.olive.fill` | 4.5:1 | 8.91 | 8.91 | 8.91 | 8.91 |
+| `tone.olive.muted` on `tone.olive.fill` | 4.5:1 | 6.91 | 6.91 | 6.91 | 6.91 |
+| `tone.olive.edge` on `tone.olive.fill` | 3:1 | 4.97 | 4.97 | 4.97 | 4.97 |
+| `tone.olive.on-disc` on `tone.olive.disc` | 3:1 | 3.96 | 3.96 | 3.96 | 3.96 |
 | `tone.band-strong.on-fill` on `tone.band-strong.fill` | 4.5:1 | 9.37 | 12.06 | 9.37 | 12.06 |
 | `tone.band-strong.muted` on `tone.band-strong.fill` | 4.5:1 | 5.80 | 9.35 | 5.80 | 9.35 |
 | `tone.band-strong.action` on `tone.band-strong.fill` | 3:1 | 9.37 | 5.35 | 9.37 | 5.35 |
@@ -76,6 +76,6 @@ Measured with the WCAG 2 formula by `scripts/check-contrast.mjs`, which fails th
 | `tone.band-strong.edge` on `tone.band-strong.fill` | 3:1 | 5.80 | 4.25 | 5.80 | 4.25 |
 | each `tone.<tone>.outline` on `surface.page`, Increase contrast | 3:1 | | | 3.30 | 3.72 |
 
-## Palette steps added
+## Palette steps
 
-Two card grounds became palette steps: `cocoa.800` `#3A2418` and `olive.900` `#2E2413`, the first step of a new `olive` group. Each was already a colour of the system written as a literal: `#3A2418` in the dark values of `surface.brand`, `field.1` and `accent.subtle` (which `terminal.selection` points at), and `#2E2413` in the dark value of `warning.100`. A step gives the tones a name to point at instead of a third copy. The nearest older steps are close (`cocoa.900` is 1.25 away in OKLab, times 100, and `sand.900` 2.46), but they are other colours: `#3A2012` is redder and `#2E2922` greyer, and the approved cards use the two values above. Pointing the older literals at the new steps is a separate change. Every other slot points at an existing step.
+Three card colours are palette steps of their own: `cocoa.800` `#3A2418`, and the `olive` group, `olive.800` `#3C4110` (the fill) and `olive.700` `#545A2A` (the disc). `#3A2418` was already a colour of the system written as a literal, in the dark values of `surface.brand`, `field.1` and `accent.subtle` (which `terminal.selection` points at); the step gives the tone a name to point at instead of another copy, and pointing the older literals at it is a separate change. The nearest older steps to `cocoa.800` are close but other colours: `cocoa.900` `#3A2012` is redder. The olive steps are numbered by lightness like the `sand` and `brand` steps beside them (OKLCH lightness 0.36 for `olive.800`, `sand.800` 0.36; 0.45 for `olive.700`, `sand.700` 0.45). Every other slot points at an existing step.
