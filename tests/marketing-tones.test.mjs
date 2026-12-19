@@ -107,3 +107,15 @@ test("text and buttons on the strong band keep their contrast in every mode", ()
   }
   assert.deepEqual(low, []);
 });
+
+test("with Increase contrast every card outline is a 3:1 edge against the page", () => {
+  const low = [];
+  for (const mode of ["increased", "increased-dark"]) {
+    const page = rgb("surface.page", mode);
+    for (const tone of CARDS) {
+      const r = ratio(rgb(`tone.${tone}.outline`, mode), page);
+      if (r < 3) low.push(`tone.${tone}.outline on surface.page [${mode}]: ${r.toFixed(2)} < 3`);
+    }
+  }
+  assert.deepEqual(low, []);
+});

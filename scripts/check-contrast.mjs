@@ -157,6 +157,8 @@ export function checkContrast(src) {
       pair("Card tone muted text", k("muted"), k("fill"), TEXT);
       pair("Card tone control edge", k("edge"), k("fill"), NON_TEXT);
       pair("Card tone icon on its disc", k("on-disc"), k("disc"), NON_TEXT);
+      // The card's own edge against the page: decorative in the normal modes, a 3:1 edge with Increase contrast, as border.default is.
+      if (theme.includes("increased")) pair("Card tone outline on the page", k("outline"), "surface.page", NON_TEXT);
     }
     const b = (s) => `tone.band-strong.${s}`;
     pair("Strong band text", b("on-fill"), b("fill"), TEXT);

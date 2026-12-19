@@ -541,6 +541,10 @@
     --focus-ring-danger: 0 0 0 2px var(--focus-ring-offset),0 0 0 4px var(--danger-600);
     --state-hover-on-tab: #ECE9E1;
     --state-pressed: #D3CEC4;
+    --tone-cocoa-outline: var(--border-control);
+    --tone-copper-outline: var(--border-control);
+    --tone-sand-outline: var(--border-control);
+    --tone-olive-outline: var(--border-control);
   }
 }
 
@@ -566,6 +570,10 @@
     --focus-ring-danger: 0 0 0 2px var(--focus-ring-offset),0 0 0 4px var(--danger-600);
     --state-hover-on-tab: #3A322A;
     --state-pressed: #524A3C;
+    --tone-cocoa-outline: var(--border-control);
+    --tone-copper-outline: var(--border-control);
+    --tone-sand-outline: var(--border-control);
+    --tone-olive-outline: var(--border-control);
   }
 }
 
@@ -591,5 +599,9 @@
     --focus-ring-danger: 0 0 0 2px var(--focus-ring-offset),0 0 0 4px var(--danger-600);
     --state-hover-on-tab: #3A322A;
     --state-pressed: #524A3C;
+    --tone-cocoa-outline: var(--border-control);
+    --tone-copper-outline: var(--border-control);
+    --tone-sand-outline: var(--border-control);
+    --tone-olive-outline: var(--border-control);
   }
 }

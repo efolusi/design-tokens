@@ -41,7 +41,8 @@ The accent fill (`accent._`, copper) is 1.47:1 against the light band, so a copp
 ## Rules
 
 - A card tone has the same values in light and in dark, except the outline. A row of tone cards then shows as many colours in light as in dark.
-- The outline matters where a card is close to the page: `sand` on the light page and `cocoa` and `olive` on the dark page. Elsewhere it equals the fill and draws nothing.
+- The outline matters where a card is close to the page: `sand` on the light page and `cocoa` and `olive` on the dark page. Elsewhere it equals the fill and draws nothing. With Increase contrast every outline is `border.control`, a 3:1 edge against the page (3.30:1 light, 3.72:1 dark), as `border.default` becomes for every other card.
+- Some tones share a fill: `sand` and `peach` in both themes; in dark, `olive` and `amber`, and `cocoa` and `band`. Do not put such a pair side by side. The older tones (`peach`, `band`, `amber`) carry only `fill` and `on-fill`; the card tones carry all seven slots.
 - An icon disc takes the `disc` and `on-disc` of its own card, never a colour from another tone.
 - A tone is not a status and not a category. Colour is never the only sign: a card has a title.
 - `cocoa` and `olive` are the two dark grounds. They are 2.7 apart in OKLab (times 100), told apart side by side but not at a glance, so a page that uses both gives them different discs and titles. The other pairs are 8 or more apart.
@@ -73,7 +74,8 @@ Measured with the WCAG 2 formula by `scripts/check-contrast.mjs`, which fails th
 | `tone.band-strong.action` on `tone.band-strong.fill` | 3:1 | 9.37 | 5.35 | 9.37 | 5.35 |
 | `tone.band-strong.on-action` on `tone.band-strong.action` | 4.5:1 | 14.37 | 6.37 | 14.37 | 6.37 |
 | `tone.band-strong.edge` on `tone.band-strong.fill` | 3:1 | 5.80 | 4.25 | 5.80 | 4.25 |
+| each `tone.<tone>.outline` on `surface.page`, Increase contrast | 3:1 | | | 3.30 | 3.72 |
 
 ## Palette steps added
 
-Two card grounds matched no step closely enough (2.5 or more apart in OKLab, times 100; 2 is about the smallest difference seen side by side), so each became a step: `cocoa.800` `#3A2418` (the value `surface.brand` already has in dark) and `olive.900` `#2E2413`, the first step of a new `olive` group. Every other slot points at an existing step.
+Two card grounds became palette steps: `cocoa.800` `#3A2418` and `olive.900` `#2E2413`, the first step of a new `olive` group. Each was already a colour of the system written as a literal: `#3A2418` in the dark values of `surface.brand`, `field.1` and `accent.subtle` (which `terminal.selection` points at), and `#2E2413` in the dark value of `warning.100`. A step gives the tones a name to point at instead of a third copy. The nearest older steps are close (`cocoa.900` is 1.25 away in OKLab, times 100, and `sand.900` 2.46), but they are other colours: `#3A2012` is redder and `#2E2922` greyer, and the approved cards use the two values above. Pointing the older literals at the new steps is a separate change. Every other slot points at an existing step.
