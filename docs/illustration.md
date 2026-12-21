@@ -15,8 +15,8 @@
 
 ## Rules
 
-- A drawing takes only tokens, never its own hex values, so it changes theme with the page. Its objects take these colours. The small parts on and around them take the page's own tokens: `accent` for a path or a dot that leads the eye, `surface.sunken` for the top of a low slab, `surface.code` with `tone.copper.edge` for the screen of a device, and the `status.*.text` colours for a status light.
-- A drawing's shadow takes the shadow scale (`--shadow-md`, `--shadow-lg` on the web); there is no coloured glow token.
+- A drawing takes only tokens, never its own hex values, so it changes theme with the page. Its objects take these colours. The small parts on and around them take the page's own tokens: `accent` for a path or a dot that leads the eye, `surface.sunken` for the top of a low slab, `surface.code` with `tone.copper.edge` for the screen of a device and `text.code` for the lines on it, and the `status.*.text` colours for a status light.
+- A drawing's shadow is one `drop-shadow()` on the whole drawing, not a token of the shadow scale (those are lists with a spread, made for boxes). Its colour is `illustration.accent-right` at 16 percent, written with the token: `filter: drop-shadow(0 18px 28px color-mix(in srgb, var(--illustration-accent-right) 16%, transparent))`. There is no shadow or glow token for drawings.
 - The plain faces have the values of `surface.card`, `border.default` and `border.strong`, written out instead of pointing at them. A border or a card can then change, or turn into a 3:1 edge with Increase contrast, without repainting every drawing.
 - The accent faces are the same in light and in dark. `accent-right` stays brown in dark, where `text.link` turns light.
 - A card on the stage is `surface.card`, not a tone card: in light the stage is the fill of `tone.sand` and `tone.peach`.
