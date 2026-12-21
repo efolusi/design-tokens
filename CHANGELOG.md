@@ -2,6 +2,18 @@
 
 Releases are tags on this repo. Consumers re-vendor to the same tag (see [docs/consumers.md](docs/consumers.md)).
 
+## v0.16.0 - 2026-12-22
+
+Semver level: MINOR (additions only: no token is renamed, removed or changed in value, so no consumer draws anything differently until it reads one).
+
+- **The stage.** `surface.stage` is the ground behind a large illustration at the top of a landing page: `brand.100` `#F4E9D2` in light, `#2A1D15` in dark. `text.primary`, `text.secondary`, `text.muted`, `text.link` and the focus ring hold their limits on it in all four modes; the lowest is `text.muted` at 5.01:1 in light ([docs/illustration.md](docs/illustration.md)).
+- **The dark band.** `tone.band-dark`, with the slots of the strong band (`fill`, `on-fill`, `muted`, `edge`, `action`, `on-action`): a band that is dark in light and in dark, for the panel of apps or plans further down a marketing page. Its fill is `cocoa.800` in light, the cocoa card's fill, and the new step `cocoa.925` `#2A1A12` in dark, 5.0 from the cocoa card; docs/tones.md says a cocoa card never sits on it or beside it. Text holds 6.72:1 or more, the button and control edge 6.72:1 or more, and the focus ring 7.74:1 or more through its offset in light and its ring in dark ([docs/tones.md](docs/tones.md)).
+- **Illustration colours.** `illustration.ink`, three faces of a plain object (`face-top`, `face-left`, `face-right`) and three of the accent object (`accent-top`, `accent-left`, `accent-right`), so an isometric drawing changes theme with the page. The plain faces have the values of `surface.card`, `border.default` and `border.strong`, written out so a border change does not repaint the drawings; the accent faces are copper and brown in both themes. The ink holds 9.42:1 or more against every plain face, the stage and the card.
+- **One palette step.** `cocoa.925` `#2A1A12`, between `cocoa.900` and `cocoa.950` by lightness. Most light values point at an existing step; the light `face-top` `#FFFFFF` and `face-left` `#EDE9E1` are written as literals (the values of `surface.card` and `border.default`, see `docs/illustration.md`), as are the dark values of the stage and the plain faces, like the dark values of the other surfaces and borders.
+- **The library gate knows the new pairs.** `scripts/check-contrast.mjs` checks them in all four modes (570 pairs became 638). `tests/page-surfaces.test.mjs` checks the slots, the approved values in light and dark, the contrast, the focus ring on the dark band, and that docs/tones.md names every card tone closer than 8 to the dark band. The size limits in `tests/budget.test.mjs` hold without a change.
+- **Already in the tokens, not added**: the motion durations and easings ([docs/motion.md](docs/motion.md)), the shadow scale (`shadow.xs` to `shadow.xl`) and the accent hover and pressed steps (`accent.hover`, `accent.active`).
+- **What a consumer does**: nothing until it reads one of the tokens. Re-vendor to v0.16.0 to read them: Meridian `node scripts/sync_tokens.mjs v0.16.0`, then `--check` (new custom properties only, no value changes); Glamor set `TOKENS_VERSION` and `TOKENS_COMMIT` in `scripts/vendor-tokens.sh` and run it (`GlamorTokens.swift` gains `surfaceStage`, `toneBandDark*`, `illustration*` and `cocoa925`; no existing constant changes). `tokens/email/email-tokens.json` does not change.
+
 ## v0.15.0 - 2026-12-20
 
 Semver level: MINOR (version 0.x: a released value changes and a palette step is removed with no alias). A page or view drawn with `tone.olive` looks different after the bump.

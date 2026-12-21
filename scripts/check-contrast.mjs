@@ -166,6 +166,23 @@ export function checkContrast(src) {
     pair("Strong band button fill", b("action"), b("fill"), NON_TEXT);
     pair("Strong band button label", b("on-action"), b("action"), TEXT);
     pair("Strong band control edge", b("edge"), b("fill"), NON_TEXT);
+    const d = (s) => `tone.band-dark.${s}`;
+    pair("Dark band text", d("on-fill"), d("fill"), TEXT);
+    pair("Dark band muted text", d("muted"), d("fill"), TEXT);
+    pair("Dark band button fill", d("action"), d("fill"), NON_TEXT);
+    pair("Dark band button label", d("on-action"), d("action"), TEXT);
+    pair("Dark band control edge", d("edge"), d("fill"), NON_TEXT);
+    // The focus ring is focus.ring-offset inside focus.ring-color. On the dark band one of the two stands off the band:
+    // the offset in light, the ring in dark. The ring against its offset is the other edge of the mark.
+    const band = rgb3(d("fill")), ringColor = rgb3("focus.ring-color"), offset = rgb3("focus.ring-offset");
+    const outer = Math.max(ratio(ringColor, band), ratio(offset, band));
+    rows.push({ theme, what: "Focus ring on the dark band", against: `focus.ring-offset or focus.ring-color on ${d("fill")}`, ratio: Math.round(outer * 100) / 100, need: NON_TEXT, pass: outer >= NON_TEXT });
+    pair("Focus ring on its offset", "focus.ring-color", "focus.ring-offset", NON_TEXT);
+    // The stage behind a hero illustration (docs/illustration.md): the page's text and the focus ring hold on it.
+    for (const fg of ["text.primary", "text.secondary", "text.muted", "text.link"]) pair("Text on the stage", fg, "surface.stage", TEXT);
+    pair("Focus ring on the stage", "focus.ring-color", "surface.stage", NON_TEXT);
+    // The illustration ink is the edge of every drawn object: 3:1 against each plain face and the grounds a drawing sits on.
+    for (const bg of ["illustration.face-top", "illustration.face-left", "illustration.face-right", "surface.stage", "surface.card"]) pair("Illustration ink", "illustration.ink", bg, NON_TEXT);
   }
   const failures = [
     ...rows.filter((r) => !r.pass),

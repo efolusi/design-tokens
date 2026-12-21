@@ -18,7 +18,8 @@ Framework-agnostic JSON. Consumers map names into CSS, Swift, or other platforms
 | `docs/status.md` | The status layer, the brand and sand mappings, the loop durations |
 | `docs/glass.md` | The warm glass palette, `glass.strength` and the material derived from it, the fallbacks, the rules for components |
 | `docs/sizes.md` | The font size steps down to `text.4xs` and the control heights with their `-plus` steps |
-| `docs/tones.md` | The marketing card tones (`cocoa`, `copper`, `sand`, `olive`) and the strong band, with their measured contrast |
+| `docs/tones.md` | The marketing card tones (`cocoa`, `copper`, `sand`, `olive`), the strong band and the dark band, with their measured contrast |
+| `docs/illustration.md` | The stage behind a hero illustration and the colours an illustration is drawn with, with their measured contrast |
 | `docs/breakpoints.md` | The four viewport width steps (`breakpoint.xs` to `breakpoint.lg`) and why CSS keeps the width as a literal |
 | `scripts/build.mjs` | Builds `tokens/web/`, `tokens/native/` and `tokens/email/` from `tokens.json` |
 | `scripts/check-contrast.mjs` | The contrast gate: every text and icon pair on glass against the worst backdrop, in CI |

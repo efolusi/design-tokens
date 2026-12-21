@@ -1,6 +1,6 @@
-# Card tones and the strong band
+# Card tones and the bands
 
-Colours for the cards and the hero band of a product's marketing page. They sit beside the three older feature-card tones (`tone.peach`, `tone.band`, `tone.amber`), which keep their names and values.
+Colours for the cards and the bands of a product's marketing page. They sit beside the three older feature-card tones (`tone.peach`, `tone.band`, `tone.amber`), which keep their names and values.
 
 ## Card tones
 
@@ -38,18 +38,36 @@ Four tones: `cocoa`, `copper`, `sand` and `olive`. A page gives one card one ton
 
 The accent fill (`accent._`, copper) is 1.47:1 against the light band, so a copper button has no edge there. On the band the primary button takes `action` instead: ink in light, the copper accent in dark.
 
+## The dark band
+
+`tone.band-dark` is a band that is dark in both themes: the panel of apps or plans further down a marketing page, below the hero. Its slots are those of the strong band.
+
+| Slot | Light | Dark | Use |
+|---|---|---|---|
+| `fill` | `cocoa.800` | `cocoa.925` | The band |
+| `on-fill` | `brand.100` | `brand.100` | Titles and body text |
+| `muted` | `copper.400` | `copper.400` | Supporting text |
+| `edge` | `copper.400` | `copper.400` | The outline of a secondary button, a field or a small label on the band |
+| `action` | `brand.100` | `brand.100` | The fill of the primary button |
+| `on-action` | `cocoa.800` | `cocoa.800` | The label and icon of the primary button |
+
+The focus ring keeps its tokens on the band. In light `focus.ring-color` is close to the band (2.04:1), and the white `focus.ring-offset` inside it carries the edge (14.53:1); in dark the ring itself does (7.74:1).
+
+On the dark page the band is 1.05:1 off the page. It takes `shadow.lg`, whose 1px ring draws its edge in dark, as a raised card's does.
+
 ## Rules
 
 - A card tone has the same values in light and in dark, except the outline. A row of tone cards then shows as many colours in light as in dark.
 - The outline matters where a card is close to the page: `sand` on the light page (1.16:1) and the two dark grounds on the dark page (`cocoa` 1.21:1, `olive` 1.64:1). Elsewhere it equals the fill and draws nothing. With Increase contrast every outline is `border.control`, a 3:1 edge against the page (3.30:1 light, 3.72:1 dark), as `border.default` becomes for every other card.
-- Some tones share a fill. In light: `peach`, `band` and `sand`; `copper` and `band-strong`. In dark: `peach` and `sand`; `cocoa`, `band` and `band-strong`. Do not put two of one group side by side. The older tones (`peach`, `band`, `amber`) carry only `fill` and `on-fill`; the card tones carry all seven slots.
+- Some tones share a fill. In light: `peach`, `band` and `sand`; `copper` and `band-strong`; `cocoa` and `band-dark`. In dark: `peach` and `sand`; `cocoa`, `band` and `band-strong`. Do not put two of one group side by side. The older tones (`peach`, `band`, `amber`) carry only `fill` and `on-fill`; the card tones carry all seven slots.
+- The dark band (`band-dark`) is the fill of `cocoa` in light and 5.0 from it in dark, closer than 8 (OKLab times 100). A cocoa card never sits on the dark band or beside it.
 - An icon disc takes the `disc` and `on-disc` of its own card, never a colour from another tone.
 - A tone is not a status and not a category. Colour is never the only sign: a card has a title.
 - `cocoa` and `olive` are the two dark grounds: a red brown and a green olive, 9.9 apart in OKLab (times 100). Every pair of card tones is 8 or more apart in light and in dark. Cocoa and olive stay 8 or more apart with simulated protan, deutan and tritan vision too (10.0, 8.0 and 8.7), because olive is also the lighter of the two.
 
 ## Contrast
 
-Measured with the WCAG 2 formula by `scripts/check-contrast.mjs`, which fails the build below the limit. `tests/marketing-tones.test.mjs` checks the same pairs, the distances between the four fills (8 or more for every pair), the warmth of the band in light and that the shared-fill rule above names exactly the tones that share a fill.
+Measured with the WCAG 2 formula by `scripts/check-contrast.mjs`, which fails the build below the limit. `tests/marketing-tones.test.mjs` and, for the dark band, `tests/page-surfaces.test.mjs` check the same pairs, the distances between the four fills (8 or more for every pair), the warmth of the band in light and that the shared-fill rule above names exactly the tones that share a fill.
 
 | Pair | Limit | Light | Dark | Light, increased | Dark, increased |
 |---|---|---|---|---|---|
@@ -74,8 +92,15 @@ Measured with the WCAG 2 formula by `scripts/check-contrast.mjs`, which fails th
 | `tone.band-strong.action` on `tone.band-strong.fill` | 3:1 | 9.37 | 5.35 | 9.37 | 5.35 |
 | `tone.band-strong.on-action` on `tone.band-strong.action` | 4.5:1 | 14.37 | 6.37 | 14.37 | 6.37 |
 | `tone.band-strong.edge` on `tone.band-strong.fill` | 3:1 | 5.80 | 4.25 | 5.80 | 4.25 |
+| `tone.band-dark.on-fill` on `tone.band-dark.fill` | 4.5:1 | 12.06 | 13.89 | 12.06 | 13.89 |
+| `tone.band-dark.muted` on `tone.band-dark.fill` | 4.5:1 | 6.72 | 7.74 | 6.72 | 7.74 |
+| `tone.band-dark.action` on `tone.band-dark.fill` | 3:1 | 12.06 | 13.89 | 12.06 | 13.89 |
+| `tone.band-dark.on-action` on `tone.band-dark.action` | 4.5:1 | 12.06 | 12.06 | 12.06 | 12.06 |
+| `tone.band-dark.edge` on `tone.band-dark.fill` | 3:1 | 6.72 | 7.74 | 6.72 | 7.74 |
+| the focus ring on `tone.band-dark.fill` (offset or ring, whichever stands off) | 3:1 | 14.53 | 7.74 | 14.53 | 7.74 |
+| `focus.ring-color` on `focus.ring-offset` | 3:1 | 7.11 | 7.45 | 7.11 | 7.45 |
 | each `tone.<tone>.outline` on `surface.page`, Increase contrast | 3:1 | | | 3.30 | 3.72 |
 
 ## Palette steps
 
-Three card colours are palette steps of their own: `cocoa.800` `#3A2418`, and the `olive` group, `olive.800` `#3C4110` (the fill) and `olive.700` `#545A2A` (the disc). `#3A2418` was already a colour of the system written as a literal, in the dark values of `surface.brand`, `field.1` and `accent.subtle` (which `terminal.selection` points at); the step gives the tone a name to point at instead of another copy, and pointing the older literals at it is a separate change. The nearest older steps to `cocoa.800` are close but other colours: `cocoa.900` `#3A2012` is redder. The olive steps are numbered by lightness like the `sand` and `brand` steps beside them (OKLCH lightness 0.36 for `olive.800`, `sand.800` 0.36; 0.45 for `olive.700`, `sand.700` 0.45). Every other slot points at an existing step.
+Three card colours are palette steps of their own: `cocoa.800` `#3A2418`, and the `olive` group, `olive.800` `#3C4110` (the fill) and `olive.700` `#545A2A` (the disc). `#3A2418` was already a colour of the system written as a literal, in the dark values of `surface.brand`, `field.1` and `accent.subtle` (which `terminal.selection` points at); the step gives the tone a name to point at instead of another copy, and pointing the older literals at it is a separate change. The nearest older steps to `cocoa.800` are close but other colours: `cocoa.900` `#3A2012` is redder. The olive steps are numbered by lightness like the `sand` and `brand` steps beside them (OKLCH lightness 0.36 for `olive.800`, `sand.800` 0.36; 0.45 for `olive.700`, `sand.700` 0.45). The dark band's dark fill is `cocoa.925` `#2A1A12`, between `cocoa.900` (OKLCH lightness 0.27) and `cocoa.950` (0.23) at 0.24, numbered by lightness. Every other slot points at an existing step.
