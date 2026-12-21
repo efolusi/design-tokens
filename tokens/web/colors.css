@@ -34,6 +34,7 @@
   --cocoa-700: var(--brand-900);
   --cocoa-800: #3A2418;
   --cocoa-900: #3A2012;
+  --cocoa-925: #2A1A12;
   --cocoa-950: var(--brand-950);
   --olive-700: #545A2A;
   --olive-800: #3C4110;
@@ -109,6 +110,7 @@
   --surface-code: #14110B;
   --surface-track: var(--sand-200);
   --surface-brand-hover: var(--brand-200);
+  --surface-stage: var(--brand-100);
   --field-0: var(--sand-25);
   --field-1: var(--brand-100);
   --field-2: var(--brand-200);
@@ -232,6 +234,19 @@
   --tone-band-strong-edge: var(--sand-800);
   --tone-band-strong-action: var(--sand-950);
   --tone-band-strong-on-action: var(--brand-100);
+  --tone-band-dark-fill: var(--cocoa-800);
+  --tone-band-dark-on-fill: var(--brand-100);
+  --tone-band-dark-muted: var(--copper-400);
+  --tone-band-dark-edge: var(--copper-400);
+  --tone-band-dark-action: var(--brand-100);
+  --tone-band-dark-on-action: var(--cocoa-800);
+  --illustration-ink: var(--sand-950);
+  --illustration-face-top: #FFFFFF;
+  --illustration-face-left: #EDE9E1;
+  --illustration-face-right: var(--sand-300);
+  --illustration-accent-top: var(--copper-300);
+  --illustration-accent-left: var(--copper-500);
+  --illustration-accent-right: var(--brand-700);
 }
 
 [data-theme="dark"] {
@@ -300,6 +315,7 @@
   --surface-brand: #3A2418;
   --surface-track: #3A3229;
   --surface-brand-hover: #44291B;
+  --surface-stage: #2A1D15;
   --field-0: #1C1814;
   --field-1: #3A2418;
   --field-2: #44291B;
@@ -369,6 +385,11 @@
   --tone-band-strong-edge: var(--sand-500);
   --tone-band-strong-action: var(--accent);
   --tone-band-strong-on-action: var(--accent-contrast);
+  --tone-band-dark-fill: var(--cocoa-925);
+  --illustration-ink: #F3EFE7;
+  --illustration-face-top: #26201B;
+  --illustration-face-left: #3A322A;
+  --illustration-face-right: #453C31;
 }
 
 [data-theme="dark"] ::selection {
@@ -443,6 +464,7 @@
     --surface-brand: #3A2418;
     --surface-track: #3A3229;
     --surface-brand-hover: #44291B;
+    --surface-stage: #2A1D15;
     --field-0: #1C1814;
     --field-1: #3A2418;
     --field-2: #44291B;
@@ -512,6 +534,11 @@
     --tone-band-strong-edge: var(--sand-500);
     --tone-band-strong-action: var(--accent);
     --tone-band-strong-on-action: var(--accent-contrast);
+    --tone-band-dark-fill: var(--cocoa-925);
+    --illustration-ink: #F3EFE7;
+    --illustration-face-top: #26201B;
+    --illustration-face-left: #3A322A;
+    --illustration-face-right: #453C31;
   }
 
   :root:not(:where([data-theme="light"])) ::selection {
