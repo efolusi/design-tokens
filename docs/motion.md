@@ -48,7 +48,7 @@ A surface that enters grows from a scale below 1. The larger the surface, the sm
 | `motion.enter-scale.sm` | `--motion-enter-scale-sm` | 0.97 | A tooltip, a dropdown. |
 | `motion.enter-scale.lg` | `--motion-enter-scale-lg` | 0.98 | A modal, a panel. |
 
-`motion.press` (0.98) and `motion.lift` (1.012) are the press and hover scales of web controls, not enter scales. Both are web only: native presses and hovers with a colour, so neither is in `GlamorTokens.swift`.
+`motion.press` (0.98) and `motion.lift` (1.012) are the press and hover scales of web controls, not enter scales. `motion.press-page` (0.96) is the press scale of a button on a product page (a landing or marketing page): app controls keep `motion.press`. All three are web only: native presses and hovers with a colour, so none is in `GlamorTokens.swift`.
 
 ## Exit pairing
 
@@ -63,7 +63,7 @@ The fast enter is the floor: nothing is shorter than `dur.fast`, so it exits at 
 
 ## House values
 
-- Press 0.98 and fast 120 are the house values. `motion.press` is 0.98 on every web control and `dur.fast` is 120 ms in both libraries. Native presses with a colour. A product does not pick its own press scale or hover time.
+- Press 0.98 and fast 120 are the house values. `motion.press` is 0.98 on every web control of an app screen, `motion.press-page` is 0.96 on the buttons of a product page, and `dur.fast` is 120 ms in both libraries. Native presses with a colour. A product does not pick its own press scale or hover time.
 - Ease-out for every enter, exit and state change. Loops use `linear`: a skeleton, a shimmer, a spinner.
 - On the web a hover takes `dur.hover`, which is `dur.fast`. A native hover follows the native app's own rule.
 - Springs are for things with weight, and only on native: a sheet opening, a drag settling, a slider thumb. A colour or opacity change never takes a spring. A spring has `bounce` 0.

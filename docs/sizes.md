@@ -30,3 +30,18 @@ Use `3xs` and `4xs` for labels of a few characters, never for text a person has 
 | `control.h-xl` | 52px | 46px | none |
 
 Swift names are `controlHSmPlus` and `controlHMdPlus`; the compact values are in `GlamorTokens.Compact`. Heights ascend in every density; a test holds that.
+
+## Steps for product pages
+
+Four lengths that product pages (landing and marketing pages) use and the named steps do not have. Each sits between two named steps, so it adds a value and changes none. App screens keep the named steps.
+
+| Token | CSS | Swift | Value | Use |
+|---|---|---|---|---|
+| `space.1-5` | `--space-1-5` | `GlamorTokens.Length.space15` | 6px | The gap between a badge's icon and its words |
+| `space.2-5` | `--space-2-5` | `GlamorTokens.Length.space25` | 10px | A badge's inline padding |
+| `radius.disc` | `--radius-disc` | `GlamorTokens.Length.radiusDisc` | 14px | The corner of the icon disc on a feature card |
+| `icon.disc` | `--icon-disc` | `GlamorTokens.Length.iconDisc` | 22px | The icon inside that disc |
+
+- The half steps of space are named like `space.0-5`: `1-5` is one and a half steps. Swift drops the hyphen (`space05`, `space15`, `space25`).
+- The icon disc is a 48 px square (`space.12`) with the corner `radius.disc` and the glyph `icon.disc`. Its colours are the `disc` and `on-disc` slots of the card's tone ([tones.md](tones.md)). The corner is not on the card radius scale: a card or a control takes `radius.*` by its size word.
+- A product page's buttons press to `motion.press-page` ([motion.md](motion.md)).
