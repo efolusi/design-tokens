@@ -51,6 +51,7 @@
   --material-sheen: calc(0.55 * var(--glass-strength));
   --motion-lift: 1.012;
   --motion-press: 0.98;
+  --motion-press-page: 0.96;
   --motion-enter-scale-sm: 0.97;
   --motion-enter-scale-lg: 0.98;
   --opacity-tint: 0.12;

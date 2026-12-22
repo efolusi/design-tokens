@@ -308,11 +308,14 @@ public enum GlamorTokens {
         public static let space24: Double = 96.0
         public static let space32: Double = 128.0
         public static let space05: Double = 2.0
+        public static let space15: Double = 6.0
+        public static let space25: Double = 10.0
         public static let radiusXs: Double = 4.0
         public static let radiusXsPlus: Double = 6.0
         public static let radiusSmMinus: Double = 8.0
         public static let radiusSm: Double = 10.0
         public static let radiusMdMinus: Double = 12.0
+        public static let radiusDisc: Double = 14.0
         public static let radiusMd: Double = 16.0
         public static let radiusLg: Double = 22.0
         public static let radiusXl: Double = 28.0
@@ -334,6 +337,7 @@ public enum GlamorTokens {
         public static let iconSm: Double = 12.0
         public static let iconMd: Double = 16.0
         public static let iconLg: Double = 20.0
+        public static let iconDisc: Double = 22.0
         public static let iconXl: Double = 24.0
         public static let icon2xl: Double = 32.0
         public static let sidebarWidth: Double = 256.0

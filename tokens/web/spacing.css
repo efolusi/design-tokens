@@ -18,11 +18,14 @@
   --space-24: 96px;
   --space-32: 128px;
   --space-0-5: 2px;
+  --space-1-5: 6px;
+  --space-2-5: 10px;
   --radius-xs: 4px;
   --radius-xs-plus: 6px;
   --radius-sm-minus: 8px;
   --radius-sm: 10px;
   --radius-md-minus: 12px;
+  --radius-disc: 14px;
   --radius-md: 16px;
   --radius-lg: 22px;
   --radius-xl: 28px;
@@ -44,6 +47,7 @@
   --icon-sm: 12px;
   --icon-md: 16px;
   --icon-lg: 20px;
+  --icon-disc: 22px;
   --icon-xl: 24px;
   --icon-2xl: 32px;
   --sidebar-width: 256px;
