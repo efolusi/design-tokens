@@ -2,6 +2,25 @@
 
 Releases are tags on this repo. Consumers re-vendor to the same tag (see [docs/consumers.md](docs/consumers.md)).
 
+## v0.17.0 - 2026-12-23
+
+Semver level: MINOR (additions only: no token is renamed, removed or changed in value, so no consumer draws anything differently until it reads one).
+
+- **Four lengths of the product pages** ([docs/sizes.md](docs/sizes.md), "Steps for product pages"). Each sits between two named steps:
+
+  | Token | CSS | Swift | Value | Use |
+  |---|---|---|---|---|
+  | `space.1-5` | `--space-1-5` | `space15` | 6px | The gap between a badge's icon and its words |
+  | `space.2-5` | `--space-2-5` | `space25` | 10px | A badge's inline padding |
+  | `radius.disc` | `--radius-disc` | `radiusDisc` | 14px | The corner of the 48 px icon disc on a feature card |
+  | `icon.disc` | `--icon-disc` | `iconDisc` | 22px | The icon inside that disc |
+
+  The half steps of space are named like `space.0-5`. The disc tokens take the word `disc` that the card tones already use for the icon's ground (`tone.*.disc`), because no size word fits: `radius.md-minus` is 12 and `radius.md` 16, `icon.lg` is 20 and `icon.xl` 24.
+- **The press of a page button.** `motion.press-page` is 0.96, web only like `motion.press`, and a number in `tokens.js`. `motion.press` keeps 0.98 for every control of an app screen ([docs/motion.md](docs/motion.md)).
+- **No new shadow.** The primary button keeps no shadow; no raised shadow token is added.
+- **Tests.** `tests/page-values.test.mjs` checks the values against the measured ones, their order between the named steps, their names in the CSS, the JS and Swift, and that `motion.press-page` is web only and `motion.press` unchanged. `tests/docs-tables.test.mjs` checks the new table in docs/sizes.md against the tokens. All failed before the change. The size limits in `tests/budget.test.mjs` hold without a change; `npm run contrast` checks the same pairs (no colour changes).
+- **What a consumer does**: nothing until it reads one of the tokens. Re-vendor to v0.17.0 to read them: Meridian `node scripts/sync_tokens.mjs v0.17.0`, then `--check` (five new custom properties, no value changes); Glamor set `TOKENS_VERSION` and `TOKENS_COMMIT` in `scripts/vendor-tokens.sh` and run it (`GlamorTokens.swift` gains `space15`, `space25`, `radiusDisc` and `iconDisc`; no existing constant changes; `motion.press-page` is web only and not in it). `tokens/email/email-tokens.json` does not change.
+
 ## v0.16.0 - 2026-12-22
 
 Semver level: MINOR (additions only: no token is renamed, removed or changed in value, so no consumer draws anything differently until it reads one).
