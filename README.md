@@ -61,6 +61,8 @@ See [docs/consumers.md](docs/consumers.md) and [ARCHITECTURE.md](ARCHITECTURE.md
 
 [CONTRIBUTING.md](CONTRIBUTING.md). Security: [SECURITY.md](SECURITY.md).
 
+**Minimum release age: 14 days.** A new outside dependency, or a version raise of one, is taken only when that release is at least 14 days old. This repository has no JavaScript package manager to enforce it, so it is followed by hand; a newer security fix is taken with its own note in the pull request.
+
 ## License
 
 Apache License 2.0. See `LICENSE`.
