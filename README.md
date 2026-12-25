@@ -1,10 +1,10 @@
-# design-tokens
+# Design Tokens
 
 Design Tokens is the one source of colour, type, space and motion that [Meridian](https://github.com/efolusi/meridian) (web) and [Glamor](https://github.com/efolusi/glamor) (Mac, iPhone and iPad) both draw with, by [Efolusi](https://efolusi.com).
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-7A4E2B.svg)](LICENSE)
 
-`tokens.json` is the source, in the DTCG format. A build turns it into CSS and JavaScript for the web, Swift for Apple platforms and resolved colours for email, so every surface uses the same names and the same values.
+`tokens.json` is the source, in the DTCG format. A build turns it into CSS and JavaScript for the web, Swift for Apple platforms and resolved colours for email, so every surface draws from the same tokens; names follow each platform's style.
 
 ## What works today
 
