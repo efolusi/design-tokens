@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/efolusi/design-tokens/security/advisories/new
+    about: Do not open a public issue. Report it privately, as SECURITY.md says.
+  - name: Question or support
+    url: https://github.com/efolusi/design-tokens/blob/main/SUPPORT.md
+    about: Where to ask a usage question before filing an issue.

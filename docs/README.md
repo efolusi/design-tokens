@@ -1,0 +1,18 @@
+# Documentation
+
+One file per token group, plus how the consumers take a release.
+
+| File | What it covers |
+|---|---|
+| [consumers.md](consumers.md) | How Meridian, Glamor and the email package take a release, the name rule per platform, the release and release-candidate steps |
+| [glass.md](glass.md) | The warm glass palette, `glass.strength` and the material derived from it, the fallbacks, the rules for components |
+| [status.md](status.md) | The status layer, the brand and sand mappings, the loop durations |
+| [motion.md](motion.md) | The motion scale, its reduced-motion rule and the renames |
+| [sizes.md](sizes.md) | The font size steps, the control heights and the steps for product pages |
+| [breakpoints.md](breakpoints.md) | The four viewport width steps (`breakpoint.xs` to `breakpoint.lg`) and why CSS keeps the width as a literal |
+| [tones.md](tones.md) | The marketing card tones, the strong band and the dark band, with their measured contrast |
+| [illustration.md](illustration.md) | The stage behind a hero illustration and the colours an illustration is drawn with |
+| [categories.md](categories.md) | The nine category colours for telling kinds of thing apart |
+| [terminal.md](terminal.md) | The colours of a terminal session: ground, text, cursor, selection and the sixteen ANSI colours |
+
+Elsewhere in the repository: [scripts/README.md](../scripts/README.md) lists the build, contrast, release and release-candidate scripts; [tokens/README.md](../tokens/README.md) lists the generated exports; `assets/design-tokens.svg` is the logo, one colour and shape only, painted through a CSS mask.

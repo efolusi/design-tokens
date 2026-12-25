@@ -5,9 +5,8 @@
 | Version | Supported |
 |---|---|
 | `main` | Yes. Fixes land here first |
-| Tagged releases (when published) | Yes, for security fixes |
-
-No tagged release yet. Until the first tag, only `main` is supported.
+| The newest release ([releases](https://github.com/efolusi/design-tokens/releases/latest)) | Yes |
+| Older releases | No. Move to the newest release |
 
 ## Reporting a vulnerability
 
@@ -17,9 +16,9 @@ Report privately via [GitHub private vulnerability reporting](https://github.com
 
 ## Scope
 
-- `tokens.json` and future files under `tokens/`
-- Generators and CI once they exist
-- Published packages once they exist
+- `tokens.json` and the generated files under `tokens/`
+- The scripts under `scripts/` and the workflows under `.github/workflows/`
+- The release tags and their archives
 
 Out of scope: bugs that only live in Meridian, Glamor, or apps (report there unless the root cause is a token or export in this repo).
 

@@ -5,18 +5,19 @@ Apache-2.0. Token changes here should stay usable by both Meridian (web) and Gla
 ## Layout
 
 - Authored source: root `tokens.json`
-- Exports (when they exist): `tokens/web/`, `tokens/native/`, `tokens/email/`
-- Consumer notes: `docs/consumers.md`; motion scale: `docs/motion.md`
+- Generated exports: `tokens/web/`, `tokens/native/`, `tokens/email/` (written by `npm run build`, never by hand)
+- Docs: [docs/README.md](docs/README.md); how the consumers take a release: `docs/consumers.md`
 
 Do not add a deep product-specific tree. Keep names and roles shared.
 
 ## Local checks
 
-No generator or CI gate yet. Until scripts land:
+Needs Node 20 or newer; `npm test` type-checks the Swift export when `swiftc` is installed. CI runs the same checks on every pull request (`.github/workflows/checks.yml`).
 
-1. Edit `tokens.json` (or a stub under `scripts/` you are adding).
-2. Say in the PR which consumer you tested (Meridian path, Glamor path, or both).
-3. Do not invent a second vocabulary for one platform.
+1. Edit `tokens.json`.
+2. Run `npm run build`, then `npm test` and `npm run contrast`. Commit the regenerated files under `tokens/` with the source.
+3. Say in the PR which consumer you tested (Meridian, Glamor, or both).
+4. Do not invent a second vocabulary for one platform.
 
 ### Workflow files
 

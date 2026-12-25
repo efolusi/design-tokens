@@ -10,7 +10,7 @@ design-tokens/
 ├── tokens/web/           # tokens.css, 4 split .css, tokens.js (generated)
 ├── tokens/native/        # GlamorTokens.swift (generated)
 ├── tokens/email/         # email-tokens.json (generated)
-├── docs/                 # consumers.md, motion.md, status.md, glass.md, sizes.md, breakpoints.md, tones.md, illustration.md
+├── docs/                 # one file per token group; index in docs/README.md
 ├── scripts/              # build.mjs, check-contrast.mjs, release.mjs, rc-check.mjs
 ├── tests/                # node --test
 └── README, ARCHITECTURE, CONTRIBUTING, SECURITY, …
