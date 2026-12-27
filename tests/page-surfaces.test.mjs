@@ -54,9 +54,9 @@ const APPROVED = {
   "illustration.face-top": ["#FFFFFF", "#26201B"],
   "illustration.face-left": ["#EDE9E1", "#3A322A"],
   "illustration.face-right": ["#D5CFC0", "#453C31"],
-  "illustration.accent-top": ["#E7B496", "#E7B496"],
+  "illustration.accent-top": ["#DFB59B", "#DFB59B"],
   "illustration.accent-left": ["#CD8F69", "#CD8F69"],
-  "illustration.accent-right": ["#7A4E2B", "#7A4E2B"],
+  "illustration.accent-right": ["#77513A", "#77513A"],
 };
 
 test("the stage, the dark band and the illustration palette have every slot", () => {

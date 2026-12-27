@@ -23,15 +23,15 @@ test("DT15: the 15 changed tokens, light then dark (22 values moved, the rest ar
   // [token, light, dark]
   const table = [
     ["accent._", "#CD8F69", "#CD8F69"],
-    ["accent.hover", "#DBA582", "#DBA582"],
-    ["accent.active", "#BD805A", "#BD805A"],
-    ["accent.subtle", "#F4E9D2", "#3A2418"],
-    ["accent.subtle-border", "#EFCFAC", "#5A3622"],
+    ["accent.hover", "#D8A587", "#D8A587"],
+    ["accent.active", "#BA815F", "#BA815F"],
+    ["accent.subtle", "#F5E6DD", "#3A2519"],
+    ["accent.subtle-border", "#EBCDBC", "#573B29"],
     ["accent.contrast", "#1E1A14", "#1E1A14"],
-    ["accent.subtle-fg", "#5C3A1F", "#EFCFAC"],
+    ["accent.subtle-fg", "#5A3C2A", "#EBCDBC"],
     ["text.link", "#7A4E2B", "#DBA582"],
     ["text.link-hover", "#5C3A1F", "#E7B496"],
-    ["focus.ring-color", "#7A4E2B", "#DBA582"],
+    ["focus.ring-color", "#77513A", "#D8A587"],
     ["surface.brand", "#F4E9D2", "#3A2418"],
     ["surface.brand-hover", "#EFCFAC", "#44291B"],
     ["field.1", "#F4E9D2", "#3A2418"],
@@ -49,9 +49,9 @@ test("DT15: the band tokens follow their aliases", () => {
   assert.equal(value("tone.band.on-fill", "dark"), "#F4E9D2");
 });
 
-test("DT15: accent.edge is brand.600 in light and the fill itself in dark, so a dark edge is invisible and moves no layout", () => {
-  assert.equal(byKey.get("accent.edge").value, "{brand.600}");
-  assert.equal(value("accent.edge"), "#A0693C");
+test("DT15: accent.edge is the accent mixed with black in light and the fill itself in dark, so a dark edge is invisible and moves no layout", () => {
+  assert.equal(byKey.get("accent.edge").value, "color-mix(in oklch, {accent._} 81%, #000000)");
+  assert.equal(value("accent.edge"), "#9A6B4D");
   assert.equal(value("accent.edge", "dark"), value("accent._", "dark"));
   assert.notEqual(value("accent.edge"), value("accent._"), "in light the edge is not the fill");
 });
@@ -109,11 +109,11 @@ test("DT15: copper and accent.edge reach CSS, JS and Swift", () => {
     assert.match(css, new RegExp(`--copper-${n}: ${hex};`), `css copper-${n}`);
     assert.match(swift, new RegExp(`static let copper${n} = `), `swift copper${n}`);
   }
-  assert.match(css, /--accent-edge: var\(--brand-600\);/);
-  assert.match(css, /--accent-edge: var\(--copper-500\);/, "dark");
+  assert.match(css, /--accent-edge: color-mix\(in oklch, var\(--accent\) 81%, #000000\);/);
+  assert.match(css, /--accent-edge: var\(--accent\);/, "dark");
   assert.match(swift, /static let accentEdge = ColorPair\(/);
   const js = read("tokens/web/tokens.js");
-  assert.match(js, /"accent-edge": "#A0693C"/);
+  assert.match(js, /"accent-edge": "#9A6B4D"/);
   assert.match(js, /"copper-500": "#CD8F69"/);
 });
 

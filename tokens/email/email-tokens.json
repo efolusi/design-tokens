@@ -43,7 +43,7 @@
     },
     "bd-btn": {
       "token": "accent.edge",
-      "light": "#A0693C",
+      "light": "#9A6B4D",
       "dark": "#CD8F69"
     },
     "t-btn": {
@@ -53,18 +53,18 @@
     },
     "bg-note": {
       "token": "accent.subtle",
-      "light": "#F4E9D2",
-      "dark": "#3A2418"
+      "light": "#F5E6DD",
+      "dark": "#3A2519"
     },
     "bd-note": {
       "token": "accent.subtle-border",
-      "light": "#EFCFAC",
-      "dark": "#5A3622"
+      "light": "#EBCDBC",
+      "dark": "#573B29"
     },
     "t-note": {
       "token": "accent.subtle-fg",
-      "light": "#5C3A1F",
-      "dark": "#EFCFAC"
+      "light": "#5A3C2A",
+      "dark": "#EBCDBC"
     },
     "bg-success": {
       "token": "status.success.bg",

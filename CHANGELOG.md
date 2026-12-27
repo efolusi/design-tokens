@@ -2,6 +2,13 @@
 
 Releases are tags on this repo. Consumers re-vendor to the same tag (see [docs/consumers.md](docs/consumers.md)).
 
+## Unreleased
+
+- **The accent family follows `--accent`** ([docs/consumers.md](docs/consumers.md#the-accent-family)). In the web output these tokens are now derived from `var(--accent)` with `color-mix(in oklch, ...)` against white or black, light and dark with their own mixes: `accent.hover`, `accent.active`, `accent.subtle`, `accent.subtle-border`, `accent.subtle-fg`, `accent.edge`, `accent.warm`, `accent.soft`, `focus.ring-color`, `illustration.accent-top`, `illustration.accent-left`, `illustration.accent-right`. A site that sets only `--accent` gets the family in its own hue; before, it got Efolusi's copper. No token is renamed or removed.
+- **Efolusi's look moves a little.** With the copper accent the derived values sit within deltaE OK 2.85 of the old ones (twelve of sixteen values under 2); the table is in the pull request. The old values mixed towards a warmer yellow than the copper itself; the mix keeps the accent's hue, which is what lets another accent work.
+- **Swift, `tokens.js` and email** hold the resolved hex of the mixes (the build evaluates `color-mix` like a browser), so their values change by the same small amounts.
+- **Known shortfall.** In dark, `accent.subtle-border` on `accent.subtle` reads 1.41:1 for copper but 1.31 for olive and 1.27 for teal, under `border.default` on the page (1.40). A mix that passes teal moves the copper border by deltaE 4.3, so the copper look was kept; `tests/accent-family.test.mjs` marks those two as todo.
+
 ## v0.17.0 - 2026-12-23
 
 Semver level: MINOR (additions only: no token is renamed, removed or changed in value, so no consumer draws anything differently until it reads one).

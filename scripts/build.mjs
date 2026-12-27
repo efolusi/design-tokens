@@ -82,8 +82,55 @@ export function resolver(tokens) {
       if (!t) throw new Error(`alias {${key}} does not name a token`);
       if (seen.includes(key)) throw new Error(`alias loop: ${[...seen, key].join(" -> ")}`);
       return resolve(valueIn(t, mode), mode, [...seen, key]);
-    });
+    }).replace(COLOR_MIX, (_, a, p, b) => mixOklch(a, Number(p), b));
   return resolve;
+}
+
+// color-mix(in oklch, A P%, B) with two hex colours, as the web output writes it. The JS, Swift and email outputs
+// cannot use color-mix, so the resolver turns it into the hex a browser draws.
+const COLOR_MIX = /color-mix\(in oklch, (#[0-9A-Fa-f]{6}) (\d+(?:\.\d+)?)%, (#[0-9A-Fa-f]{6})\)/g;
+
+const toLinear = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+const toGamma = (c) => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);
+
+// [r, g, b] 0-255 -> [L, C, H] in OKLCH (H in degrees, NaN when there is no chroma).
+export function oklch([r, g, b]) {
+  const [R, G, B] = [r, g, b].map((c) => toLinear(c / 255));
+  const l = Math.cbrt(0.4122214708 * R + 0.5363325363 * G + 0.0514459929 * B);
+  const m = Math.cbrt(0.2119034982 * R + 0.6806995451 * G + 0.1073969566 * B);
+  const s = Math.cbrt(0.0883024619 * R + 0.2817188376 * G + 0.6299787005 * B);
+  const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
+  const a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+  const bb = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+  const C = Math.hypot(a, bb);
+  return [L, C, C < 1e-4 ? NaN : ((Math.atan2(bb, a) * 180) / Math.PI + 360) % 360];
+}
+
+function fromOklch([L, C, H]) {
+  const h = ((H || 0) * Math.PI) / 180;
+  const a = C * Math.cos(h), b = C * Math.sin(h);
+  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  return [
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+  ].map((c) => Math.round(Math.min(1, Math.max(0, toGamma(c))) * 255));
+}
+
+// CSS color-mix(in oklch, a p%, b): lightness and chroma mix linearly, hue the short way; a grey takes the other hue.
+export function mixOklch(a, p, b) {
+  const x = oklch(parseColor(a)), y = oklch(parseColor(b)), t = p / 100;
+  let [hx, hy] = [x[2], y[2]];
+  if (Number.isNaN(hx)) hx = hy;
+  if (Number.isNaN(hy)) hy = hx;
+  if (Number.isNaN(hx)) hx = hy = 0;
+  let d = hy - hx;
+  if (d > 180) d -= 360;
+  if (d < -180) d += 360;
+  const rgb = fromOklch([x[0] * t + y[0] * (1 - t), x[1] * t + y[1] * (1 - t), (hx + d * (1 - t) + 360) % 360]);
+  return `#${rgb.map((c) => c.toString(16).padStart(2, "0")).join("").toUpperCase()}`;
 }
 
 const cssValue = (v) => String(v).replace(ALIAS, (_, key) => `var(--${cssName(key.split("."))})`);

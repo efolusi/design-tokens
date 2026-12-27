@@ -91,4 +91,20 @@ The blocks for each mode live in root `$extensions."com.efolusi.meridian".modes`
 
 A token with an `increased` value must also have `increased-dark`; otherwise dark screens with more contrast would get the light value. In Swift, a missing increased value falls back to the normal one (`increased-dark` falls back to `dark`).
 
+## The accent family
+
+A product site that sets only `--accent` gets a matching accent family on the web. Each member below is `color-mix(in oklch, var(--accent) N%, #FFFFFF or #000000)` in the CSS, with its own mix in dark, so it keeps the accent's hue:
+
+`--accent-hover`, `--accent-active`, `--accent-subtle`, `--accent-subtle-border`, `--accent-subtle-fg`, `--accent-edge`, `--accent-warm`, `--accent-soft`, `--focus-ring-color`, `--illustration-accent-top`, `--illustration-accent-left`, `--illustration-accent-right`.
+
+```css
+:root { --accent: #928409; }
+```
+
+- Set `--accent` on `:root`, where the family is declared. A custom property is computed where it is declared, so an `--accent` set on a lower element does not re-derive the family there.
+- `--accent-contrast` (the label on the fill) is not derived: check it on your accent, or set it too.
+- The mixes are fitted to the Efolusi copper. A light accent passes every check in `tests/accent-family.test.mjs`; in dark, `--accent-subtle-border` on `--accent-subtle` falls under `--border-default` on the page for a darker accent (olive 1.31, teal 1.27, against 1.40). Set it yourself if your site needs that edge.
+- The Increase contrast values of `--accent-edge` stay fixed.
+- Swift (`GlamorTokens.swift`), `tokens.js` and `tokens/email/email-tokens.json` cannot use `color-mix`: they hold the resolved values for the Efolusi copper.
+
 Product themes, such as Komando's grey palette, live in the product repo as an override file with the same role names and only values. This repo holds one Efolusi default.
