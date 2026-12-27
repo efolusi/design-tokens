@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { load, resolver, valueIn, parseColor, relativeOklch, oklch } from "../scripts/build.mjs";
+import { load, resolver, buildCss, valueIn, parseColor, relativeOklch, oklch } from "../scripts/build.mjs";
 import { ratio } from "../scripts/check-contrast.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -27,8 +27,9 @@ const withAccent = (accent) => {
   return (key, mode) => parseColor(resolve(valueIn(map.get(key), mode), mode)).slice(0, 3);
 };
 
-// The Efolusi copper, and an olive and a teal from the category palette (category.3 and category.5).
-const ACCENTS = { copper: "#CD8F69", olive: "#928409", teal: "#0B83A7" };
+// The Efolusi copper, an olive and a teal from the category palette (category.3 and category.5), and a vivid blue.
+// A vivid blue (#0055FF) checks the claims where the result can leave sRGB.
+const ACCENTS = { copper: "#CD8F69", olive: "#928409", teal: "#0B83A7", blue: "#0055FF" };
 const MODES = { light: null, dark: "dark" };
 const hueGap = (a, b) => { const d = Math.abs(a - b) % 360; return Math.min(d, 360 - d); };
 
@@ -97,3 +98,51 @@ for (const [name, accent] of Object.entries(ACCENTS)) {
     });
   }
 }
+
+// A browser without relative colour keeps a custom property as written, and every var() of it fails. So each block writes the
+// resolved hex first, and the relative form again inside @supports (color: oklch(from red l c h)).
+test("the web CSS writes each derived token as hex first, then the relative form inside @supports", () => {
+  const resolve = resolver(src.tokens);
+  const SUPPORTS = "@supports (color: oklch(from red l c h)) {";
+  for (const file of ["tokens/web/colors.css", "tokens/web/tokens.css"]) {
+    // Walk the file: the selector of each rule, and whether it sits inside the relative-colour @supports.
+    const lines = readFileSync(join(ROOT, file), "utf8").split("\n");
+    const fallback = new Map(), relative = new Map();
+    let depth = 0, inside = -1, selector = "", context = "";
+    for (const line of lines) {
+      const t = line.trim();
+      if (t.endsWith("{")) {
+        if (t === SUPPORTS) inside = depth;
+        else if (t.startsWith("@")) { if (depth === 0) context = t; }
+        else { selector = t.slice(0, -1).trim(); if (depth === 0) context = ""; }
+        depth++;
+        continue;
+      }
+      if (t === "}") { depth--; if (depth === inside) inside = -1; continue; }
+      const m = t.match(/^(--[\w-]+): (.*);$/);
+      if (!m) continue;
+      const at = `${context}${selector}|${m[1]}`;
+      if (inside >= 0) { assert.match(m[2], /^oklch\(from /, `${file} ${at}: only relative forms inside @supports`); relative.set(at, m[2]); }
+      else { assert.doesNotMatch(m[2], /oklch\(from/, `${file} ${at}: a relative form outside @supports`); if (relative.has(at)) assert.fail(`${file} ${at}: hex after its relative form`); fallback.set(at, m[2]); }
+    }
+    assert.ok(relative.size > 0, `${file}: no @supports block`);
+    for (const at of relative.keys()) assert.ok(fallback.has(at), `${file} ${at}: relative form with no hex fallback in the same rule`);
+    // Each fallback hex is the resolver's value for that token in that mode.
+    const dark = [...fallback.keys()].find((k) => k.startsWith('[data-theme="dark"]|'))?.split("|")[0];
+    for (const [key, modes] of DERIVED) {
+      const name = `--${key.replace("._", "").replace(".", "-")}`;
+      const base = [...fallback.keys()].find((k) => k.endsWith(`|${name}`));
+      if (byKey.get(key).value.startsWith("oklch(from")) assert.equal(fallback.get(base), resolve(valueIn(byKey.get(key), null), null), `${file} ${key} light`);
+      for (const m of modes) {
+        if (!String(byKey.get(key).modes[m]).startsWith("oklch(from")) continue;
+        assert.equal(fallback.get(`${dark}|${name}`), resolve(valueIn(byKey.get(key), m), m), `${file} ${key} ${m}`);
+      }
+    }
+  }
+});
+
+test("the resolver throws when a relative colour is left unresolved (an accent that is not six-digit hex)", () => {
+  const tokens = src.tokens.map((t) => (t.path.join(".") === "accent._" ? { ...t, value: "rgb(10 20 30)", modes: {} } : t));
+  const map = new Map(tokens.map((t) => [t.path.join("."), t]));
+  assert.throws(() => resolver(tokens)(valueIn(map.get("accent.subtle"), null), null), /oklch\(from/);
+});

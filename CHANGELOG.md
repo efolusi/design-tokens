@@ -5,9 +5,10 @@ Releases are tags on this repo. Consumers re-vendor to the same tag (see [docs/c
 ## Unreleased
 
 - **The accent family follows `--accent`** ([docs/consumers.md](docs/consumers.md#the-accent-family)). In the web output these tokens are now relative colours of `var(--accent)`, `oklch(from var(--accent) L calc(c * K) calc(h + N))`, with their own values in light and dark: `accent.hover`, `accent.active`, `accent.subtle`, `accent.subtle-border`, `accent.subtle-fg`, `accent.edge`, `accent.warm`, `accent.soft`, `focus.ring-color`, `illustration.accent-top`, `illustration.accent-left`, `illustration.accent-right`. A site that sets only `--accent` gets the family in its own hue; before, it got Efolusi's copper. No token is renamed or removed.
-- **Efolusi's look stays.** With the copper, 22 of 24 values (12 tokens, light and dark) resolve to the same hex as before; `accent.subtle` light is `#F9E7D2` (was `#F4E9D2`, deltaE OK 0.82) and `accent.subtle-border` dark is `#5C3824` (was `#5A3622`, 0.73), lifted so the dark subtle border reads at least `border.default` on the page for any accent.
+- **Efolusi's look stays.** With the copper, 22 of 24 values (12 tokens, light and dark) resolve to the same hex as before; `accent.subtle` light is `#F9E7D2` (was `#F4E9D2`, deltaE OK 0.82) and `accent.subtle-border` dark is `#5D3925` (was `#5A3622`, 1.10), lifted so the dark subtle border reads at least `border.default` on the page for an olive, a teal and a vivid blue.
 - **Swift, `tokens.js` and email** hold the resolved hex (the build resolves the relative colour like a browser), so only those two values change there.
-- **Browser support**: relative colour needs Chrome 119, Safari 18 or Firefox 128.
+- **Browser support**: relative colour needs Chrome 119, Safari 18 or Firefox 128. The CSS writes the resolved copper hex first and the relative form inside `@supports (color: oklch(from red l c h))`, so an older browser draws the copper family. The hue turn is at most 18 degrees; the drawn hue stays within 20.
+- **Build**: resolving a relative colour throws when the accent is not six-digit hex, instead of writing the raw form into JS, Swift or email.
 - **Release check**: the CHANGELOG may open with `## Unreleased` between tags; `scripts/release.mjs` still refuses it before a tag.
 
 ## v0.17.0 - 2026-12-23

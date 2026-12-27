@@ -82,7 +82,8 @@ export function resolver(tokens) {
       if (!t) throw new Error(`alias {${key}} does not name a token`);
       if (seen.includes(key)) throw new Error(`alias loop: ${[...seen, key].join(" -> ")}`);
       return resolve(valueIn(t, mode), mode, [...seen, key]);
-    }).replace(RELATIVE, (_, a, l, k, sign, n) => relativeOklch(a, l, Number(k), Number(sign + n)));
+    }).replace(RELATIVE, (_, a, l, k, sign, n) => relativeOklch(a, l, Number(k), Number(sign + n)))
+      .replace(/^.*oklch\(from.*$/s, (left) => { throw new Error(`relative colour not resolved (the accent must be six-digit hex): ${left}`); });
   return resolve;
 }
 
@@ -215,25 +216,38 @@ export function changesIn(all) {
 
 // Mode blocks come from root $extensions: each block is a selector, optionally inside @media.
 // `declarations` (color-scheme) and `rules` (::selection) are not tokens; only files with colors get them.
+// A token whose value is a relative colour (oklch(from ...)) is written twice in its block: the resolved hex, and the relative form
+// again inside @supports. A browser without relative colour keeps a custom property as written, and every var() of it would fail.
+export const RELATIVE_SUPPORTS = "@supports (color: oklch(from red l c h))";
+
 export function buildCss({ base, modeDefs, tokens, all = tokens }, { extras = true } = {}) {
   const changes = changesIn(all);
-  const lines = (list, pick, decls) => [
+  const resolve = resolver(all);
+  const isRelative = (v) => String(v).startsWith("oklch(from ");
+  const lines = (list, pick, decls, mode) => [
     ...(extras ? Object.entries(decls ?? {}).map(([k, v]) => `${k}: ${v};`) : []),
-    ...list.map((t) => `--${cssName(t.path)}: ${cssValue(pick(t))};`),
+    ...list.map((t) => `--${cssName(t.path)}: ${isRelative(pick(t)) ? resolve(pick(t), FALLBACK[mode] ?? mode) : cssValue(pick(t))};`),
   ];
+  const relLines = (list, pick) => list.filter((t) => isRelative(pick(t))).map((t) => `--${cssName(t.path)}: ${cssValue(pick(t))};`);
   const rule = (selector, body, pad) =>
     `${pad}${selector} {\n${body.map((l) => `${pad}  ${l}`).join("\n")}\n${pad}}\n`;
+  const supports = (selector, body, pad) =>
+    body.length ? `\n${pad}${RELATIVE_SUPPORTS} {\n${rule(selector, body, pad + "  ")}${pad}}\n` : "";
   let out = "/* Generated from tokens.json by scripts/build.mjs. Do not edit. */\n";
   // The base block also matches [data-theme="light"], so a light subtree inside a dark page gets the light values back.
-  out += rule(base.selector ?? ":root", lines(tokens, (t) => t.value, base.declarations), "");
+  const baseSel = base.selector ?? ":root";
+  out += rule(baseSel, lines(tokens, (t) => t.value, base.declarations, null), "");
+  out += supports(baseSel, relLines(tokens, (t) => t.value), "");
   for (const [mode, def] of Object.entries(modeDefs)) {
     const list = tokens.filter((t) => changes(t, mode));
     if (!list.length) continue;
-    const body = lines(list, (t) => (mode in t.modes ? t.modes[mode] : t.value), def.declarations);
-    for (const { media, supports, selector } of def.blocks) {
-      const wrap = media ? `@media ${media}` : supports ? `@supports ${supports}` : null;
+    const pick = (t) => (mode in t.modes ? t.modes[mode] : t.value);
+    const body = lines(list, pick, def.declarations, mode);
+    const rel = relLines(list, pick);
+    for (const { media, supports: cond, selector } of def.blocks) {
+      const wrap = media ? `@media ${media}` : cond ? `@supports ${cond}` : null;
       const pad = wrap ? "  " : "";
-      let block = rule(selector, body, pad);
+      let block = rule(selector, body, pad) + supports(selector, rel, pad);
       if (extras) {
         for (const [pseudo, props] of Object.entries(def.rules ?? {})) {
           const sel = selector.split(/,\s*/).map((s) => `${s} ${pseudo}`).join(", ");

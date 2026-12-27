@@ -26,7 +26,7 @@ test("DT15: the 15 changed tokens, light then dark (22 values moved, the rest ar
     ["accent.hover", "#DBA582", "#DBA582"],
     ["accent.active", "#BD805A", "#BD805A"],
     ["accent.subtle", "#F9E7D2", "#3A2418"],
-    ["accent.subtle-border", "#EFCFAC", "#5C3824"],
+    ["accent.subtle-border", "#EFCFAC", "#5D3925"],
     ["accent.contrast", "#1E1A14", "#1E1A14"],
     ["accent.subtle-fg", "#5C3A1F", "#EFCFAC"],
     ["text.link", "#7A4E2B", "#DBA582"],
@@ -49,7 +49,7 @@ test("DT15: the band tokens follow their aliases", () => {
   assert.equal(value("tone.band.on-fill", "dark"), "#F4E9D2");
 });
 
-test("DT15: accent.edge is the accent at brand.600's lightness in light and the fill itself in dark, so a dark edge is invisible and moves no layout", () => {
+test("accent.edge is the accent at brand.600's lightness in light and the fill itself in dark, so a dark edge is invisible and moves no layout", () => {
   assert.equal(byKey.get("accent.edge").value, "oklch(from {accent._} 0.57 calc(c * 1.02) calc(h + 6))");
   assert.equal(value("accent.edge"), "#A0693C");
   assert.equal(value("accent.edge", "dark"), value("accent._", "dark"));

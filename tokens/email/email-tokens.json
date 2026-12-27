@@ -59,7 +59,7 @@
     "bd-note": {
       "token": "accent.subtle-border",
       "light": "#EFCFAC",
-      "dark": "#5C3824"
+      "dark": "#5D3925"
     },
     "t-note": {
       "token": "accent.subtle-fg",
