@@ -53,13 +53,13 @@
     },
     "bg-note": {
       "token": "accent.subtle",
-      "light": "#F4E9D2",
+      "light": "#F9E7D2",
       "dark": "#3A2418"
     },
     "bd-note": {
       "token": "accent.subtle-border",
       "light": "#EFCFAC",
-      "dark": "#5A3622"
+      "dark": "#5D3925"
     },
     "t-note": {
       "token": "accent.subtle-fg",

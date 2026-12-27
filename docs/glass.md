@@ -13,7 +13,7 @@ The palette, the glass material and the rules that go with them. The owner chose
 | `surface.elevated` | `{surface.card}` | `#2E2721` | A raised card, tile, notice or sticker (DT23); pair with `shadow.elevated` |
 | `surface.brand` | `{brand.100}` | `#3A2418` | The warm band (was a cocoa slab); text on it is `text.on-brand` |
 | `accent` | `{copper.500}` | `{copper.500}` | Primary actions: the fill, one hue in both themes |
-| `accent.edge` | `{brand.600}` | `{copper.500}` | The 1px edge of a copper fill and the colour of a copper icon, line or thin fill on a light surface; Increase contrast: `{sand.800}` light, `{brand.200}` dark |
+| `accent.edge` | the accent at lightness 0.57 (`#A0693C` with the copper) | `{accent._}` | The 1px edge of the accent fill and the colour of a copper icon, line or thin fill on a light surface; Increase contrast: `{sand.800}` light, `{brand.200}` dark |
 | `text.link`, `focus.ring-color` | `{brand.700}` | `{copper.400}` | Links and focus |
 | `field.0` to `field.3` | paper and three warm glows | dark paper and three warm glows | The field behind the page that glass blurs |
 
@@ -27,7 +27,7 @@ Copper is lighter than the ember it replaced, so the accent works as a fill and 
 | The shape or icon on a surface (the 1px edge of the fill, a check mark, a tab underline, a progress fill, a chart line) | `accent.edge` | `#A0693C` | `#CD8F69` | 3:1 on the page, card, sunken, track and border (WCAG 1.4.11): 3.58 to 4.58 in light, 4.63 to 6.49 in dark |
 | The accent as text | `text.link` | `#7A4E2B` | `#DBA582` | 4.5:1 |
 
-`accent` as a shape reads 2.12 to 2.72:1 on a light surface, so a component never draws a copper shape without `accent.edge`. In dark the edge is the fill, so it is invisible and moves no layout. Hover is `copper.400` and pressed `copper.600` in both themes. Cocoa stays out: `accent.subtle-fg` and `text.link-hover` use `brand.800`, no token uses `brand.900` or `brand.950`.
+`accent` as a shape reads 2.12 to 2.72:1 on a light surface, so a component never draws a copper shape without `accent.edge`. In dark the edge is the fill, so it is invisible and moves no layout. Hover and pressed are the accent one lightness step up and down (`#DBA582` and `#BD805A` with the copper) in both themes; see [the accent family](consumers.md#the-accent-family). Cocoa stays out: `text.link-hover` uses `brand.800` and `accent.subtle-fg` lands on its value with the copper, no token uses `brand.900` or `brand.950`.
 
 With Increase contrast (`prefers-contrast: more`) the border ground becomes the control edge (`#948A74` light, `#7C725E` dark), where the copper edge reads only 1.34 and 1.75. So `accent.edge` has its own values in that mode (DT16): `sand.800` `#443D32` in light and `brand.200` `#EFCFAC` in dark. The edge turns neutral brown or tan there, and in dark it is visible against the copper fill, which is the point of the mode. Measured, 3:1 needed:
 

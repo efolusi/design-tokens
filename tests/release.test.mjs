@@ -11,7 +11,15 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (f) => readFileSync(join(ROOT, f), "utf8");
 
 test("the package version equals the top CHANGELOG heading and every heading has the agreed form", () => {
-  assert.deepEqual(releaseProblems(JSON.parse(read("package.json")).version, read("CHANGELOG.md")), []);
+  // Between releases the top section may be "## Unreleased"; the gate before a tag (release.mjs) does not allow it.
+  assert.deepEqual(releaseProblems(JSON.parse(read("package.json")).version, read("CHANGELOG.md"), { unreleased: true }), []);
+});
+
+test("an Unreleased top section passes between releases and fails the gate before a tag", () => {
+  const log = "# Changelog\n\n## Unreleased\n\n- y\n\n## v0.11.0 - 2026-12-01\n\n- x\n";
+  assert.deepEqual(releaseProblems("0.11.0", log, { unreleased: true }), []);
+  assert.ok(releaseProblems("0.11.0", log).length > 0);
+  assert.ok(releaseProblems("0.11.0", "# Changelog\n\n## v0.11.0 - 2026-12-01\n\n## Unreleased\n", { unreleased: true }).length > 0, "only on top");
 });
 
 test("the check reports a package version that is not the top heading", () => {

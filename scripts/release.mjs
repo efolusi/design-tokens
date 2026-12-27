@@ -12,8 +12,10 @@ export const HEADING = /^## v(\d+\.\d+\.\d+) - \d{4}-\d{2}-\d{2}$/;
 const headings = (log) => log.split("\n").filter((l) => l.startsWith("## "));
 
 // One message per problem; an empty list means the release is consistent.
-export function releaseProblems(version, log) {
-  const all = headings(log);
+// `unreleased` lets the top section be "## Unreleased" (work on main between tags); the gate before a tag leaves it off.
+export function releaseProblems(version, log, { unreleased = false } = {}) {
+  let all = headings(log);
+  if (unreleased && all[0] === "## Unreleased") all = all.slice(1);
   const out = all.filter((h) => !HEADING.test(h)).map((h) => `heading is not "## vX.Y.Z - YYYY-MM-DD": ${h}`);
   const top = all[0]?.match(HEADING)?.[1];
   if (top !== version) out.push(`package.json is ${version}, the top CHANGELOG heading is ${top}`);

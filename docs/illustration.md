@@ -9,9 +9,9 @@
 | `illustration.face-top` | `#FFFFFF` | `#26201B` | The top face of a plain object |
 | `illustration.face-left` | `#EDE9E1` | `#3A322A` | The left face of a plain object |
 | `illustration.face-right` | `sand.300` `#D5CFC0` | `#453C31` | The right face of a plain object |
-| `illustration.accent-top` | `copper.300` `#E7B496` | the same | The top face of the accent object |
-| `illustration.accent-left` | `copper.500` `#CD8F69` | the same | The left face of the accent object |
-| `illustration.accent-right` | `brand.700` `#7A4E2B` | the same | The shaded right face of the accent object |
+| `illustration.accent-top` | a light step of the accent, `#E7B496` with the copper | the same | The top face of the accent object |
+| `illustration.accent-left` | the accent, `#CD8F69` with the copper | the same | The left face of the accent object |
+| `illustration.accent-right` | a dark step of the accent, `#7A4E2B` with the copper | the same | The shaded right face of the accent object |
 
 ## Rules
 

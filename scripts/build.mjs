@@ -82,8 +82,54 @@ export function resolver(tokens) {
       if (!t) throw new Error(`alias {${key}} does not name a token`);
       if (seen.includes(key)) throw new Error(`alias loop: ${[...seen, key].join(" -> ")}`);
       return resolve(valueIn(t, mode), mode, [...seen, key]);
-    });
+    }).replace(RELATIVE, (_, a, l, k, sign, n) => relativeOklch(a, l, Number(k), Number(sign + n)))
+      .replace(/^.*oklch\(from.*$/s, (left) => { throw new Error(`relative colour not resolved (the accent must be six-digit hex): ${left}`); });
   return resolve;
+}
+
+// The relative colour form the web output writes for the accent family. The JS, Swift and email outputs cannot use it,
+// so the resolver turns it into the hex a browser draws.
+// oklch(from A L calc(c * K) calc(h + N)): the accent's hue turned by N degrees, its chroma scaled by K, at a lightness L that is
+// fixed (0.937) or the accent's own moved by a step (calc(l + 0.061)).
+const RELATIVE = /oklch\(from (#[0-9A-Fa-f]{6}) (\d*\.?\d+|calc\(l [+-] \d*\.?\d+\)) calc\(c \* (\d*\.?\d+)\) calc\(h ([+-]) (\d*\.?\d+)\)\)/g;
+
+const toLinear = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+const toGamma = (c) => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);
+
+// [r, g, b] 0-255 -> [L, C, H] in OKLCH (H in degrees, NaN when there is no chroma).
+export function oklch([r, g, b]) {
+  const [R, G, B] = [r, g, b].map((c) => toLinear(c / 255));
+  const l = Math.cbrt(0.4122214708 * R + 0.5363325363 * G + 0.0514459929 * B);
+  const m = Math.cbrt(0.2119034982 * R + 0.6806995451 * G + 0.1073969566 * B);
+  const s = Math.cbrt(0.0883024619 * R + 0.2817188376 * G + 0.6299787005 * B);
+  const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
+  const a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+  const bb = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+  const C = Math.hypot(a, bb);
+  return [L, C, C < 1e-4 ? NaN : ((Math.atan2(bb, a) * 180) / Math.PI + 360) % 360];
+}
+
+function fromOklch([L, C, H]) {
+  const h = ((H || 0) * Math.PI) / 180;
+  const a = C * Math.cos(h), b = C * Math.sin(h);
+  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  return [
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+  ].map((c) => Math.round(Math.min(1, Math.max(0, toGamma(c))) * 255));
+}
+
+// CSS relative colour oklch(from a l calc(c * k) calc(h + n)), as hex. `l` is a number, or "calc(l + 0.061)" for the accent's
+// own lightness moved by a step. Out-of-gamut channels are clipped.
+export function relativeOklch(a, l, k, n) {
+  const [L, C, H] = oklch(parseColor(a));
+  const step = String(l).match(/^calc\(l ([+-]) (\d*\.?\d+)\)$/);
+  const light = step ? L + Number(step[1] + step[2]) : Number(l);
+  const rgb = fromOklch([light, C * k, ((H || 0) + n + 360) % 360]);
+  return `#${rgb.map((c) => c.toString(16).padStart(2, "0")).join("").toUpperCase()}`;
 }
 
 const cssValue = (v) => String(v).replace(ALIAS, (_, key) => `var(--${cssName(key.split("."))})`);
@@ -170,25 +216,38 @@ export function changesIn(all) {
 
 // Mode blocks come from root $extensions: each block is a selector, optionally inside @media.
 // `declarations` (color-scheme) and `rules` (::selection) are not tokens; only files with colors get them.
+// A token whose value is a relative colour (oklch(from ...)) is written twice in its block: the resolved hex, and the relative form
+// again inside @supports. A browser without relative colour keeps a custom property as written, and every var() of it would fail.
+export const RELATIVE_SUPPORTS = "@supports (color: oklch(from red l c h))";
+
 export function buildCss({ base, modeDefs, tokens, all = tokens }, { extras = true } = {}) {
   const changes = changesIn(all);
-  const lines = (list, pick, decls) => [
+  const resolve = resolver(all);
+  const isRelative = (v) => String(v).startsWith("oklch(from ");
+  const lines = (list, pick, decls, mode) => [
     ...(extras ? Object.entries(decls ?? {}).map(([k, v]) => `${k}: ${v};`) : []),
-    ...list.map((t) => `--${cssName(t.path)}: ${cssValue(pick(t))};`),
+    ...list.map((t) => `--${cssName(t.path)}: ${isRelative(pick(t)) ? resolve(pick(t), FALLBACK[mode] ?? mode) : cssValue(pick(t))};`),
   ];
+  const relLines = (list, pick) => list.filter((t) => isRelative(pick(t))).map((t) => `--${cssName(t.path)}: ${cssValue(pick(t))};`);
   const rule = (selector, body, pad) =>
     `${pad}${selector} {\n${body.map((l) => `${pad}  ${l}`).join("\n")}\n${pad}}\n`;
+  const supports = (selector, body, pad) =>
+    body.length ? `\n${pad}${RELATIVE_SUPPORTS} {\n${rule(selector, body, pad + "  ")}${pad}}\n` : "";
   let out = "/* Generated from tokens.json by scripts/build.mjs. Do not edit. */\n";
   // The base block also matches [data-theme="light"], so a light subtree inside a dark page gets the light values back.
-  out += rule(base.selector ?? ":root", lines(tokens, (t) => t.value, base.declarations), "");
+  const baseSel = base.selector ?? ":root";
+  out += rule(baseSel, lines(tokens, (t) => t.value, base.declarations, null), "");
+  out += supports(baseSel, relLines(tokens, (t) => t.value), "");
   for (const [mode, def] of Object.entries(modeDefs)) {
     const list = tokens.filter((t) => changes(t, mode));
     if (!list.length) continue;
-    const body = lines(list, (t) => (mode in t.modes ? t.modes[mode] : t.value), def.declarations);
-    for (const { media, supports, selector } of def.blocks) {
-      const wrap = media ? `@media ${media}` : supports ? `@supports ${supports}` : null;
+    const pick = (t) => (mode in t.modes ? t.modes[mode] : t.value);
+    const body = lines(list, pick, def.declarations, mode);
+    const rel = relLines(list, pick);
+    for (const { media, supports: cond, selector } of def.blocks) {
+      const wrap = media ? `@media ${media}` : cond ? `@supports ${cond}` : null;
       const pad = wrap ? "  " : "";
-      let block = rule(selector, body, pad);
+      let block = rule(selector, body, pad) + supports(selector, rel, pad);
       if (extras) {
         for (const [pseudo, props] of Object.entries(def.rules ?? {})) {
           const sel = selector.split(/,\s*/).map((s) => `${s} ${pseudo}`).join(", ");
