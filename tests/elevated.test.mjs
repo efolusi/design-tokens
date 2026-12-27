@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { load, OUTPUTS, resolver, valueIn, swiftKind, parseColor } from "../scripts/build.mjs";
+import { load, OUTPUTS, resolver, valueIn, nativeKind, parseColor } from "../scripts/build.mjs";
 import { checkContrast, ratio } from "../scripts/check-contrast.mjs";
 
 // DT23 (v0.10.0): raised-surface depth. In dark a black shadow cannot show on a near-black page, so depth comes from
@@ -138,8 +138,8 @@ test("the JS output holds both, resolved per mode", async () => {
 
 test("Swift holds the colour (light, dark) and not the box-shadow, which is web-only like the other shadows", () => {
   const swift = read("tokens/native/GlamorTokens.swift");
-  assert.notEqual(swiftKind(token("surface.elevated")), null);
-  assert.equal(swiftKind(token("shadow.elevated")), null);
+  assert.notEqual(nativeKind(token("surface.elevated")), null);
+  assert.equal(nativeKind(token("shadow.elevated")), null);
   assert.match(swift, /static let surfaceElevated = ColorPair\(light: RGBA\(1\.0, 1\.0, 1\.0, 1\.0\), dark: RGBA\(0\.1804, 0\.1529, 0\.1294, 1\.0\)\)/);
   assert.doesNotMatch(swift, /shadowElevated/);
 });

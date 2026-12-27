@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { load, cssName, swiftName, swiftKind, resolver, valueIn } from "../scripts/build.mjs";
+import { load, cssName, swiftName, nativeKind, resolver, valueIn } from "../scripts/build.mjs";
 
 // DT27: the tables in docs/consumers.md and docs/sizes.md are derived from the tokens, so a rename or a new value that the docs
 // do not follow fails here.
@@ -31,7 +31,7 @@ function nameProblems(rows) {
     if (!t) out.push(`${path}: no such token`);
     else {
       if (css !== `--${cssName(t.path)}`) out.push(`${path}: CSS is --${cssName(t.path)}, the doc says ${css}`);
-      const want = `GlamorTokens.${swiftKind(t)}.${swiftName(t.path)}`;
+      const want = `GlamorTokens.${nativeKind(t)}.${swiftName(t.path)}`;
       if (swift !== want) out.push(`${path}: Swift is ${want}, the doc says ${swift}`);
     }
   }

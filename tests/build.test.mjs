@@ -4,7 +4,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { load, OUTPUTS, cssFile, buildCss, cssName, swiftName, resolver, valueIn, parseColor, swiftKind, buildSwift } from "../scripts/build.mjs";
+import { load, OUTPUTS, cssFile, buildCss, cssName, swiftName, resolver, valueIn, parseColor, nativeKind, buildSwift } from "../scripts/build.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const src = load();
@@ -48,8 +48,8 @@ test("names are unique on every platform", () => {
   }
 });
 
-test("every token has a Swift mapping or is web-only on purpose", () => {
-  for (const t of src.tokens) assert.doesNotThrow(() => swiftKind(t), t.path.join("."));
+test("every token has a native mapping or is web-only on purpose", () => {
+  for (const t of src.tokens) assert.doesNotThrow(() => nativeKind(t), t.path.join("."));
 });
 
 test("names follow the agreed pattern", () => {

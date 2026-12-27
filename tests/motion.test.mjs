@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { load, OUTPUTS, resolver, valueIn, swiftKind, swiftName, cssName, buildCss, buildSwift } from "../scripts/build.mjs";
+import { load, OUTPUTS, resolver, valueIn, nativeKind, swiftName, cssName, buildCss, buildSwift } from "../scripts/build.mjs";
 
 // DT03 (#11): the shared motion scale. Glamor's numbers, four curves, distance steps that
 // reference the space scale, the holds, and the reduced-motion rule.
@@ -141,7 +141,7 @@ test("the Swift output holds the same numbers as the CSS (seconds, points, contr
 
 test("dur.modal is on both platforms: in the CSS, the JS and Swift (Glamor reads it too)", async () => {
   assert.equal(token("dur.modal").webOnly, false);
-  assert.notEqual(swiftKind(token("dur.modal")), null);
+  assert.notEqual(nativeKind(token("dur.modal")), null);
   assert.match(swift, /static let durModal: Double = 0\.4/);
   assert.match(css, /--dur-modal: 400ms;/);
   const { tokens } = await import("../tokens/web/tokens.js");

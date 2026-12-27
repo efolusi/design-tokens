@@ -134,6 +134,25 @@ export function relativeOklch(a, l, k, n) {
 
 const cssValue = (v) => String(v).replace(ALIAS, (_, key) => `var(--${cssName(key.split("."))})`);
 
+// A mode a token lacks falls back along this chain, as it does in the CSS cascade.
+const FALLBACK = { "increased-dark": ["increased-dark", "dark"] };
+
+// The resolved model every output that cannot keep aliases reads (JS, Swift, Kotlin, email): one entry per token with its
+// native kind (null when it is web-only) and at(mode), the token's value in that mode with every alias and relative colour
+// resolved. A mode the token lacks falls back as in the CSS cascade (increased-dark -> dark -> base). The CSS output keeps
+// aliases as var() on purpose, so it reads the tokens themselves.
+export function resolvedModel(tokens) {
+  const resolve = resolver(tokens);
+  return tokens.map((token) => ({
+    token,
+    get kind() { return nativeKind(token); },
+    at: (mode) => {
+      const chain = FALLBACK[mode] ?? mode;
+      return resolve(valueIn(token, chain), chain);
+    },
+  }));
+}
+
 // Evaluate a resolved CSS math value such as "max(0.92, calc(1 - 0.33 * 0.18))" or "calc(12px + 16px * 0.33)".
 // Arithmetic only: numbers (px allowed), + - * /, parentheses, commas, calc, min and max. Anything else throws.
 // The result is rounded to four decimals, the precision of the Swift and JS outputs.
@@ -260,26 +279,19 @@ export function buildCss({ base, modeDefs, tokens, all = tokens }, { extras = tr
   return out;
 }
 
-// A mode a token lacks falls back along this chain, as it does in the CSS cascade.
-const FALLBACK = { "increased-dark": ["increased-dark", "dark"] };
-
 export function buildJs({ modeDefs, tokens }) {
-  const resolve = resolver(tokens);
+  const model = resolvedModel(tokens);
   // Number-kind tokens (opacity, z, weight, leading) become JS numbers.
-  const value = (t, mode) => {
-    const v = resolve(valueIn(t, mode), mode);
-    if (isNumberToken(t)) return numeric(v);
+  const value = (e, mode) => {
+    const v = e.at(mode);
+    if (isNumberToken(e.token)) return numeric(v);
     return isMath(v) ? `${evaluate(v)}px` : v;
   };
-  const base = Object.fromEntries(tokens.map((t) => [cssName(t.path), value(t, null)]));
+  const base = Object.fromEntries(model.map((e) => [cssName(e.token.path), value(e, null)]));
   // A mode lists every token whose resolved value differs from base, aliases included,
   // so { ...tokens, ...modes[m] } is the full set for that mode.
-  const table = (mode) => {
-    const chain = FALLBACK[mode] ?? mode;
-    return Object.fromEntries(
-      tokens.map((t) => [cssName(t.path), value(t, chain)]).filter(([name, v]) => v !== base[name]),
-    );
-  };
+  const table = (mode) =>
+    Object.fromEntries(model.map((e) => [cssName(e.token.path), value(e, mode)]).filter(([name, v]) => v !== base[name]));
   const modes = Object.fromEntries(Object.keys(modeDefs).map((m) => [m, table(m)]));
   return (
     "// Generated from tokens.json by scripts/build.mjs. Do not edit.\n" +
@@ -319,11 +331,11 @@ export function points(s) {
   return Number(m[1]);
 }
 
-// The Swift section for a token, or null when it is web-only.
+// The native section for a token (Swift and Kotlin), or null when it is web-only.
 // A unitless number: a JS number, and in Swift a Number. A web-only one is still a number in the JS (motion.press).
 export const isNumberToken = (t) => ["leading", "opacity", "weight", "z"].includes(t.path[0]) || t.type === "number";
 
-export function swiftKind(t) {
+export function nativeKind(t) {
   if (t.webOnly) return null;
   if (t.type === "color") return "Color";
   if (t.path[0] === "font" || t.type === "shadow") return null; // CSS font stacks and box-shadows
@@ -332,7 +344,7 @@ export function swiftKind(t) {
   if (t.type === "duration") return "Duration";
   if (t.type === "cubicBezier") return "Curve";
   if (t.type === "dimension" || t.path[0] === "tap") return "Length";
-  throw new Error(`no Swift mapping for ${t.path.join(".")} (${t.type})`);
+  throw new Error(`no native mapping for ${t.path.join(".")} (${t.type})`);
 }
 
 const DOC = {
@@ -346,30 +358,27 @@ const DOC = {
 };
 
 export function buildSwift({ tokens }) {
-  const resolve = resolver(tokens);
   const sections = Object.fromEntries(Object.keys(DOC).map((k) => [k, []]));
-  for (const t of tokens) {
-    const kind = swiftKind(t);
+  for (const { token: t, kind, at } of resolvedModel(tokens)) {
     if (!kind) continue;
     const name = swiftName(t.path);
-    const base = resolve(t.value, null);
+    const base = at(null);
     const line = (k, rest) => sections[k].push(`public static let ${name}${rest}`);
     if (kind === "Color") {
       // Fallbacks: increased-dark -> dark -> base, increased -> base. Aliases follow the same chain.
-      const pick = (...modes) => rgba(resolve(valueIn(t, modes), modes));
-      const light = rgba(base), dark = pick("dark");
-      const incLight = pick("increased"), incDark = pick("increased-dark", "dark");
+      const light = rgba(base), dark = rgba(at("dark"));
+      const incLight = rgba(at("increased")), incDark = rgba(at("increased-dark"));
       line("Color", incLight === light && incDark === dark
         ? ` = ColorPair(light: ${light}, dark: ${dark})`
         : ` = ColorPair(light: ${light}, dark: ${dark}, increasedLight: ${incLight}, increasedDark: ${incDark})`);
     } else if (kind === "Length") {
       line("Length", `: Double = ${num(isMath(base) ? evaluate(base) : points(base))}`);
-      if ("compact" in t.modes) line("Compact", `: Double = ${num(points(resolve(t.modes.compact, "compact")))}`);
+      if ("compact" in t.modes) line("Compact", `: Double = ${num(points(at("compact")))}`);
     } else if (kind === "Number") {
       line("Number", `: Double = ${num(numeric(base))}`);
       // A number that differs in dark (a material floor) gets its own constant; colors carry dark in ColorPair.
       if ("dark" in t.modes) {
-        const dark = numeric(resolve(t.modes.dark, "dark"));
+        const dark = numeric(at("dark"));
         if (dark !== numeric(base)) line("Number", `Dark: Double = ${num(dark)}`);
       }
     } else if (kind === "Em") {
@@ -442,21 +451,20 @@ export const EMAIL_SIZES = [
 export const EMAIL_FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif";
 
 export function buildEmail({ tokens }) {
-  const resolve = resolver(tokens);
-  const byKey = new Map(tokens.map((t) => [t.path.join("."), t]));
-  const token = (key) => {
-    const t = byKey.get(key);
-    if (!t) throw new Error(`email: no token ${key}`);
-    return t;
+  const byKey = new Map(resolvedModel(tokens).map((e) => [e.token.path.join("."), e]));
+  const entry = (key) => {
+    const e = byKey.get(key);
+    if (!e) throw new Error(`email: no token ${key}`);
+    return e;
   };
   const hex = (key, mode) => {
-    const [r, g, b, a] = parseColor(resolve(valueIn(token(key), mode), mode));
+    const [r, g, b, a] = parseColor(entry(key).at(mode));
     if (a !== 1) throw new Error(`email: ${key} is not opaque in ${mode ?? "light"}`);
     return `#${[r, g, b].map((x) => x.toString(16).padStart(2, "0")).join("").toUpperCase()}`;
   };
   const roles = Object.fromEntries(EMAIL_ROLES.map(([role, key]) => [role, { token: key, light: hex(key, null), dark: hex(key, "dark") }]));
   const size = Object.fromEntries(EMAIL_SIZES.map(([name, key]) => {
-    const v = resolve(valueIn(token(key), null), null);
+    const v = entry(key).at(null);
     if (!/^\d+(\.\d+)?px$/.test(String(v))) throw new Error(`email: size ${name} (${key}) is not a plain px length: ${v}`);
     return [name, v];
   }));
