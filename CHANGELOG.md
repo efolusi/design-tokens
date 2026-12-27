@@ -2,7 +2,9 @@
 
 Releases are tags on this repo. Consumers re-vendor to the same tag (see [docs/consumers.md](docs/consumers.md)).
 
-## Unreleased
+## v0.18.0 - 2026-12-27
+
+Semver level: MINOR (no token is renamed or removed; two copper values move by deltaE OK 0.82 and 1.10, and a site that sets only `--accent` now gets the family in its own hue).
 
 - **The accent family follows `--accent`** ([docs/consumers.md](docs/consumers.md#the-accent-family)). In the web output these tokens are now relative colours of `var(--accent)`, `oklch(from var(--accent) L calc(c * K) calc(h + N))`, with their own values in light and dark: `accent.hover`, `accent.active`, `accent.subtle`, `accent.subtle-border`, `accent.subtle-fg`, `accent.edge`, `accent.warm`, `accent.soft`, `focus.ring-color`, `illustration.accent-top`, `illustration.accent-left`, `illustration.accent-right`. A site that sets only `--accent` gets the family in its own hue; before, it got Efolusi's copper. No token is renamed or removed.
 - **Efolusi's look stays.** With the copper, 22 of 24 values (12 tokens, light and dark) resolve to the same hex as before; `accent.subtle` light is `#F9E7D2` (was `#F4E9D2`, deltaE OK 0.82) and `accent.subtle-border` dark is `#5D3925` (was `#5A3622`, 1.10), lifted so the dark subtle border reads at least `border.default` on the page for an olive, a teal and a vivid blue.
