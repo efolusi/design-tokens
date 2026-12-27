@@ -18,7 +18,7 @@ const withStrength = (s) => ({ ...src, tokens: src.tokens.map((t) => (t.path.joi
 test("DT09, DT15: the warm palette, light and dark (accent is the owl's copper, one hue in both themes)", () => {
   const expect = {
     "accent": ["#CD8F69", "#CD8F69"],
-    "accent.hover": ["#D8A587", "#D8A587"],
+    "accent.hover": ["#DBA582", "#DBA582"],
     "surface.page": ["#FCFBF9", "#1C1814"],
     "surface.card": ["#FFFFFF", "#26201B"],
     "surface.sunken": ["#F6F4EF", "#2F2822"],
@@ -26,7 +26,7 @@ test("DT09, DT15: the warm palette, light and dark (accent is the owl's copper, 
     "text.on-brand": ["#1E1A14", "#F4E9D2"],
     "text.secondary": ["#5A5042", "#CFC6B7"],
     "text.link": ["#7A4E2B", "#DBA582"],
-    "focus.ring-color": ["#77513A", "#D8A587"],
+    "focus.ring-color": ["#7A4E2B", "#DBA582"],
     "border.default": ["#EDE9E1", "#3A322A"],
     "field.0": ["#FCFBF9", "#1C1814"],
     "field.1": ["#F4E9D2", "#3A2418"],

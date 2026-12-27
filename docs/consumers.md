@@ -93,7 +93,7 @@ A token with an `increased` value must also have `increased-dark`; otherwise dar
 
 ## The accent family
 
-A product site that sets only `--accent` gets a matching accent family on the web. Each member below is `color-mix(in oklch, var(--accent) N%, #FFFFFF or #000000)` in the CSS, with its own mix in dark, so it keeps the accent's hue:
+A product site that sets only `--accent` gets a matching accent family on the web. Each member below is a relative colour of the accent, `oklch(from var(--accent) L calc(c * K) calc(h + N))`: a fixed lightness (or the accent's own, one step up or down for hover and pressed), a share of its chroma and a hue turn of at most 18 degrees. Light and dark have their own values:
 
 `--accent-hover`, `--accent-active`, `--accent-subtle`, `--accent-subtle-border`, `--accent-subtle-fg`, `--accent-edge`, `--accent-warm`, `--accent-soft`, `--focus-ring-color`, `--illustration-accent-top`, `--illustration-accent-left`, `--illustration-accent-right`.
 
@@ -102,9 +102,11 @@ A product site that sets only `--accent` gets a matching accent family on the we
 ```
 
 - Set `--accent` on `:root`, where the family is declared. A custom property is computed where it is declared, so an `--accent` set on a lower element does not re-derive the family there.
+- Because the lightness is fixed, the contrast of the family does not depend on the accent: `tests/accent-family.test.mjs` checks the copper, an olive and a teal for hue (within 20 degrees), subtle text (4.5:1), the focus ring (3:1) and the subtle border (at least `--border-default` on the page).
+- With the Efolusi copper every value is within deltaE OK 2 of the approved look (the same test).
 - `--accent-contrast` (the label on the fill) is not derived: check it on your accent, or set it too.
-- The mixes are fitted to the Efolusi copper. A light accent passes every check in `tests/accent-family.test.mjs`; in dark, `--accent-subtle-border` on `--accent-subtle` falls under `--border-default` on the page for a darker accent (olive 1.31, teal 1.27, against 1.40). Set it yourself if your site needs that edge.
 - The Increase contrast values of `--accent-edge` stay fixed.
-- Swift (`GlamorTokens.swift`), `tokens.js` and `tokens/email/email-tokens.json` cannot use `color-mix`: they hold the resolved values for the Efolusi copper.
+- Relative colour needs Chrome 119, Safari 18 or Firefox 128 or later.
+- Swift (`GlamorTokens.swift`), `tokens.js` and `tokens/email/email-tokens.json` cannot use relative colour: they hold the resolved values for the Efolusi copper. The build resolves the form the way a browser does, clipping a channel that leaves sRGB.
 
 Product themes, such as Komando's grey palette, live in the product repo as an override file with the same role names and only values. This repo holds one Efolusi default.

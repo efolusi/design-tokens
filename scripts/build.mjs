@@ -82,13 +82,15 @@ export function resolver(tokens) {
       if (!t) throw new Error(`alias {${key}} does not name a token`);
       if (seen.includes(key)) throw new Error(`alias loop: ${[...seen, key].join(" -> ")}`);
       return resolve(valueIn(t, mode), mode, [...seen, key]);
-    }).replace(COLOR_MIX, (_, a, p, b) => mixOklch(a, Number(p), b));
+    }).replace(RELATIVE, (_, a, l, k, sign, n) => relativeOklch(a, l, Number(k), Number(sign + n)));
   return resolve;
 }
 
-// color-mix(in oklch, A P%, B) with two hex colours, as the web output writes it. The JS, Swift and email outputs
-// cannot use color-mix, so the resolver turns it into the hex a browser draws.
-const COLOR_MIX = /color-mix\(in oklch, (#[0-9A-Fa-f]{6}) (\d+(?:\.\d+)?)%, (#[0-9A-Fa-f]{6})\)/g;
+// The relative colour form the web output writes for the accent family. The JS, Swift and email outputs cannot use it,
+// so the resolver turns it into the hex a browser draws.
+// oklch(from A L calc(c * K) calc(h + N)): the accent's hue turned by N degrees, its chroma scaled by K, at a lightness L that is
+// fixed (0.937) or the accent's own moved by a step (calc(l + 0.061)).
+const RELATIVE = /oklch\(from (#[0-9A-Fa-f]{6}) (\d*\.?\d+|calc\(l [+-] \d*\.?\d+\)) calc\(c \* (\d*\.?\d+)\) calc\(h ([+-]) (\d*\.?\d+)\)\)/g;
 
 const toLinear = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 const toGamma = (c) => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);
@@ -119,17 +121,13 @@ function fromOklch([L, C, H]) {
   ].map((c) => Math.round(Math.min(1, Math.max(0, toGamma(c))) * 255));
 }
 
-// CSS color-mix(in oklch, a p%, b): lightness and chroma mix linearly, hue the short way; a grey takes the other hue.
-export function mixOklch(a, p, b) {
-  const x = oklch(parseColor(a)), y = oklch(parseColor(b)), t = p / 100;
-  let [hx, hy] = [x[2], y[2]];
-  if (Number.isNaN(hx)) hx = hy;
-  if (Number.isNaN(hy)) hy = hx;
-  if (Number.isNaN(hx)) hx = hy = 0;
-  let d = hy - hx;
-  if (d > 180) d -= 360;
-  if (d < -180) d += 360;
-  const rgb = fromOklch([x[0] * t + y[0] * (1 - t), x[1] * t + y[1] * (1 - t), (hx + d * (1 - t) + 360) % 360]);
+// CSS relative colour oklch(from a l calc(c * k) calc(h + n)), as hex. `l` is a number, or "calc(l + 0.061)" for the accent's
+// own lightness moved by a step. Out-of-gamut channels are clipped.
+export function relativeOklch(a, l, k, n) {
+  const [L, C, H] = oklch(parseColor(a));
+  const step = String(l).match(/^calc\(l ([+-]) (\d*\.?\d+)\)$/);
+  const light = step ? L + Number(step[1] + step[2]) : Number(l);
+  const rgb = fromOklch([light, C * k, ((H || 0) + n + 360) % 360]);
   return `#${rgb.map((c) => c.toString(16).padStart(2, "0")).join("").toUpperCase()}`;
 }
 
