@@ -62,6 +62,7 @@ test("hueTurn: a fixed turn, and clamp terms that shrink the turn to 0 between 1
   assert.equal(hueTurn("+ 18", 40), 18);
   assert.equal(hueTurn("- 4", 40), -4);
   assert.throws(() => hueTurn("+ 18 * 2", 40), /bad hue turn/);
+  assert.throws(() => hueTurn("", 40), /bad hue turn/);
 });
 
 // The copper look is approved: with the Efolusi accent every derived value stays within deltaE OK x100 2 of the old one.
@@ -162,15 +163,19 @@ test("olive #3C4110: the light selection tint is the approved pale olive", () =>
   assert.equal(hex("accent.subtle-border"), "#D3DAB9");
 });
 
-// An accent whose own hue lies between 118 and 148 degrees is green: no turn keeps its tint 30 degrees from success.
-// That is a product decision, so the check names the accent rather than bending the derivation.
-test("a green accent fails the success gap by name", () => {
-  const value = withAccent("#4E8A3C");
-  const hue = oklch(parseColor("#4E8A3C"))[2];
-  assert.ok(hue > 118 && hue < 148, `sample hue ${hue}`);
-  const gap = hueGap(oklch(value("accent.subtle", null))[2], oklch(value("status.success.solid", null))[2]);
-  assert.ok(gap < 30, `a green accent #4E8A3C (hue ${hue.toFixed(1)}) cannot keep a selection 30 degrees from success: ${gap.toFixed(1)}`);
-});
+// An accent whose own hue lies between about 118 and 183 degrees is green: no turn keeps its tint 30 degrees from success.
+// Below 148 the light tint sits at the accent's own hue; from 148 to 166 it sits at 2h - 148 (light fails to about 165);
+// dark turns -4, so dark fails up to about 183. That is a product decision, so the check names the accent.
+// [accent, the mode whose tint comes too close], hues measured by oklch().
+for (const [accent, mode] of [["#4E8A3C", null], ["#248E56", null], ["#248E56", "dark"]]) {
+  test(`a green accent ${accent} fails the success gap by name in ${mode ?? "light"}`, () => {
+    const value = withAccent(accent);
+    const hue = oklch(parseColor(accent))[2];
+    assert.ok(hue > 118 && hue < 183, `sample hue ${hue}`);
+    const gap = hueGap(oklch(value("accent.subtle", mode))[2], oklch(value("status.success.solid", mode))[2]);
+    assert.ok(gap < 30, `a green accent ${accent} (hue ${hue.toFixed(1)}) cannot keep a selection 30 degrees from success: ${gap.toFixed(1)}`);
+  });
+}
 
 // Copper, teal and blue keep every byte: the shrinking turn is 18 (17) for any hue outside 99 to 166 degrees.
 test("copper, teal and blue: the selection tint and border are the values of the fixed turn", () => {

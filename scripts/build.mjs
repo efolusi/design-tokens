@@ -99,7 +99,7 @@ const RELATIVE = new RegExp(String.raw`oklch\(from (#[0-9A-Fa-f]{6}) (\d*\.?\d+|
 export function hueTurn(turn, h) {
   if (typeof turn === "number") return turn;
   const terms = String(turn).match(/[+-] (?:clamp\(0, h - \d*\.?\d+, \d*\.?\d+\)|\d*\.?\d+)/g) ?? [];
-  if (terms.join(" ") !== String(turn).trim()) throw new Error(`bad hue turn: ${turn}`);
+  if (!terms.length || terms.join(" ") !== String(turn).trim()) throw new Error(`bad hue turn: ${turn}`);
   return terms.reduce((sum, t) => {
     const sign = t[0] === "-" ? -1 : 1;
     const c = t.match(/clamp\(0, h - (\d*\.?\d+), (\d*\.?\d+)\)/);
