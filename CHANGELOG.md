@@ -2,7 +2,7 @@
 
 Releases are tags on this repo. Consumers re-vendor to the same tag (see [docs/consumers.md](docs/consumers.md)).
 
-## Unreleased
+## v0.20.0 - 2026-12-29
 
 Semver level: MINOR (no token is added, renamed or removed, but three status values move in every output, so every consumer draws success and warning text a little darker. The selection tint change alone would be a PATCH: no copper value moves).
 
