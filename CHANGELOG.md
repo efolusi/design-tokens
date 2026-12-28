@@ -2,6 +2,14 @@
 
 Releases are tags on this repo. Consumers re-vendor to the same tag (see [docs/consumers.md](docs/consumers.md)).
 
+## Unreleased
+
+Semver level: PATCH (no token is added, renamed or removed; no copper value moves, so Swift, `tokens.js` and email are byte-identical. Only the relative form a site with its own `--accent` draws changes, for accents with a hue between 99 and 166 degrees).
+
+- **The selection tint keeps away from success green** ([docs/consumers.md](docs/consumers.md#the-accent-family)). In light, `accent.subtle` and `accent.subtle-border` turn the hue by `18 - clamp(0, h - 99, 18) + clamp(0, h - 148, 18)` (17 and `h - 100` for the border), so the turn shrinks to 0 near the success hue. With an olive `--accent: #3C4110`, the light tint is `#E9EDDA` (was `#E4EEDD`, a mint 16 degrees from success) and its border `#D3DAB9` (was `#CBDCBE`). Copper, teal and blue keep every byte.
+- **Build**: the relative colour resolver reads `clamp(0, h - X, N)` terms in the hue turn.
+- **Tests**: `tests/accent-family.test.mjs` fails when the selection tint or its border comes within 30 degrees of a success token, for the copper, an olive, a teal and a vivid blue in light and dark, and names a green accent that cannot pass. The gaps to warning, danger and info, and the tint's chroma, are reported.
+
 ## v0.19.0 - 2026-12-28
 
 Semver level: MINOR (one token added; no token is renamed, removed or changed in value).

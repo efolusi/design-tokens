@@ -406,8 +406,8 @@
   :root, [data-theme="light"] {
     --accent-hover: oklch(from var(--accent) calc(l + 0.061) calc(c * 0.87) calc(h + 2));
     --accent-active: oklch(from var(--accent) calc(l - 0.049) calc(c * 1.01) calc(h + 0));
-    --accent-subtle: oklch(from var(--accent) 0.937 calc(c * 0.37) calc(h + 18));
-    --accent-subtle-border: oklch(from var(--accent) 0.873 calc(c * 0.64) calc(h + 17));
+    --accent-subtle: oklch(from var(--accent) 0.937 calc(c * 0.37) calc(h + 18 - clamp(0, h - 99, 18) + clamp(0, h - 148, 18)));
+    --accent-subtle-border: oklch(from var(--accent) 0.873 calc(c * 0.64) calc(h + 17 - clamp(0, h - 100, 17) + clamp(0, h - 148, 17)));
     --accent-subtle-fg: oklch(from var(--accent) 0.382 calc(c * 0.68) calc(h + 5));
     --accent-text: oklch(from var(--accent) 0.52 calc(c * 1) calc(h + 0));
     --accent-edge: oklch(from var(--accent) 0.57 calc(c * 1.02) calc(h + 6));

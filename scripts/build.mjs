@@ -82,7 +82,7 @@ export function resolver(tokens) {
       if (!t) throw new Error(`alias {${key}} does not name a token`);
       if (seen.includes(key)) throw new Error(`alias loop: ${[...seen, key].join(" -> ")}`);
       return resolve(valueIn(t, mode), mode, [...seen, key]);
-    }).replace(RELATIVE, (_, a, l, k, sign, n) => relativeOklch(a, l, Number(k), Number(sign + n)))
+    }).replace(RELATIVE, (_, a, l, k, turn) => relativeOklch(a, l, Number(k), turn))
       .replace(/^.*oklch\(from.*$/s, (left) => { throw new Error(`relative colour not resolved (the accent must be six-digit hex): ${left}`); });
   return resolve;
 }
@@ -90,8 +90,22 @@ export function resolver(tokens) {
 // The relative colour form the web output writes for the accent family. The JS, Swift and email outputs cannot use it,
 // so the resolver turns it into the hex a browser draws.
 // oklch(from A L calc(c * K) calc(h + N)): the accent's hue turned by N degrees, its chroma scaled by K, at a lightness L that is
-// fixed (0.937) or the accent's own moved by a step (calc(l + 0.061)).
-const RELATIVE = /oklch\(from (#[0-9A-Fa-f]{6}) (\d*\.?\d+|calc\(l [+-] \d*\.?\d+\)) calc\(c \* (\d*\.?\d+)\) calc\(h ([+-]) (\d*\.?\d+)\)\)/g;
+// fixed (0.937) or the accent's own moved by a step (calc(l + 0.061)). The turn may add or take clamp(0, h - X, M) terms, so it
+// depends on the accent's own hue: calc(h + 18 - clamp(0, h - 99, 18) + clamp(0, h - 148, 18)) shrinks to 0 near the success hue.
+const CLAMP = String.raw`[+-] clamp\(0, h - \d*\.?\d+, \d*\.?\d+\)`;
+const RELATIVE = new RegExp(String.raw`oklch\(from (#[0-9A-Fa-f]{6}) (\d*\.?\d+|calc\(l [+-] \d*\.?\d+\)) calc\(c \* (\d*\.?\d+)\) calc\(h ([+-] \d*\.?\d+(?: ${CLAMP})*)\)\)`, "g");
+
+// The turn of a hue term such as "+ 18 - clamp(0, h - 99, 18)" for an accent of hue h, in degrees. A number is a fixed turn.
+export function hueTurn(turn, h) {
+  if (typeof turn === "number") return turn;
+  const terms = String(turn).match(/[+-] (?:clamp\(0, h - \d*\.?\d+, \d*\.?\d+\)|\d*\.?\d+)/g) ?? [];
+  if (terms.join(" ") !== String(turn).trim()) throw new Error(`bad hue turn: ${turn}`);
+  return terms.reduce((sum, t) => {
+    const sign = t[0] === "-" ? -1 : 1;
+    const c = t.match(/clamp\(0, h - (\d*\.?\d+), (\d*\.?\d+)\)/);
+    return sum + sign * (c ? Math.max(0, Math.min(h - Number(c[1]), Number(c[2]))) : Number(t.slice(2)));
+  }, 0);
+}
 
 const toLinear = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 const toGamma = (c) => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);
@@ -123,12 +137,13 @@ function fromOklch([L, C, H]) {
 }
 
 // CSS relative colour oklch(from a l calc(c * k) calc(h + n)), as hex. `l` is a number, or "calc(l + 0.061)" for the accent's
-// own lightness moved by a step. Out-of-gamut channels are clipped.
+// own lightness moved by a step. `n` is a turn in degrees, or a hue term such as "+ 18 - clamp(0, h - 99, 18)" (hueTurn).
+// Out-of-gamut channels are clipped.
 export function relativeOklch(a, l, k, n) {
   const [L, C, H] = oklch(parseColor(a));
   const step = String(l).match(/^calc\(l ([+-]) (\d*\.?\d+)\)$/);
   const light = step ? L + Number(step[1] + step[2]) : Number(l);
-  const rgb = fromOklch([light, C * k, ((H || 0) + n + 360) % 360]);
+  const rgb = fromOklch([light, C * k, ((H || 0) + hueTurn(n, H || 0) + 360) % 360]);
   return `#${rgb.map((c) => c.toString(16).padStart(2, "0")).join("").toUpperCase()}`;
 }
 

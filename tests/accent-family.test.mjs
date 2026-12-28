@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { load, resolver, buildCss, valueIn, parseColor, relativeOklch, oklch } from "../scripts/build.mjs";
+import { load, resolver, buildCss, valueIn, parseColor, relativeOklch, hueTurn, oklch } from "../scripts/build.mjs";
 import { ratio } from "../scripts/check-contrast.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -34,7 +34,7 @@ const MODES = { light: null, dark: "dark" };
 const hueGap = (a, b) => { const d = Math.abs(a - b) % 360; return Math.min(d, 360 - d); };
 
 test("each derived token is a relative colour of the accent, in every mode it has", () => {
-  const mix = /^oklch\(from \{accent\._\} (\d*\.?\d+|calc\(l [+-] \d*\.?\d+\)) calc\(c \* \d*\.?\d+\) calc\(h [+-] \d+\)\)$|^\{accent\._\}$/;
+  const mix = /^oklch\(from \{accent\._\} (\d*\.?\d+|calc\(l [+-] \d*\.?\d+\)) calc\(c \* \d*\.?\d+\) calc\(h [+-] \d+(?: [+-] clamp\(0, h - \d+, \d+\))*\)\)$|^\{accent\._\}$/;
   for (const [key, modes] of DERIVED) {
     const t = byKey.get(key);
     assert.match(t.value, mix, `${key} light`);
@@ -51,6 +51,17 @@ test("relativeOklch: the accent's own lightness, chroma and hue give the accent 
   assert.equal(relativeOklch("#CD8F69", L, 1, 0), "#CD8F69");
   const [l2, c2, h2] = oklch(parseColor(relativeOklch("#CD8F69", "calc(l - 0.1)", 0.5, 10)));
   assert.ok(Math.abs(l2 - (L - 0.1)) < 0.005 && Math.abs(c2 - C / 2) < 0.005 && Math.abs(h2 - (H + 10)) < 1.5, `${l2} ${c2} ${h2}`);
+});
+
+test("hueTurn: a fixed turn, and clamp terms that shrink the turn to 0 between 117 and 148 degrees, then grow it back", () => {
+  const turn = "+ 18 - clamp(0, h - 99, 18) + clamp(0, h - 148, 18)";
+  // [accent hue, turn], worked by hand from clamp(min, v, max) = max(min, min(v, max)).
+  for (const [h, want] of [[52, 18], [99, 18], [108, 9], [117, 0], [130, 0], [148, 0], [157, 9], [166, 18], [250, 18]]) {
+    assert.equal(hueTurn(turn, h), want, `h ${h}`);
+  }
+  assert.equal(hueTurn("+ 18", 40), 18);
+  assert.equal(hueTurn("- 4", 40), -4);
+  assert.throws(() => hueTurn("+ 18 * 2", 40), /bad hue turn/);
 });
 
 // The copper look is approved: with the Efolusi accent every derived value stays within deltaE OK x100 2 of the old one.
@@ -103,8 +114,59 @@ for (const [name, accent] of Object.entries(ACCENTS)) {
       const need = ratio(value("border.default", mode), page);
       assert.ok(ratio(value("accent.subtle-border", mode), value("accent.subtle", mode)) >= need);
     });
+
+    // A selected row must not read as a success verdict: the selection tint and its border stay 30 degrees of OKLCH hue
+    // from every success token (better-colors counts 15 degrees as the same colour; 30 leaves room for gamut clipping).
+    test(`${name} ${theme}: the selection tint and its border stay 30 degrees from the success hue`, () => {
+      for (const key of ["accent.subtle", "accent.subtle-border"]) {
+        const h = oklch(value(key, mode))[2];
+        for (const s of SUCCESS) {
+          const gap = hueGap(h, oklch(value(s, mode))[2]);
+          assert.ok(gap >= 30, `${key} hue ${h.toFixed(1)} vs ${s}: ${gap.toFixed(1)} degrees`);
+        }
+      }
+    });
+
+    // Warning, danger and info are measured, not gated: a warm accent such as the copper sits close to warning by nature.
+    test(`${name} ${theme}: report the selection tint's hue gap and chroma`, (t) => {
+      const [, c, h] = oklch(value("accent.subtle", mode));
+      const gaps = ["warning", "danger", "info"].map((s) =>
+        `${s} ${Math.min(...["bg", "border", "solid"].map((p) => hueGap(h, oklch(value(`status.${s}.${p}`, mode))[2]))).toFixed(1)}`);
+      t.diagnostic(`accent.subtle C ${c.toFixed(3)}; smallest hue gap: ${gaps.join(", ")}`);
+    });
   }
 }
+
+const SUCCESS = ["status.success.bg", "status.success.border", "status.success.solid"];
+
+// The Zoyya olive (#3C4110) gave a mint selection, 16 degrees from success, before the turn shrank near green.
+test("olive #3C4110: the light selection tint is the approved pale olive", () => {
+  const value = withAccent("#3C4110");
+  const hex = (key) => `#${value(key, null).map((c) => c.toString(16).padStart(2, "0")).join("").toUpperCase()}`;
+  assert.equal(hex("accent.subtle"), "#E9EDDA");
+  assert.equal(hex("accent.subtle-border"), "#D3DAB9");
+});
+
+// An accent whose own hue lies between 118 and 148 degrees is green: no turn keeps its tint 30 degrees from success.
+// That is a product decision, so the check names the accent rather than bending the derivation.
+test("a green accent fails the success gap by name", () => {
+  const value = withAccent("#4E8A3C");
+  const hue = oklch(parseColor("#4E8A3C"))[2];
+  assert.ok(hue > 118 && hue < 148, `sample hue ${hue}`);
+  const gap = hueGap(oklch(value("accent.subtle", null))[2], oklch(value("status.success.solid", null))[2]);
+  assert.ok(gap < 30, `a green accent #4E8A3C (hue ${hue.toFixed(1)}) cannot keep a selection 30 degrees from success: ${gap.toFixed(1)}`);
+});
+
+// Copper, teal and blue keep every byte: the shrinking turn is 18 (17) for any hue outside 99 to 166 degrees.
+test("copper, teal and blue: the selection tint and border are the values of the fixed turn", () => {
+  for (const accent of [ACCENTS.copper, ACCENTS.teal, ACCENTS.blue]) {
+    const value = withAccent(accent);
+    const hex = (key) => `#${value(key, null).map((c) => c.toString(16).padStart(2, "0")).join("").toUpperCase()}`;
+    assert.equal(hex("accent.subtle"), relativeOklch(accent, 0.937, 0.37, 18), `${accent} subtle`);
+    assert.equal(hex("accent.subtle-border"), relativeOklch(accent, 0.873, 0.64, 17), `${accent} subtle-border`);
+  }
+  assert.equal(withAccent(ACCENTS.copper)("accent.subtle", null).join(","), parseColor("#F9E7D2").slice(0, 3).join(","));
+});
 
 // A browser without relative colour keeps a custom property as written, and every var() of it fails. So each block writes the
 // resolved hex first, and the relative form again inside @supports (color: oklch(from red l c h)).
