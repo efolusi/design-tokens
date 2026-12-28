@@ -43,12 +43,12 @@
   --cream-50: var(--brand-50);
   --success-100: #EBF5EC;
   --success-300: #BFE0C6;
-  --success-600: #2F7A40;
+  --success-600: #1E6E32;
   --success-on-dark: #7FD08D;
   --success-contrast: #FFFFFF;
   --warning-100: #FDF3E0;
   --warning-300: #F3D9A8;
-  --warning-600: #B05109;
+  --warning-600: #A84A00;
   --warning-on-dark: #F2C078;
   --warning-contrast: #FFFFFF;
   --danger-100: #FDEEEC;
@@ -784,7 +784,7 @@
 
 @media (prefers-contrast: more) {
   :root, [data-theme="light"] {
-    --success-600: #2D753D;
+    --success-600: #1A6B2F;
     --warning-600: #A24A07;
     --danger-600: #C41D1D;
     --info-600: #1C5A9F;

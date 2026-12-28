@@ -4,11 +4,12 @@ Releases are tags on this repo. Consumers re-vendor to the same tag (see [docs/c
 
 ## Unreleased
 
-Semver level: PATCH (no token is added, renamed or removed; no copper value moves, so Swift, `tokens.js` and email are byte-identical. Only the relative form a site with its own `--accent` draws changes, for accents with a hue between 99 and 166 degrees).
+Semver level: MINOR (no token is added, renamed or removed, but three status values move in every output, so every consumer draws success and warning text a little darker. The selection tint change alone would be a PATCH: no copper value moves).
 
 - **The selection tint keeps away from success green** ([docs/consumers.md](docs/consumers.md#the-accent-family)). In light, `accent.subtle` and `accent.subtle-border` turn the hue by `18 - clamp(0, h - 99, 18) + clamp(0, h - 148, 18)` (17 and `h - 100` for the border), so the turn shrinks to 0 near the success hue. With an olive `--accent: #3C4110`, the light tint is `#E9EDDA` (was `#E4EEDD`, a mint 16 degrees from success) and its border `#D3DAB9` (was `#CBDCBE`). Copper, teal and blue keep every byte.
+- **Status text reads 4.5:1 on a selected row.** Success and warning text measured 4.13 to 4.44:1 on `accent.subtle` in light (copper success 4.37:1). Their lightness drops, hue held (success goes further, so it stays apart from `category.1` under tritan simulation): `success.600` light `#2F7A40` -> `#1E6E32`, its Increase contrast `#2D753D` -> `#1A6B2F`, `warning.600` light `#B05109` -> `#A84A00`. This moves `status.success.text`, `status.success.solid`, `status.warning.text` and `status.warning.solid` with them. Dark, danger and info do not change.
 - **Build**: the relative colour resolver reads `clamp(0, h - X, N)` terms in the hue turn.
-- **Tests**: `tests/accent-family.test.mjs` fails when the selection tint or its border comes within 30 degrees of a success token, for the copper, an olive, a teal and a vivid blue in light and dark, and names a green accent that cannot pass. The gaps to warning, danger and info, and the tint's chroma, are reported.
+- **Tests**: `tests/accent-family.test.mjs` fails when the selection tint or its border comes within 30 degrees of a success token, for the copper, an olive, a teal and a vivid blue in light and dark, and names a green accent that cannot pass. The gaps to warning, danger and info, and the tint's chroma, are reported. A second check fails when any status text drops below 4.5:1 on the selection tint, for every sample accent in light, dark and both Increase contrast modes.
 
 ## v0.19.0 - 2026-12-28
 

@@ -14,7 +14,7 @@ Four statuses (`success`, `warning`, `danger`, `info`), five tokens each. CSS na
 | `solid` | Solid fill: filled badge, dot, bar | 3:1 on `surface.card` |
 | `on-solid` | Text and icons on `solid` | 4.5:1 on `solid` |
 
-`tests/status.test.mjs` checks every pair in light, dark, and both Increase contrast modes. In dark, `bg`, `border` and `text` take different values from light: the tint turns dark and the text turns light.
+`tests/status.test.mjs` checks every pair in light, dark, and both Increase contrast modes. `tests/accent-family.test.mjs` also checks each `text` at 4.5:1 on the selection tint (`accent.subtle`, a selected row) for every sample accent, in the same four modes. In dark, `bg`, `border` and `text` take different values from light: the tint turns dark and the text turns light.
 
 `info` is new in this release. Its ramp (`info.100`, `.300`, `.600`, `.on-dark`, `.contrast`) follows the other statuses, but components read `status.info.*`, not the ramp.
 

@@ -137,6 +137,21 @@ for (const [name, accent] of Object.entries(ACCENTS)) {
   }
 }
 
+// Status text on a selected row: every status text colour reads 4.5:1 on the selection tint, for every sample accent,
+// in light, dark and both Increase contrast modes.
+const ALL_MODES = { light: null, dark: "dark", increased: "increased", "increased-dark": ["increased-dark", "dark"] };
+for (const [name, accent] of Object.entries({ ...ACCENTS, "olive #3C4110": "#3C4110" })) {
+  test(`${name}: status text reads 4.5:1 on the selection tint in every mode`, () => {
+    const value = withAccent(accent);
+    for (const [theme, mode] of Object.entries(ALL_MODES)) {
+      for (const s of ["success", "warning", "danger", "info"]) {
+        const r = ratio(value(`status.${s}.text`, mode), value("accent.subtle", mode));
+        assert.ok(r >= 4.5, `${theme} status.${s}.text on accent.subtle: ${r.toFixed(2)}`);
+      }
+    }
+  });
+}
+
 const SUCCESS = ["status.success.bg", "status.success.border", "status.success.solid"];
 
 // The Zoyya olive (#3C4110) gave a mint selection, 16 degrees from success, before the turn shrank near green.
