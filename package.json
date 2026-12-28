@@ -2,7 +2,7 @@
   "name": "@efolusi/design-tokens",
   "version": "0.18.0",
   "private": true,
-  "description": "Shared design tokens for Meridian (web) and Glamor (SwiftUI).",
+  "description": "Shared design tokens for Meridian (web) and Glamor (SwiftUI and Jetpack Compose).",
   "license": "Apache-2.0",
   "repository": "github:efolusi/design-tokens",
   "type": "module",
@@ -10,6 +10,7 @@
     "tokens.json",
     "tokens/web/",
     "tokens/native/",
+    "tokens/android/",
     "tokens/email/"
   ],
   "exports": {
@@ -21,6 +22,7 @@
     "./spacing.css": "./tokens/web/spacing.css",
     "./effects.css": "./tokens/web/effects.css",
     "./GlamorTokens.swift": "./tokens/native/GlamorTokens.swift",
+    "./GlamorTokens.kt": "./tokens/android/GlamorTokens.kt",
     "./email-tokens.json": "./tokens/email/email-tokens.json"
   },
   "scripts": {

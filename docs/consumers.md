@@ -1,11 +1,12 @@
 # Consumers
 
-How Meridian, Glamor and the email package use this repo.
+How Meridian, Glamor (SwiftUI and Jetpack Compose) and the email package use this repo.
 
 | Consumer | Runtime | Vendors | Pin and check |
 |---|---|---|---|
 | [Meridian](https://github.com/efolusi/meridian) | CSS, React, CDN / npm | `tokens.json`, `tokens/web/*.css` | `tokens/design-tokens.lock.json`; `scripts/sync_tokens.mjs --check` (upstream in CI) |
 | [Glamor](https://github.com/efolusi/glamor) | SwiftUI | `tokens/native/GlamorTokens.swift` | `TOKENS_VERSION` and `TOKENS_COMMIT` in `scripts/vendor-tokens.sh`; `--check` |
+| Glamor on Jetpack Compose (not built yet) | Kotlin, Compose | `tokens/android/GlamorTokens.kt` | Not vendored yet; it will pin the same tag as the Swift file |
 | `@efolusi/email` (sso-cloud `packages/email`, shared by every -cloud product) | Node, TypeScript; emails cannot read CSS variables | `tokens/email/email-tokens.json` | The tag it was copied from, written beside the file; a test in that package will compare the copy to the tag (MD194) |
 
 ## Shared rules
@@ -72,6 +73,8 @@ One token, one name per platform, derived by `scripts/build.mjs`:
 | `sand.25` | `--sand-25` | `GlamorTokens.Color.sand25` |
 | `tone.band-dark.on-action` | `--tone-band-dark-on-action` | `GlamorTokens.Color.toneBandDarkOnAction` |
 
+Kotlin (`tokens/android/GlamorTokens.kt`, package `com.efolusi.glamor.tokens`) uses the Swift names in five objects: `LightColors` and `DarkColors` (`Color(0xAARRGGBB)`, every Swift colour), `TypeScale` (the `text.*` lengths in `sp`), `Spacing` (`space.*` in `dp`) and `Radius` (`radius.*` in `dp`). So `text.primary` is `GlamorTokens.LightColors.textPrimary` and `GlamorTokens.DarkColors.textPrimary`, and `space.4` is `GlamorTokens.Spacing.space4` (`16.dp`). It has no increased-contrast colours, compact lengths, numbers, durations or curves yet; `tests/kotlin.test.mjs` pins every value it has to the Swift file.
+
 Swift groups by kind: `Color` (light/dark pair), `Length` (points), `Compact` (compact-density lengths), `Number`, `Em`, `Duration` (seconds), `Curve`. A number that differs in dark gets a second constant with `Dark` appended (`materialThickDark`). Values written as CSS math (`calc`, `min`, `max`, the glass material) stay live in CSS and are evaluated to numbers in `tokens.js` and Swift. Font stacks and box-shadows are web-only and not in Swift. A token can also be marked web-only in `tokens.json` (`"web-only": true` in its extension); `dur.hover`, `dur.indicator`, `motion.lift`, `motion.press` and `motion.press-page` are, because a native hover is instant, native has no travelling marker, and native presses and lifts with a colour. The motion scale, its reduced-motion rule and the 0.4.0 renames are in [motion.md](motion.md). The font size steps, control heights and the steps for product pages are in [sizes.md](sizes.md).
 
 ## Modes
@@ -107,6 +110,6 @@ A product site that sets only `--accent` gets a matching accent family on the we
 - `--accent-contrast` (the label on the fill) is not derived: check it on your accent, or set it too.
 - The Increase contrast values of `--accent-edge` stay fixed.
 - Relative colour needs Chrome 119, Safari 18 or Firefox 128 or later. Each block writes the resolved copper hex first and the relative form again inside `@supports (color: oklch(from red l c h))`, so an older browser draws the Efolusi copper family instead of nothing.
-- Swift (`GlamorTokens.swift`), `tokens.js` and `tokens/email/email-tokens.json` cannot use relative colour: they hold the resolved values for the Efolusi copper. The build resolves the form the way a browser does, clipping a channel that leaves sRGB.
+- Swift (`GlamorTokens.swift`), Kotlin (`GlamorTokens.kt`), `tokens.js` and `tokens/email/email-tokens.json` cannot use relative colour: they hold the resolved values for the Efolusi copper. The build resolves the form the way a browser does, clipping a channel that leaves sRGB.
 
 Product themes, such as Komando's grey palette, live in the product repo as an override file with the same role names and only values. This repo holds one Efolusi default.

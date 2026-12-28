@@ -2,6 +2,7 @@
 //   tokens/web/tokens.css             CSS custom properties, same names as Meridian
 //   tokens/web/tokens.js              ES module of resolved values per mode
 //   tokens/native/GlamorTokens.swift  values only, no SwiftUI import
+//   tokens/android/GlamorTokens.kt    Jetpack Compose: colours light and dark, type scale, spacing, radius
 //   tokens/email/email-tokens.json    resolved hex per email role, light and dark, for the email layout (DT38)
 // Usage: node scripts/build.mjs [--check]
 import { readFileSync, writeFileSync } from "node:fs";
@@ -429,6 +430,52 @@ ${body}
 `;
 }
 
+// ---- Kotlin (Jetpack Compose) ----
+// Colours light and dark as Color(0xAARRGGBB), the type scale in sp, spacing and radius in dp. The names are the Swift names,
+// so GlamorTokens.Color.textPrimary in Swift is GlamorTokens.LightColors.textPrimary and DarkColors.textPrimary here.
+
+const argbHex = (s) => {
+  const [r, g, b, a] = parseColor(s);
+  return [Math.round(a * 255), r, g, b].map((x) => x.toString(16).padStart(2, "0")).join("").toUpperCase();
+};
+const KOTLIN_LENGTHS = [["TypeScale", "text", "sp", "The type scale in sp."], ["Spacing", "space", "dp", "Spacing in dp."], ["Radius", "radius", "dp", "Corner radius in dp."]];
+
+export function buildKotlin({ tokens }) {
+  const light = [], dark = [];
+  const lengths = Object.fromEntries(KOTLIN_LENGTHS.map(([object]) => [object, []]));
+  for (const { token: t, kind, at } of resolvedModel(tokens)) {
+    const name = swiftName(t.path);
+    if (kind === "Color") {
+      light.push(`val ${name} = Color(0x${argbHex(at(null))})`);
+      dark.push(`val ${name} = Color(0x${argbHex(at("dark"))})`);
+    } else if (kind === "Length") {
+      const group = KOTLIN_LENGTHS.find(([, first]) => first === t.path[0]);
+      if (!group) continue;
+      const v = at(null);
+      lengths[group[0]].push(`val ${name} = ${isMath(v) ? evaluate(v) : points(v)}.${group[2]}`);
+    }
+  }
+  const object = (name, doc, lines) => `    /** ${doc} */\n    object ${name} {\n${lines.map((l) => `        ${l}`).join("\n")}\n    }`;
+  const body = [
+    object("LightColors", "Colours in light mode, resolved sRGB.", light),
+    object("DarkColors", "Colours in dark mode, resolved sRGB.", dark),
+    ...KOTLIN_LENGTHS.map(([name, , , doc]) => object(name, doc, lengths[name])),
+  ].join("\n\n");
+  return `// Generated from tokens.json by scripts/build.mjs. Do not edit.
+// For Jetpack Compose. The same values as GlamorTokens.swift; web-only tokens are not here.
+
+package com.efolusi.glamor.tokens
+
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+object GlamorTokens {
+${body}
+}
+`;
+}
+
 // ---- Email (DT38, MD159) ----
 // An email cannot read CSS variables, so the email layout gets resolved values: one JSON file, light and dark hex per role,
 // a few sizes and one font stack. The role names are the class names the layout hangs its dark rules on
@@ -479,6 +526,7 @@ export const OUTPUTS = {
   "tokens/web/effects.css": part("effects"),
   "tokens/web/tokens.js": buildJs,
   "tokens/native/GlamorTokens.swift": buildSwift,
+  "tokens/android/GlamorTokens.kt": buildKotlin,
   "tokens/email/email-tokens.json": buildEmail,
 };
 

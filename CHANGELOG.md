@@ -2,6 +2,13 @@
 
 Releases are tags on this repo. Consumers re-vendor to the same tag (see [docs/consumers.md](docs/consumers.md)).
 
+## Unreleased
+
+Semver level: MINOR (an addition: no token is renamed, removed or changed in value).
+
+- **Jetpack Compose output** ([docs/consumers.md](docs/consumers.md#names)): `tokens/android/GlamorTokens.kt`, exported as `./GlamorTokens.kt`. Colours light and dark as `Color(0xAARRGGBB)` (the accent family holds the resolved copper, as in Swift), the type scale in `sp`, spacing and radius in `dp`, under the Swift names.
+- **Build**: the JS, Swift, Kotlin and email outputs read one resolved model; their bytes are unchanged. `swiftKind` in `scripts/build.mjs` is renamed `nativeKind`, because Kotlin uses the same kinds.
+
 ## v0.18.0 - 2026-12-27
 
 Semver level: MINOR (no token is renamed or removed; two copper values move by deltaE OK 0.82 and 1.10, and a site that sets only `--accent` now gets the family in its own hue).
