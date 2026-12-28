@@ -206,6 +206,7 @@ public enum GlamorTokens {
         public static let accentSubtleBorder = ColorPair(light: RGBA(0.9373, 0.8118, 0.6745, 1.0), dark: RGBA(0.3647, 0.2235, 0.1451, 1.0))
         public static let accentContrast = ColorPair(light: RGBA(0.1176, 0.102, 0.0784, 1.0), dark: RGBA(0.1176, 0.102, 0.0784, 1.0))
         public static let accentSubtleFg = ColorPair(light: RGBA(0.3608, 0.2275, 0.1216, 1.0), dark: RGBA(0.9373, 0.8118, 0.6745, 1.0))
+        public static let accentText = ColorPair(light: RGBA(0.5725, 0.349, 0.2039, 1.0), dark: RGBA(0.9059, 0.6549, 0.502, 1.0))
         public static let accentEdge = ColorPair(light: RGBA(0.6275, 0.4118, 0.2353, 1.0), dark: RGBA(0.8039, 0.5608, 0.4118, 1.0), increasedLight: RGBA(0.2667, 0.2392, 0.1961, 1.0), increasedDark: RGBA(0.9373, 0.8118, 0.6745, 1.0))
         public static let accentWarm = ColorPair(light: RGBA(0.7529, 0.5412, 0.3529, 1.0), dark: RGBA(0.7529, 0.5412, 0.3529, 1.0))
         public static let accentSoft = ColorPair(light: RGBA(0.8745, 0.7098, 0.5216, 1.0), dark: RGBA(0.8745, 0.7098, 0.5216, 1.0))

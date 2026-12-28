@@ -25,7 +25,8 @@ Copper is lighter than the ember it replaced, so the accent works as a fill and 
 |---|---|---|---|---|
 | The fill (button, checked box, switch on) | `accent` | `#CD8F69` | `#CD8F69` | none alone; the label on it is `accent.contrast` (ink `#1E1A14`, 6.37:1) |
 | The shape or icon on a surface (the 1px edge of the fill, a check mark, a tab underline, a progress fill, a chart line) | `accent.edge` | `#A0693C` | `#CD8F69` | 3:1 on the page, card, sunken, track and border (WCAG 1.4.11): 3.58 to 4.58 in light, 4.63 to 6.49 in dark |
-| The accent as text | `text.link` | `#7A4E2B` | `#DBA582` | 4.5:1 |
+| A link or inline action | `text.link` | `#7A4E2B` | `#DBA582` | 4.5:1 |
+| An accent-coloured word that is not a link (a highlighted word in a heading or a sentence) | `accent.text` | `#925934` | `#E7A780` | 4.5:1 on the page, card, panel, sunken and subtle grounds: 5.16 or more in light, 7.07 or more in dark. The accent's hue and chroma at lightness 0.52 (light) and 0.78 (dark), so a site that sets `--accent` keeps 4.5:1 |
 
 `accent` as a shape reads 2.12 to 2.72:1 on a light surface, so a component never draws a copper shape without `accent.edge`. In dark the edge is the fill, so it is invisible and moves no layout. Hover and pressed are the accent one lightness step up and down (`#DBA582` and `#BD805A` with the copper) in both themes; see [the accent family](consumers.md#the-accent-family). Cocoa stays out: `text.link-hover` uses `brand.800` and `accent.subtle-fg` lands on its value with the copper, no token uses `brand.900` or `brand.950`.
 

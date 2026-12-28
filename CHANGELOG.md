@@ -2,6 +2,13 @@
 
 Releases are tags on this repo. Consumers re-vendor to the same tag (see [docs/consumers.md](docs/consumers.md)).
 
+## Unreleased
+
+Semver level: MINOR (one token added; no token is renamed, removed or changed in value).
+
+- **`accent.text`** (`--accent-text`, Swift `accentText`): an accent-coloured word that is not a link. The accent's hue and chroma at a fixed lightness, `oklch(from var(--accent) 0.52 c h)` in light and `0.78` in dark, so it keeps 4.5:1 on the page, card, panel, sunken and subtle grounds for any accent. With the copper: `#925934` light, `#E7A780` dark. The plain `--accent` (about 2.6:1 on white) stays a fill. Links stay `text.link`.
+- **Tests**: `tests/contrast.test.mjs` and `tests/accent-family.test.mjs` fail when `accent.text` drops below 4.5:1 in light or dark, for the copper, an olive, a teal and a vivid blue.
+
 ## v0.18.0 - 2026-12-27
 
 Semver level: MINOR (no token is renamed or removed; two copper values move by deltaE OK 0.82 and 1.10, and a site that sets only `--accent` now gets the family in its own hue).
