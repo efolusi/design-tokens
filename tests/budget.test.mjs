@@ -9,7 +9,7 @@ import { dirname, join } from "node:path";
 // Raised with the marketing card tones (36 colour tokens): measured then at 29468, 24514 and 42018, plus 20%, rounded up to 100.
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const LIMITS = {
-  "tokens/web/tokens.css": 35400,
+  "tokens/web/tokens.css": 44700, // raised with the severity colours (18 tokens): 37216 bytes, plus 20%, rounded up to 100
   "tokens/web/tokens.js": 29500,
   "tokens/native/GlamorTokens.swift": 50500,
   "tokens/email/email-tokens.json": 3800, // DT38: 3118 bytes at the first build, plus 20%, rounded up to 100

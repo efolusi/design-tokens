@@ -2,6 +2,15 @@
 
 Releases are tags on this repo. Consumers re-vendor to the same tag (see [docs/consumers.md](docs/consumers.md)).
 
+## Unreleased
+
+Semver level: MINOR (18 tokens added; no token is renamed, removed or changed in value).
+
+- **`severity.<level>.<part>`** ([docs/severity.md](docs/severity.md)): six levels (`critical`, `high`, `medium`, `low`, `info`, `unrated`), each with `solid` (a mark), `bg` and `text` (a chip), in light, dark and both Increase contrast modes. CSS `--severity-critical-solid`, Swift `severityCriticalSolid`, and `tokens.js`. The email file leaves them out (its size budget).
+- **Tests**: `tests/severity.test.mjs` fails when a solid drops below 3:1 on the page, card or sunken ground (4.5:1 in Increase contrast, and never below its base mode), when chip text drops below 4.5:1 on its ground or the card (7:1 in Increase contrast), when two solids come closer than 8 in normal vision or 4 under protan, deutan or tritan simulation, or when a chip ground comes within 4 of `accent.subtle` for any of the four sample accents.
+- **Tests**: the colour-vision simulation and OKLab distance move from `tests/category-terminal.test.mjs` to `tests/cvd.mjs`, shared by both tests. No check changes.
+- **Tests**: the `tokens.css` size limit rises from 35400 to 44700 bytes (37216 measured with the severity colours, plus 20%, rounded up to 100, the rule in `tests/budget.test.mjs`).
+
 ## v0.20.0 - 2026-12-29
 
 Semver level: MINOR (no token is added, renamed or removed, but three status values move in every output, so every consumer draws success and warning text a little darker. The selection tint change alone would be a PATCH: no copper value moves).
