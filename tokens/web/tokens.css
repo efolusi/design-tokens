@@ -194,6 +194,7 @@
   --accent-subtle-border: #EFCFAC;
   --accent-contrast: var(--sand-950);
   --accent-subtle-fg: #5C3A1F;
+  --accent-text: #925934;
   --accent-edge: #A0693C;
   --accent-warm: #C08A5A;
   --accent-soft: #DFB585;
@@ -408,6 +409,7 @@
     --accent-subtle: oklch(from var(--accent) 0.937 calc(c * 0.37) calc(h + 18));
     --accent-subtle-border: oklch(from var(--accent) 0.873 calc(c * 0.64) calc(h + 17));
     --accent-subtle-fg: oklch(from var(--accent) 0.382 calc(c * 0.68) calc(h + 5));
+    --accent-text: oklch(from var(--accent) 0.52 calc(c * 1) calc(h + 0));
     --accent-edge: oklch(from var(--accent) 0.57 calc(c * 1.02) calc(h + 6));
     --accent-warm: oklch(from var(--accent) 0.676 calc(c * 1) calc(h + 10));
     --accent-soft: oklch(from var(--accent) 0.799 calc(c * 0.87) calc(h + 17));
@@ -528,6 +530,7 @@
   --accent-subtle: #3A2418;
   --accent-subtle-border: #5D3925;
   --accent-subtle-fg: #EFCFAC;
+  --accent-text: #E7A780;
   --accent-edge: var(--accent);
   --focus-ring-color: #DBA582;
   --focus-ring-offset: var(--surface-card);
@@ -575,6 +578,7 @@
     --accent-subtle: oklch(from var(--accent) 0.285 calc(c * 0.43) calc(h - 4));
     --accent-subtle-border: oklch(from var(--accent) 0.382 calc(c * 0.66) calc(h - 3));
     --accent-subtle-fg: oklch(from var(--accent) 0.873 calc(c * 0.64) calc(h + 17));
+    --accent-text: oklch(from var(--accent) 0.78 calc(c * 1) calc(h + 0));
     --focus-ring-color: oklch(from var(--accent) 0.764 calc(c * 0.87) calc(h + 2));
   }
 }
@@ -696,6 +700,7 @@
     --accent-subtle: #3A2418;
     --accent-subtle-border: #5D3925;
     --accent-subtle-fg: #EFCFAC;
+    --accent-text: #E7A780;
     --accent-edge: var(--accent);
     --focus-ring-color: #DBA582;
     --focus-ring-offset: var(--surface-card);
@@ -743,6 +748,7 @@
       --accent-subtle: oklch(from var(--accent) 0.285 calc(c * 0.43) calc(h - 4));
       --accent-subtle-border: oklch(from var(--accent) 0.382 calc(c * 0.66) calc(h - 3));
       --accent-subtle-fg: oklch(from var(--accent) 0.873 calc(c * 0.64) calc(h + 17));
+      --accent-text: oklch(from var(--accent) 0.78 calc(c * 1) calc(h + 0));
       --focus-ring-color: oklch(from var(--accent) 0.764 calc(c * 0.87) calc(h + 2));
     }
   }

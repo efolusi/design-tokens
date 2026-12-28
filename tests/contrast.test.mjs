@@ -93,6 +93,7 @@ test("accent, link, focus and status pairs keep their ratios in every mode", () 
     // is the control edge with Increase contrast (#948A74, #7C725E).
     ["accent.edge", "surface.track", 3], ["accent.edge", "border.default", 3],
     ["text.link", "surface.page", 4.5], ["text.link", "surface.card", 4.5], ["text.link", "surface.sunken", 4.5],
+    ["accent.text", "surface.page", 4.5], ["accent.text", "surface.card", 4.5], ["accent.text", "surface.sunken", 4.5],
     ["accent.contrast", "accent._", 4.5],
     ["accent.subtle-fg", "accent.subtle", 4.5],
     ["focus.ring-color", "surface.page", 3], ["focus.ring-color", "surface.card", 3],

@@ -15,7 +15,7 @@ const byKey = new Map(src.tokens.map((t) => [t.path.join("."), t]));
 // Every token whose value is now derived from accent._, with the modes that have their own mix.
 export const DERIVED = [
   ["accent.hover", []], ["accent.active", []], ["accent.subtle", ["dark"]], ["accent.subtle-border", ["dark"]],
-  ["accent.subtle-fg", ["dark"]], ["accent.edge", ["dark"]], ["accent.warm", []], ["accent.soft", []],
+  ["accent.subtle-fg", ["dark"]], ["accent.edge", ["dark"]], ["accent.warm", []], ["accent.soft", []], ["accent.text", ["dark"]],
   ["focus.ring-color", ["dark"]], ["illustration.accent-top", []], ["illustration.accent-left", []], ["illustration.accent-right", []],
 ];
 
@@ -90,6 +90,13 @@ for (const [name, accent] of Object.entries(ACCENTS)) {
     test(`${name} ${theme}: subtle-fg reads 4.5:1 on subtle, the focus ring 3:1 on the page`, () => {
       assert.ok(ratio(value("accent.subtle-fg", mode), value("accent.subtle", mode)) >= 4.5);
       assert.ok(ratio(value("focus.ring-color", mode), page) >= 3);
+    });
+
+    test(`${name} ${theme}: accent.text reads 4.5:1 on the page, card, panel, sunken and subtle grounds`, () => {
+      for (const ground of ["surface.page", "surface.card", "surface.panel", "surface.sunken", "surface.subtle"]) {
+        const r = ratio(value("accent.text", mode), value(ground, mode));
+        assert.ok(r >= 4.5, `accent.text on ${ground}: ${r.toFixed(2)}`);
+      }
     });
 
     test(`${name} ${theme}: subtle-border on subtle is at least border.default on the page`, () => {
