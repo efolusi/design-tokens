@@ -78,7 +78,7 @@
     },
     "t-success": {
       "token": "status.success.text",
-      "light": "#2F7A40",
+      "light": "#1E6E32",
       "dark": "#5FB86E"
     },
     "bg-warning": {
@@ -93,7 +93,7 @@
     },
     "t-warning": {
       "token": "status.warning.text",
-      "light": "#B05109",
+      "light": "#A84A00",
       "dark": "#D9822B"
     },
     "bg-danger": {

@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { load, resolver, buildCss, valueIn, parseColor, relativeOklch, oklch } from "../scripts/build.mjs";
+import { load, resolver, buildCss, valueIn, parseColor, relativeOklch, hueTurn, oklch } from "../scripts/build.mjs";
 import { ratio } from "../scripts/check-contrast.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -34,7 +34,7 @@ const MODES = { light: null, dark: "dark" };
 const hueGap = (a, b) => { const d = Math.abs(a - b) % 360; return Math.min(d, 360 - d); };
 
 test("each derived token is a relative colour of the accent, in every mode it has", () => {
-  const mix = /^oklch\(from \{accent\._\} (\d*\.?\d+|calc\(l [+-] \d*\.?\d+\)) calc\(c \* \d*\.?\d+\) calc\(h [+-] \d+\)\)$|^\{accent\._\}$/;
+  const mix = /^oklch\(from \{accent\._\} (\d*\.?\d+|calc\(l [+-] \d*\.?\d+\)) calc\(c \* \d*\.?\d+\) calc\(h [+-] \d+(?: [+-] clamp\(0, h - \d+, \d+\))*\)\)$|^\{accent\._\}$/;
   for (const [key, modes] of DERIVED) {
     const t = byKey.get(key);
     assert.match(t.value, mix, `${key} light`);
@@ -51,6 +51,18 @@ test("relativeOklch: the accent's own lightness, chroma and hue give the accent 
   assert.equal(relativeOklch("#CD8F69", L, 1, 0), "#CD8F69");
   const [l2, c2, h2] = oklch(parseColor(relativeOklch("#CD8F69", "calc(l - 0.1)", 0.5, 10)));
   assert.ok(Math.abs(l2 - (L - 0.1)) < 0.005 && Math.abs(c2 - C / 2) < 0.005 && Math.abs(h2 - (H + 10)) < 1.5, `${l2} ${c2} ${h2}`);
+});
+
+test("hueTurn: a fixed turn, and clamp terms that shrink the turn to 0 between 117 and 148 degrees, then grow it back", () => {
+  const turn = "+ 18 - clamp(0, h - 99, 18) + clamp(0, h - 148, 18)";
+  // [accent hue, turn], worked by hand from clamp(min, v, max) = max(min, min(v, max)).
+  for (const [h, want] of [[52, 18], [99, 18], [108, 9], [117, 0], [130, 0], [148, 0], [157, 9], [166, 18], [250, 18]]) {
+    assert.equal(hueTurn(turn, h), want, `h ${h}`);
+  }
+  assert.equal(hueTurn("+ 18", 40), 18);
+  assert.equal(hueTurn("- 4", 40), -4);
+  assert.throws(() => hueTurn("+ 18 * 2", 40), /bad hue turn/);
+  assert.throws(() => hueTurn("", 40), /bad hue turn/);
 });
 
 // The copper look is approved: with the Efolusi accent every derived value stays within deltaE OK x100 2 of the old one.
@@ -103,8 +115,78 @@ for (const [name, accent] of Object.entries(ACCENTS)) {
       const need = ratio(value("border.default", mode), page);
       assert.ok(ratio(value("accent.subtle-border", mode), value("accent.subtle", mode)) >= need);
     });
+
+    // A selected row must not read as a success verdict: the selection tint and its border stay 30 degrees of OKLCH hue
+    // from every success token (better-colors counts 15 degrees as the same colour; 30 leaves room for gamut clipping).
+    test(`${name} ${theme}: the selection tint and its border stay 30 degrees from the success hue`, () => {
+      for (const key of ["accent.subtle", "accent.subtle-border"]) {
+        const h = oklch(value(key, mode))[2];
+        for (const s of SUCCESS) {
+          const gap = hueGap(h, oklch(value(s, mode))[2]);
+          assert.ok(gap >= 30, `${key} hue ${h.toFixed(1)} vs ${s}: ${gap.toFixed(1)} degrees`);
+        }
+      }
+    });
+
+    // Warning, danger and info are measured, not gated: a warm accent such as the copper sits close to warning by nature.
+    test(`${name} ${theme}: report the selection tint's hue gap and chroma`, (t) => {
+      const [, c, h] = oklch(value("accent.subtle", mode));
+      const gaps = ["warning", "danger", "info"].map((s) =>
+        `${s} ${Math.min(...["bg", "border", "solid"].map((p) => hueGap(h, oklch(value(`status.${s}.${p}`, mode))[2]))).toFixed(1)}`);
+      t.diagnostic(`accent.subtle C ${c.toFixed(3)}; smallest hue gap: ${gaps.join(", ")}`);
+    });
   }
 }
+
+// Status text on a selected row: every status text colour reads 4.5:1 on the selection tint, for every sample accent,
+// in light, dark and both Increase contrast modes.
+const ALL_MODES = { light: null, dark: "dark", increased: "increased", "increased-dark": ["increased-dark", "dark"] };
+for (const [name, accent] of Object.entries({ ...ACCENTS, "olive #3C4110": "#3C4110" })) {
+  test(`${name}: status text reads 4.5:1 on the selection tint in every mode`, () => {
+    const value = withAccent(accent);
+    for (const [theme, mode] of Object.entries(ALL_MODES)) {
+      for (const s of ["success", "warning", "danger", "info"]) {
+        const r = ratio(value(`status.${s}.text`, mode), value("accent.subtle", mode));
+        assert.ok(r >= 4.5, `${theme} status.${s}.text on accent.subtle: ${r.toFixed(2)}`);
+      }
+    }
+  });
+}
+
+const SUCCESS = ["status.success.bg", "status.success.border", "status.success.solid"];
+
+// The Zoyya olive (#3C4110) gave a mint selection, 16 degrees from success, before the turn shrank near green.
+test("olive #3C4110: the light selection tint is the approved pale olive", () => {
+  const value = withAccent("#3C4110");
+  const hex = (key) => `#${value(key, null).map((c) => c.toString(16).padStart(2, "0")).join("").toUpperCase()}`;
+  assert.equal(hex("accent.subtle"), "#E9EDDA");
+  assert.equal(hex("accent.subtle-border"), "#D3DAB9");
+});
+
+// An accent whose own hue lies between about 118 and 183 degrees is green: no turn keeps its tint 30 degrees from success.
+// Below 148 the light tint sits at the accent's own hue; from 148 to 166 it sits at 2h - 148 (light fails to about 165);
+// dark turns -4, so dark fails up to about 183. That is a product decision, so the check names the accent.
+// [accent, the mode whose tint comes too close], hues measured by oklch().
+for (const [accent, mode] of [["#4E8A3C", null], ["#248E56", null], ["#248E56", "dark"]]) {
+  test(`a green accent ${accent} fails the success gap by name in ${mode ?? "light"}`, () => {
+    const value = withAccent(accent);
+    const hue = oklch(parseColor(accent))[2];
+    assert.ok(hue > 118 && hue < 183, `sample hue ${hue}`);
+    const gap = hueGap(oklch(value("accent.subtle", mode))[2], oklch(value("status.success.solid", mode))[2]);
+    assert.ok(gap < 30, `a green accent ${accent} (hue ${hue.toFixed(1)}) cannot keep a selection 30 degrees from success: ${gap.toFixed(1)}`);
+  });
+}
+
+// Copper, teal and blue keep every byte: the shrinking turn is 18 (17) for any hue outside 99 to 166 degrees.
+test("copper, teal and blue: the selection tint and border are the values of the fixed turn", () => {
+  for (const accent of [ACCENTS.copper, ACCENTS.teal, ACCENTS.blue]) {
+    const value = withAccent(accent);
+    const hex = (key) => `#${value(key, null).map((c) => c.toString(16).padStart(2, "0")).join("").toUpperCase()}`;
+    assert.equal(hex("accent.subtle"), relativeOklch(accent, 0.937, 0.37, 18), `${accent} subtle`);
+    assert.equal(hex("accent.subtle-border"), relativeOklch(accent, 0.873, 0.64, 17), `${accent} subtle-border`);
+  }
+  assert.equal(withAccent(ACCENTS.copper)("accent.subtle", null).join(","), parseColor("#F9E7D2").slice(0, 3).join(","));
+});
 
 // A browser without relative colour keeps a custom property as written, and every var() of it fails. So each block writes the
 // resolved hex first, and the relative form again inside @supports (color: oklch(from red l c h)).

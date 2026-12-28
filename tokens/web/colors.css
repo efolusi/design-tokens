@@ -43,12 +43,12 @@
   --cream-50: var(--brand-50);
   --success-100: #EBF5EC;
   --success-300: #BFE0C6;
-  --success-600: #2F7A40;
+  --success-600: #1E6E32;
   --success-on-dark: #7FD08D;
   --success-contrast: #FFFFFF;
   --warning-100: #FDF3E0;
   --warning-300: #F3D9A8;
-  --warning-600: #B05109;
+  --warning-600: #A84A00;
   --warning-on-dark: #F2C078;
   --warning-contrast: #FFFFFF;
   --danger-100: #FDEEEC;
@@ -254,8 +254,8 @@
   :root, [data-theme="light"] {
     --accent-hover: oklch(from var(--accent) calc(l + 0.061) calc(c * 0.87) calc(h + 2));
     --accent-active: oklch(from var(--accent) calc(l - 0.049) calc(c * 1.01) calc(h + 0));
-    --accent-subtle: oklch(from var(--accent) 0.937 calc(c * 0.37) calc(h + 18));
-    --accent-subtle-border: oklch(from var(--accent) 0.873 calc(c * 0.64) calc(h + 17));
+    --accent-subtle: oklch(from var(--accent) 0.937 calc(c * 0.37) calc(h + 18 - clamp(0, h - 99, 18) + clamp(0, h - 148, 18)));
+    --accent-subtle-border: oklch(from var(--accent) 0.873 calc(c * 0.64) calc(h + 17 - clamp(0, h - 100, 17) + clamp(0, h - 148, 17)));
     --accent-subtle-fg: oklch(from var(--accent) 0.382 calc(c * 0.68) calc(h + 5));
     --accent-text: oklch(from var(--accent) 0.52 calc(c * 1) calc(h + 0));
     --accent-edge: oklch(from var(--accent) 0.57 calc(c * 1.02) calc(h + 6));
@@ -589,7 +589,7 @@
 
 @media (prefers-contrast: more) {
   :root, [data-theme="light"] {
-    --success-600: #2D753D;
+    --success-600: #1A6B2F;
     --warning-600: #A24A07;
     --danger-600: #C41D1D;
     --info-600: #1C5A9F;
