@@ -1,5 +1,7 @@
 # Severity colours
 
+Released in v0.21.0 (2026-12-30). Earlier versions do not have them.
+
 `severity.<level>.<part>` are the colours of six severity levels for findings: `critical`, `high`, `medium`, `low`, `info` and `unrated`. Each level has three parts:
 
 | Part | Use |

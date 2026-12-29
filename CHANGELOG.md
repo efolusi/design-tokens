@@ -2,7 +2,7 @@
 
 Releases are tags on this repo. Consumers re-vendor to the same tag (see [docs/consumers.md](docs/consumers.md)).
 
-## Unreleased
+## v0.21.0 - 2026-12-30
 
 Semver level: MINOR (18 tokens added; no token is renamed, removed or changed in value).
 
