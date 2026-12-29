@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { load, parseColor, points, valueIn, resolver, changesIn, buildCss, buildJs, buildSwift, cssName, swiftName } from "../scripts/build.mjs";
 
-// DT32: table-driven tests for the exported helpers of scripts/build.mjs.
+// table-driven tests for the exported helpers of scripts/build.mjs.
 // Each case names its input and the exact output or the exact error text.
 const tok = (name, value, modes = {}, type = "color") => ({ path: name.split("."), type, value, modes });
 
@@ -186,7 +186,7 @@ test("buildCss: a mode no token changes in writes no block", () => {
 });
 
 test("load: reads groups, modes, base and the web-only flag from a file", () => {
-  const dir = mkdtempSync(join(tmpdir(), "dt32-"));
+  const dir = mkdtempSync(join(tmpdir(), "build-helpers-"));
   try {
     const file = join(dir, "tokens.json");
     const EXT = "com.efolusi.meridian";
@@ -216,7 +216,7 @@ test("load: reads groups, modes, base and the web-only flag from a file", () => 
 });
 
 test("load: a file without extensions has no modes and an empty base", () => {
-  const dir = mkdtempSync(join(tmpdir(), "dt32-"));
+  const dir = mkdtempSync(join(tmpdir(), "build-helpers-"));
   try {
     const file = join(dir, "tokens.json");
     writeFileSync(file, JSON.stringify({ a: { b: { $type: "number", $value: 2 } } }));

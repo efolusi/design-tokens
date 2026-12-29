@@ -6,7 +6,7 @@ import { dirname, join } from "node:path";
 import { load, OUTPUTS, resolver, valueIn, swiftKind, parseColor } from "../scripts/build.mjs";
 import { checkContrast, ratio } from "../scripts/check-contrast.mjs";
 
-// DT23 (v0.10.0): raised-surface depth. In dark a black shadow cannot show on a near-black page, so depth comes from
+// (v0.10.0): raised-surface depth. In dark a black shadow cannot show on a near-black page, so depth comes from
 // a lighter surface step (surface.elevated) plus a visible edge and a top highlight (shadow.elevated). Light keeps
 // today's soft shadow on the card colour.
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");

@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { load, cssName, swiftName, swiftKind, resolver, valueIn } from "../scripts/build.mjs";
 
-// DT27: the tables in docs/consumers.md and docs/sizes.md are derived from the tokens, so a rename or a new value that the docs
+// the tables in docs/consumers.md and docs/sizes.md are derived from the tokens, so a rename or a new value that the docs
 // do not follow fails here.
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (f) => readFileSync(join(ROOT, f), "utf8");

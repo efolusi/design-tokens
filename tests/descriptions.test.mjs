@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { load, descriptionProblems, ROLE_GROUPS } from "../scripts/build.mjs";
 
-// DT36: every surface, text, border, accent and status role token says in its $description when to use it,
+// every surface, text, border, accent and status role token says in its $description when to use it,
 // and the build fails a role token without one.
 const tok = (name, type, description) => ({ path: name.split("."), type, value: "#000000", modes: {}, description });
 const WHEN = "The page ground behind every card and panel.";
@@ -38,7 +38,7 @@ test("descriptionProblems: one message per role token that has none, a blank one
 });
 
 test("load fails a role token without a $description and names it", () => {
-  const dir = mkdtempSync(join(tmpdir(), "dt36-"));
+  const dir = mkdtempSync(join(tmpdir(), "descriptions-"));
   try {
     const file = join(dir, "tokens.json");
     const doc = (surface) => JSON.stringify({ surface: { page: surface }, space: { 1: { $type: "dimension", $value: "4px" } } });

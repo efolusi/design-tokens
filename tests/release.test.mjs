@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { releaseProblems, gitProblems, topNotes, releaseCommands } from "../scripts/release.mjs";
 
-// DT30: the package version is the top CHANGELOG heading, and every heading is `## vX.Y.Z - YYYY-MM-DD`.
+// the package version is the top CHANGELOG heading, and every heading is `## vX.Y.Z - YYYY-MM-DD`.
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (f) => readFileSync(join(ROOT, f), "utf8");
 
@@ -40,7 +40,7 @@ test("the check reports a CHANGELOG with no release heading", () => {
 
 test("the gate reports a branch that is not main and a dirty tree", () => {
   assert.deepEqual(gitProblems({ branch: "main", status: "" }), []);
-  assert.deepEqual(gitProblems({ branch: "dt30", status: "" }), ["not on main: on dt30"]);
+  assert.deepEqual(gitProblems({ branch: "feature", status: "" }), ["not on main: on feature"]);
   assert.deepEqual(gitProblems({ branch: "", status: "" }), ["not on main: on a detached head"]);
   assert.deepEqual(gitProblems({ branch: "main", status: " M package.json\n" }), ["the working tree is not clean"]);
   assert.equal(gitProblems({ branch: "x", status: "?? a" }).length, 2);

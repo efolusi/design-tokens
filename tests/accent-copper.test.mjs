@@ -1,4 +1,4 @@
-// DT15: the interface accent is the owl's copper (#CD8F69), one hue in both themes. The ember ramp is gone, with no alias.
+// the interface accent is the owl's copper (#CD8F69), one hue in both themes. The ember ramp is gone, with no alias.
 // The accent as a shape needs accent.edge (3:1); the accent as text is text.link (4.5:1). Plan: Meridian accent copper plan, 2026-11-27.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -15,11 +15,11 @@ const byKey = new Map(src.tokens.map((t) => [t.path.join("."), t]));
 const value = (key, mode = null) => resolve(valueIn(byKey.get(key), mode), mode);
 const read = (file) => readFileSync(join(ROOT, file), "utf8");
 
-test("DT15: copper 300 to 600, the owl's copper at 500", () => {
+test("copper 300 to 600, the owl's copper at 500", () => {
   assert.deepEqual(["300", "400", "500", "600"].map((s) => value(`copper.${s}`)), ["#E7B496", "#DBA582", "#CD8F69", "#BD805A"]);
 });
 
-test("DT15: the 15 changed tokens, light then dark (22 values moved, the rest are pinned too)", () => {
+test("the 15 changed tokens, light then dark (22 values moved, the rest are pinned too)", () => {
   // [token, light, dark]
   const table = [
     ["accent._", "#CD8F69", "#CD8F69"],
@@ -44,7 +44,7 @@ test("DT15: the 15 changed tokens, light then dark (22 values moved, the rest ar
   }
 });
 
-test("DT15: the band tokens follow their aliases", () => {
+test("the band tokens follow their aliases", () => {
   assert.equal(value("tone.band.fill"), "#F4E9D2");
   assert.equal(value("tone.band.on-fill", "dark"), "#F4E9D2");
 });
@@ -56,7 +56,7 @@ test("accent.edge is the accent at brand.600's lightness in light and the fill i
   assert.notEqual(value("accent.edge"), value("accent._"), "in light the edge is not the fill");
 });
 
-test("DT16: accent.edge has its own Increase contrast values: sand.800 in light, brand.200 in dark (neither is cocoa)", () => {
+test("accent.edge has its own Increase contrast values: sand.800 in light, brand.200 in dark (neither is cocoa)", () => {
   const t = byKey.get("accent.edge");
   assert.equal(t.modes.increased, "{sand.800}");
   assert.equal(t.modes["increased-dark"], "{brand.200}");
@@ -65,7 +65,7 @@ test("DT16: accent.edge has its own Increase contrast values: sand.800 in light,
   for (const v of [t.value, ...Object.values(t.modes)]) assert.doesNotMatch(v, /brand\.9\d0|cocoa/, `${v} is cocoa`);
 });
 
-test("DT16: accent.edge holds 3:1 on page, card, sunken, track and border in all four modes", () => {
+test("accent.edge holds 3:1 on page, card, sunken, track and border in all four modes", () => {
   const lin = (c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
   const lum = ([r, g, b]) => 0.2126 * lin(r / 255) + 0.7152 * lin(g / 255) + 0.0722 * lin(b / 255);
   const modes = { light: null, dark: ["dark"], increased: ["increased"], "increased-dark": ["increased-dark", "dark"] };
@@ -81,7 +81,7 @@ test("DT16: accent.edge holds 3:1 on page, card, sunken, track and border in all
   assert.deepEqual(low, []);
 });
 
-test("DT16: the gate checks the edge in the two Increase contrast modes too, and fails if one of them weakens", () => {
+test("the gate checks the edge in the two Increase contrast modes too, and fails if one of them weakens", () => {
   const { rows, failures } = checkContrast(src);
   assert.deepEqual(failures, []);
   for (const theme of ["light, increased", "dark, increased"]) {
@@ -95,7 +95,7 @@ test("DT16: the gate checks the edge in the two Increase contrast modes too, and
   assert.deepEqual(bad.map((f) => f.theme).sort(), ["dark, increased", "light, increased"]);
 });
 
-test("DT15: the ember ramp is removed with no alias, from the source and from every output", () => {
+test("the ember ramp is removed with no alias, from the source and from every output", () => {
   assert.equal([...byKey.keys()].filter((k) => k.startsWith("ember")).length, 0);
   assert.doesNotMatch(JSON.stringify(src.tokens), /ember/i);
   for (const file of ["tokens/web/tokens.css", "tokens/web/colors.css", "tokens/web/tokens.js", "tokens/native/GlamorTokens.swift"]) {
@@ -103,7 +103,7 @@ test("DT15: the ember ramp is removed with no alias, from the source and from ev
   }
 });
 
-test("DT15: copper and accent.edge reach CSS, JS and Swift", () => {
+test("copper and accent.edge reach CSS, JS and Swift", () => {
   const css = buildCss(src), swift = buildSwift(src);
   for (const [n, hex] of [["300", "#E7B496"], ["400", "#DBA582"], ["500", "#CD8F69"], ["600", "#BD805A"]]) {
     assert.match(css, new RegExp(`--copper-${n}: ${hex};`), `css copper-${n}`);
@@ -117,11 +117,11 @@ test("DT15: copper and accent.edge reach CSS, JS and Swift", () => {
   assert.match(js, /"copper-500": "#CD8F69"/);
 });
 
-test("DT15: the accent fill is one hue in both themes: accent, hover and pressed are the same in light and dark", () => {
+test("the accent fill is one hue in both themes: accent, hover and pressed are the same in light and dark", () => {
   for (const key of ["accent._", "accent.hover", "accent.active"]) assert.equal(value(key), value(key, "dark"), key);
 });
 
-test("DT15: the gate carries the accent-edge pairs on page, card, sunken, track and border, in light and dark", () => {
+test("the gate carries the accent-edge pairs on page, card, sunken, track and border, in light and dark", () => {
   const { rows, failures } = checkContrast(src);
   assert.deepEqual(failures, []);
   for (const theme of ["light", "dark"]) {
@@ -134,22 +134,22 @@ test("DT15: the gate carries the accent-edge pairs on page, card, sunken, track 
   }
 });
 
-test("DT15: the gate fails when the edge falls back to the copper fill in light (2.72:1 on a card)", () => {
+test("the gate fails when the edge falls back to the copper fill in light (2.72:1 on a card)", () => {
   const weak = { ...src, tokens: src.tokens.map((t) => (t.path.join(".") === "accent.edge" ? { ...t, value: "{copper.500}" } : t)) };
   const { failures } = checkContrast(weak);
   const edge = failures.filter((f) => f.what.startsWith("Accent shape or icon"));
-  assert.equal(edge.length, 6, "page, card, elevated (DT23), sunken, track, border all fail in light");
+  assert.equal(edge.length, 6, "page, card, elevated, sunken, track, border all fail in light");
   assert.ok(edge.every((f) => f.theme === "light" && f.ratio < 3));
 });
 
-test("DT15: the old accent-as-text pair is gone and the link carries the text role at 4.5", () => {
+test("the old accent-as-text pair is gone and the link carries the text role at 4.5", () => {
   const { rows } = checkContrast(src);
   const links = rows.filter((r) => r.what === "Link");
-  assert.equal(links.length, 8, "link on page, card, elevated (DT23), sunken, in light and dark");
+  assert.equal(links.length, 8, "link on page, card, elevated, sunken, in light and dark");
   for (const r of links) assert.ok(r.need === 4.5 && r.pass, `${r.theme} link on ${r.against}: ${r.ratio}`);
 });
 
-test("DT15: cocoa stays out of the accent tokens that read the brand ramp (no brand.900 or brand.950)", () => {
+test("cocoa stays out of the accent tokens that read the brand ramp (no brand.900 or brand.950)", () => {
   for (const key of ["accent.subtle-fg", "text.link", "text.link-hover", "focus.ring-color", "surface.brand", "accent.subtle", "accent.edge"]) {
     const t = byKey.get(key);
     assert.doesNotMatch(`${t.value} ${Object.values(t.modes ?? {}).join(" ")}`, /brand\.9\d0|cocoa/, `${key} must not use cocoa`);

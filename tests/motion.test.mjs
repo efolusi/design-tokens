@@ -5,9 +5,9 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { load, OUTPUTS, resolver, valueIn, swiftKind, swiftName, cssName, buildCss, buildSwift } from "../scripts/build.mjs";
 
-// DT03 (#11): the shared motion scale. Glamor's numbers, four curves, distance steps that
+// #11: the shared motion scale. Glamor's numbers, four curves, distance steps that
 // reference the space scale, the holds, and the reduced-motion rule.
-// DT20, DT21 (v0.9.0): ease.exit is ease-out, dur.modal replaces dur.long, enter scales, shift.xl, the exit pairing.
+// (v0.9.0): ease.exit is ease-out, dur.modal replaces dur.long, enter scales, shift.xl, the exit pairing.
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const src = load();
 const resolve = resolver(src.tokens);

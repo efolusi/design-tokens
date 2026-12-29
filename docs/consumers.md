@@ -6,7 +6,7 @@ How Meridian, Glamor and the email package use this repo.
 |---|---|---|---|
 | [Meridian](https://github.com/efolusi/meridian) | CSS, React, CDN / npm | `tokens.json`, `tokens/web/*.css` | `tokens/design-tokens.lock.json`; `scripts/sync_tokens.mjs --check` (upstream in CI) |
 | [Glamor](https://github.com/efolusi/glamor) | SwiftUI | `tokens/native/GlamorTokens.swift` | `TOKENS_VERSION` and `TOKENS_COMMIT` in `scripts/vendor-tokens.sh`; `--check` |
-| `@efolusi/email` (sso-cloud `packages/email`, shared by every -cloud product) | Node, TypeScript; emails cannot read CSS variables | `tokens/email/email-tokens.json` | The tag it was copied from, written beside the file; a test in that package will compare the copy to the tag (MD194) |
+| `@efolusi/email` (sso-cloud `packages/email`, shared by every -cloud product) | Node, TypeScript; emails cannot read CSS variables | `tokens/email/email-tokens.json` | The tag it was copied from, written beside the file; a test in that package will compare the copy to the tag |
 
 ## Shared rules
 
@@ -36,7 +36,7 @@ Both consumer checks compare against a tag, not a branch, so the candidate is an
 
 Pass when both checks and both consumer runs are green. A token rename or removal that the consumer still uses fails here, before the final tag, so the fix is a new commit on main and a new `-rc.N`. The final tag goes on the same commit the candidate passed on.
 
-`node scripts/rc-check.mjs vX.Y.Z-rc.N --meridian <path> --glamor <path>` runs the table above for you (DT29). It takes the candidate tag from this checkout (it must be annotated: a lightweight tag is refused), copies each consumer checkout to a throwaway folder, lets the consumer take the candidate there, runs its own `--check`, and prints one line per consumer:
+`node scripts/rc-check.mjs vX.Y.Z-rc.N --meridian <path> --glamor <path>` runs the table above for you. It takes the candidate tag from this checkout (it must be annotated: a lightweight tag is refused), copies each consumer checkout to a throwaway folder, lets the consumer take the candidate there, runs its own `--check`, and prints one line per consumer:
 
 ```
 Meridian  PASS  sync_tokens.mjs --check on v0.11.0-rc.1 (pinned v0.10.0)
@@ -47,12 +47,12 @@ Exit 0 when both pass, 1 when one fails, 2 when it refuses (a missing checkout p
 
 CI runs it. [`.github/workflows/rc-check.yml`](../.github/workflows/rc-check.yml) starts on every pushed tag that matches `v*-rc.*` (or by hand from the Actions tab with the tag as input). It checks out this repo with all tags, checks out `efolusi/meridian` and `efolusi/glamor` (both public, so the default read token is enough and the workflow uses no secret), and runs `node scripts/rc-check.mjs "$tag" --meridian meridian --glamor glamor` on `ubuntu-latest`. It has `contents: read`, keeps no credentials and pushes nothing. A red run is a failed candidate: fix on main and push a new `-rc.N`.
 
-What CI does not cover (DT29 stays open for these):
+What CI does not cover (these are still checked by hand):
 
 - Meridian's and Glamor's own test and build runs on the new CSS and Swift. Run them by hand in the throwaway worktree: they are the second half of the pass rule above.
 - A tag that CI never saw. A lightweight tag is refused with exit 2, so the run goes red; check the tag with `git cat-file -t refs/tags/vX.Y.Z-rc.N` before pushing.
 - The first real run. The workflow was checked with `actionlint` and `zizmor --offline` only; it has not run on a pushed tag yet, so the first `-rc` tag is also its test.
-- A consumer that goes private: its checkout would then need a token that can read it, and that secret is the owner's decision.
+- A consumer that goes private: its checkout would then need a token that can read it, and that secret is a separate decision.
 
 A release that renames a token (0.4.0 renamed `dur.med`, `ease.out`, `ease.in-out` and `ease.spring`) lists every old and new name in its CHANGELOG and in [motion.md](motion.md); the consumer updates its callers in its own change, with no alias.
 

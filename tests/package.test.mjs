@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
-// DT26: what a consumer imports must exist and ship. Every path in `exports` is a real file, and `files` (what npm packs) covers it.
+// what a consumer imports must exist and ship. Every path in `exports` is a real file, and `files` (what npm packs) covers it.
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
 
