@@ -186,7 +186,7 @@ test("buildCss: a mode no token changes in writes no block", () => {
 });
 
 test("load: reads groups, modes, base and the web-only flag from a file", () => {
-  const dir = mkdtempSync(join(tmpdir(), "dt32-"));
+  const dir = mkdtempSync(join(tmpdir(), "build-helpers-"));
   try {
     const file = join(dir, "tokens.json");
     const EXT = "com.efolusi.meridian";
@@ -216,7 +216,7 @@ test("load: reads groups, modes, base and the web-only flag from a file", () => 
 });
 
 test("load: a file without extensions has no modes and an empty base", () => {
-  const dir = mkdtempSync(join(tmpdir(), "dt32-"));
+  const dir = mkdtempSync(join(tmpdir(), "build-helpers-"));
   try {
     const file = join(dir, "tokens.json");
     writeFileSync(file, JSON.stringify({ a: { b: { $type: "number", $value: 2 } } }));

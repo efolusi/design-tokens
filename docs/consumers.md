@@ -47,7 +47,7 @@ Exit 0 when both pass, 1 when one fails, 2 when it refuses (a missing checkout p
 
 CI runs it. [`.github/workflows/rc-check.yml`](../.github/workflows/rc-check.yml) starts on every pushed tag that matches `v*-rc.*` (or by hand from the Actions tab with the tag as input). It checks out this repo with all tags, checks out `efolusi/meridian` and `efolusi/glamor` (both public, so the default read token is enough and the workflow uses no secret), and runs `node scripts/rc-check.mjs "$tag" --meridian meridian --glamor glamor` on `ubuntu-latest`. It has `contents: read`, keeps no credentials and pushes nothing. A red run is a failed candidate: fix on main and push a new `-rc.N`.
 
-What CI does not cover (an earlier change stays open for these):
+What CI does not cover (these are still checked by hand):
 
 - Meridian's and Glamor's own test and build runs on the new CSS and Swift. Run them by hand in the throwaway worktree: they are the second half of the pass rule above.
 - A tag that CI never saw. A lightweight tag is refused with exit 2, so the run goes red; check the tag with `git cat-file -t refs/tags/vX.Y.Z-rc.N` before pushing.

@@ -38,7 +38,7 @@ test("descriptionProblems: one message per role token that has none, a blank one
 });
 
 test("load fails a role token without a $description and names it", () => {
-  const dir = mkdtempSync(join(tmpdir(), "dt36-"));
+  const dir = mkdtempSync(join(tmpdir(), "descriptions-"));
   try {
     const file = join(dir, "tokens.json");
     const doc = (surface) => JSON.stringify({ surface: { page: surface }, space: { 1: { $type: "dimension", $value: "4px" } } });

@@ -177,7 +177,7 @@ test("a nested light subtree inside a dark page gets the light values back", () 
   assert.match(css, /^:root, \[data-theme="light"\] \{\n  color-scheme: light;/m);
   for (const head of ["@media (prefers-reduced-transparency: reduce) {", "@supports not (backdrop-filter: blur(1px)) {", "@media (prefers-contrast: more) {"]) {
     const at = css.indexOf(head);
-    assert.match(css.slice(at, at + 140), /\n  :root, \[data-theme="light"\](\[data-theme="dark"\])? \{/, `${head} must also select [data-theme="light"]`);
+    assert.match(css.slice(at, at + 140), /\n  :root, \[data-theme="light"\](, \[data-theme="dark"\])? \{/, `${head} must also select [data-theme="light"]`);
   }
 });
 

@@ -453,7 +453,7 @@ export const EMAIL_SIZES = [
   ["body", "text.lg"], ["small", "text.sm"], ["title", "text.3xl"], ["button", "text.lg"],
   ["radiusCard", "radius.md"], ["radiusButton", "radius.sm"], ["radiusNotice", "radius.sm"], ["tap", "tap.min"],
 ];
-// Mail clients drop web fonts (SO236: no remote font), so the brand faces are not in the stack.
+// Mail clients drop web fonts (they load no remote font), so the brand faces are not in the stack.
 export const EMAIL_FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif";
 
 export function buildEmail({ tokens }) {
