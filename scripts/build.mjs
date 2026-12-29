@@ -2,7 +2,7 @@
 //   tokens/web/tokens.css             CSS custom properties, same names as Meridian
 //   tokens/web/tokens.js              ES module of resolved values per mode
 //   tokens/native/GlamorTokens.swift  values only, no SwiftUI import
-//   tokens/email/email-tokens.json    resolved hex per email role, light and dark, for the email layout (DT38)
+//   tokens/email/email-tokens.json    resolved hex per email role, light and dark, for the email layout
 // Usage: node scripts/build.mjs [--check]
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -39,7 +39,7 @@ export function load(path = join(ROOT, "tokens.json")) {
   return { base, modeDefs, tokens };
 }
 
-// A colour role is a surface, a text colour, a border, an accent or a status. Each says when to use it (DT36).
+// A colour role is a surface, a text colour, a border, an accent or a status. Each says when to use it.
 // The text sizes (text.md and the like) are lengths, not roles.
 export const ROLE_GROUPS = ["surface", "text", "border", "accent", "status"];
 
@@ -213,7 +213,7 @@ const part = (file) => (src) =>
   buildCss({ ...src, all: src.tokens, tokens: src.tokens.filter((t) => cssFile(t) === file) }, { extras: file === "colors" });
 
 // True when the token, or any token its value names, has its own value in `mode`.
-// Such an alias is declared again in that mode's block, so a nested theme subtree resolves it there (DT07).
+// Such an alias is declared again in that mode's block, so a nested theme subtree resolves it there.
 export function changesIn(all) {
   const byKey = new Map(all.map((t) => [t.path.join("."), t]));
   const memo = new Map();
@@ -435,7 +435,7 @@ ${body}
 `;
 }
 
-// ---- Email (DT38, MD159) ----
+// ---- Email ----
 // An email cannot read CSS variables, so the email layout gets resolved values: one JSON file, light and dark hex per role,
 // a few sizes and one font stack. The role names are the class names the layout hangs its dark rules on
 // (bg- background, bd- border, t- text). Every value is opaque hex: no alias, no alpha, no var().

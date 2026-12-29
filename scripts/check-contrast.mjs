@@ -1,4 +1,4 @@
-// Contrast gate for the warm glass tokens (DT11). Fails when a text or icon pair drops below WCAG AA.
+// Contrast gate for the warm glass tokens. Fails when a text or icon pair drops below WCAG AA.
 // Glass is composited as alpha * tint + (1 - alpha) * backdrop. Blur only averages the backdrop, so the
 // worst case is a large solid area of the brightest or darkest thing that can sit under a surface.
 // Usage: node scripts/check-contrast.mjs   (exit 1 on any failure)
@@ -16,7 +16,7 @@ export const mix = (top, bottom, alpha) => top.map((c, i) => Math.round(alpha * 
 
 const THEMES = ["light", "dark"];
 const TEXT = 4.5, NON_TEXT = 3.0, GHOST_LIMIT = 1.25;
-// DT23: depth of a raised card. In dark it comes from a lighter surface step and a visible 1px ring, since a black shadow cannot show
+// depth of a raised card. In dark it comes from a lighter surface step and a visible 1px ring, since a black shadow cannot show
 // on a near-black page. Neither is a WCAG text or control pair, so these are the lowest values the design reads as raised at:
 // the step is 1.20 and the ring 1.63 against the page. With Increase contrast the ring is a real edge and needs 3:1.
 const RAISED_STEP_DARK = 1.15, RAISED_RING_DARK = 1.5;
@@ -97,7 +97,7 @@ export function checkContrast(src) {
       ghosts.push({ where: `${theme}, text on ${name} behind a sheet`, ratio: Math.round(r * 100) / 100, limit: GHOST_LIMIT });
     }
   }
-  // DT15, DT16: the accent fill is one copper in both themes and reads 2.1 to 2.7:1 as a shape on a light surface. As a shape or icon
+  // the accent fill is one copper in both themes and reads 2.1 to 2.7:1 as a shape on a light surface. As a shape or icon
   // (button edge, checked box, switch, tab underline, progress fill, check mark) it needs accent.edge at 3:1 (WCAG 1.4.11); as text it
   // is text.link at 4.5. The track and the border are the grounds a progress fill and Glamor's ProgressBar sit on. accent.edge has its
   // own Increase contrast values, and with Increase contrast the border ground is the control edge, so all four modes are checked.
@@ -110,7 +110,7 @@ export function checkContrast(src) {
       rows.push({ theme, what: "Accent shape or icon (accent.edge)", against: name, ratio: Math.round(r * 100) / 100, need: NON_TEXT, pass: r >= NON_TEXT });
     }
   }
-  // DT23: a raised card reads as raised in dark. The lighter step and the ring are measured against the page; with Increase contrast the
+  // a raised card reads as raised in dark. The lighter step and the ring are measured against the page; with Increase contrast the
   // ring (border.control) is a 3:1 edge in both themes. Light has no ring: its depth is the soft shadow, which is not a contrast pair.
   for (const [theme, mode] of EDGE_MODES) {
     const page = parseColor(raw("surface.page", mode)).slice(0, 3);

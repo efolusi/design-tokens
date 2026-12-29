@@ -7,7 +7,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs, refusals, line, candidate } from "../scripts/rc-check.mjs";
 
-// DT29: the release-candidate check. Unit tests for the pure parts, then runs of the script against stand-in consumers and a
+// the release-candidate check. Unit tests for the pure parts, then runs of the script against stand-in consumers and a
 // throwaway tokens repo. The stand-ins use the same network calls as the real consumer scripts (git ls-remote, git clone, curl on
 // github.com URLs), so they pass only when the script has pointed those calls at the local repo.
 const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), "..", "scripts", "rc-check.mjs");

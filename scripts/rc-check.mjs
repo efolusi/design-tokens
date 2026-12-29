@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// DT29: release-candidate check. Runs Meridian `sync_tokens.mjs` and Glamor `vendor-tokens.sh` against a candidate tag of this repo,
+// release-candidate check. Runs Meridian `sync_tokens.mjs` and Glamor `vendor-tokens.sh` against a candidate tag of this repo,
 // each in a throwaway copy of the consumer checkout, and prints one line per consumer. It needs no network and changes no checkout.
 // Usage: node scripts/rc-check.mjs <tag> --meridian <path> --glamor <path> [--tokens <path>]   (exit 1 on any FAIL, 2 on a refusal)
 //

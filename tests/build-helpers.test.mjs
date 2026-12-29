@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { load, parseColor, points, valueIn, resolver, changesIn, buildCss, buildJs, buildSwift, cssName, swiftName } from "../scripts/build.mjs";
 
-// DT32: table-driven tests for the exported helpers of scripts/build.mjs.
+// table-driven tests for the exported helpers of scripts/build.mjs.
 // Each case names its input and the exact output or the exact error text.
 const tok = (name, value, modes = {}, type = "color") => ({ path: name.split("."), type, value, modes });
 

@@ -6,7 +6,7 @@ import { dirname, join } from "node:path";
 import { load, OUTPUTS, buildEmail, EMAIL_ROLES, parseColor } from "../scripts/build.mjs";
 import { ratio } from "../scripts/check-contrast.mjs";
 
-// DT38 (MD159): the email layout cannot read CSS variables, so design-tokens hands it the resolved values.
+// the email layout cannot read CSS variables, so design-tokens hands it the resolved values.
 // tokens/email/email-tokens.json is generated from tokens.json like every other output: roles (light and dark hex),
 // a few sizes and one font stack. A consumer vendors this one file instead of copying hex values by hand.
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");

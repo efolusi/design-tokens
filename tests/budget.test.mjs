@@ -4,7 +4,7 @@ import { statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
-// DT28: output size budget in bytes. Measured at v0.10.0 (23716, 19238, 32572); each limit is that size plus 20%, rounded up
+// output size budget in bytes. Measured at v0.10.0 (23716, 19238, 32572); each limit is that size plus 20%, rounded up
 // to 100. The last five releases grew each file by under 4% in total. Raise a limit only in the pull request that needs it.
 // Raised with the marketing card tones (36 colour tokens): measured then at 29468, 24514 and 42018, plus 20%, rounded up to 100.
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -12,7 +12,7 @@ const LIMITS = {
   "tokens/web/tokens.css": 44700, // raised with the severity colours (18 tokens): 37216 bytes, plus 20%, rounded up to 100
   "tokens/web/tokens.js": 29500,
   "tokens/native/GlamorTokens.swift": 50500,
-  "tokens/email/email-tokens.json": 3800, // DT38: 3118 bytes at the first build, plus 20%, rounded up to 100
+  "tokens/email/email-tokens.json": 3800, // 3118 bytes at the first build, plus 20%, rounded up to 100
 };
 
 // One message per file over its limit; an empty list means the budget holds.

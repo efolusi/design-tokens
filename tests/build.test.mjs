@@ -104,7 +104,7 @@ test("size groups: control xs, icon, avatar and sidebar", () => {
   for (const name of ["controlHXs", "iconXs", "icon2xl", "avatarMd", "sidebarWidthIcon"]) assert.match(swift, new RegExp(`static let ${name}: Double = `), name);
 });
 
-test("DT01 font sizes below 11px and DT02 control heights 32 and 40", () => {
+test("font sizes below 11px and control heights 32 and 40", () => {
   const css = (f) => readFileSync(join(ROOT, "tokens/web", f), "utf8");
   const type = css("typography.css");
   // the text scale continues downwards in the same pattern: 2xs 11, 3xs 10, 4xs 9

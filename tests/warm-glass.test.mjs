@@ -1,4 +1,4 @@
-// Warm glass (DT07, DT09, DT10, DT11): the owner's choice of 2026-11-22, "halus", glass.strength .33.
+// Warm glass: the choice of 2026-11-22, glass.strength .33.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -15,7 +15,7 @@ const value = (key, mode = null) => resolve(valueIn(byKey.get(key), mode), mode)
 const number = (key, mode = null) => evaluate(value(key, mode));
 const withStrength = (s) => ({ ...src, tokens: src.tokens.map((t) => (t.path.join(".") === "glass.strength" ? { ...t, value: String(s) } : t)) });
 
-test("DT09, DT15: the warm palette, light and dark (accent is the owl's copper, one hue in both themes)", () => {
+test("the warm palette, light and dark (accent is the owl's copper, one hue in both themes)", () => {
   const expect = {
     "accent": ["#CD8F69", "#CD8F69"],
     "accent.hover": ["#DBA582", "#DBA582"],
@@ -40,14 +40,14 @@ test("DT09, DT15: the warm palette, light and dark (accent is the owl's copper, 
   }
 });
 
-test("DT09: cocoa stays only as the ink of marks and wordmark", () => {
+test("cocoa stays only as the ink of marks and wordmark", () => {
   assert.equal(value("cocoa.950"), "#2C1709");
   for (const key of ["accent._", "surface.brand", "text.on-brand", "text.link", "focus.ring-color"]) {
     assert.doesNotMatch(byKey.get(key).value, /brand\.(9|8)\d0|cocoa/, `${key} must not use cocoa`);
   }
 });
 
-test("DT09: radius, display type and elevation", () => {
+test("radius, display type and elevation", () => {
   assert.deepEqual(["sm", "md", "lg", "xl"].map((k) => value(`radius.${k}`)), ["10px", "16px", "22px", "28px"]);
   assert.equal(value("weight.display"), "560");
   assert.equal(value("tracking.display"), "-0.025em");
@@ -56,7 +56,7 @@ test("DT09: radius, display type and elevation", () => {
   assert.match(value("shadow.md", "dark"), /^0 0 0 1px #3A322A/, "dark elevation is a ring plus a shadow");
 });
 
-test("DT10: material values follow glass.strength at .33 (halus)", () => {
+test("material values follow glass.strength at .33", () => {
   const close = (a, b, key) => assert.ok(Math.abs(a - b) < 0.0005, `${key}: ${a} != ${b}`);
   close(number("glass.strength"), 0.33, "strength");
   close(number("material.clear"), 0.8086, "clear");
@@ -70,7 +70,7 @@ test("DT10: material values follow glass.strength at .33 (halus)", () => {
   close(number("material.edge", "dark"), 0.0739, "edge dark");
 });
 
-test("DT10: one number moves every material value (.5, sedang)", async () => {
+test("one number moves every material value (.5)", async () => {
   const half = withStrength(0.5);
   const r = resolver(half.tokens);
   const map = new Map(half.tokens.map((t) => [t.path.join("."), t]));
@@ -83,14 +83,14 @@ test("DT10: one number moves every material value (.5, sedang)", async () => {
   assert.equal(n("material.blur"), 20);
 });
 
-test("DT10: CSS keeps the derivation live", () => {
+test("CSS keeps the derivation live", () => {
   const css = readFileSync(join(ROOT, "tokens/web/effects.css"), "utf8");
   assert.match(css, /--glass-strength: 0\.33;/);
   assert.match(css, /--material-clear: calc\(1 - var\(--glass-strength\) \* 0\.58\);/);
   assert.match(css, /--material-thick: max\(0\.92, calc\(1 - var\(--glass-strength\) \* 0\.18\)\);/);
 });
 
-test("DT10: fallbacks turn every material solid", () => {
+test("fallbacks turn every material solid", () => {
   const css = readFileSync(join(ROOT, "tokens/web/effects.css"), "utf8");
   const block = (head) => {
     const at = css.indexOf(head);
@@ -106,7 +106,7 @@ test("DT10: fallbacks turn every material solid", () => {
   assert.ok(dark >= 0 && dark < reduced, "the fallbacks come after dark, so they win over the dark thick value");
 });
 
-test("DT10: native output carries the strength and the material", () => {
+test("native output carries the strength and the material", () => {
   const swift = buildSwift(src);
   assert.match(swift, /static let glassStrength: Double = 0\.33\b/);
   assert.match(swift, /static let materialThick: Double = 0\.9406\b/);
@@ -115,7 +115,7 @@ test("DT10: native output carries the strength and the material", () => {
   assert.match(swift, /static let materialTint = ColorPair\(light: RGBA\(1\.0, 0\.9922, 0\.9765, 1\.0\), dark: RGBA\(0\.149, 0\.1255, 0\.1059, 1\.0\)\)/);
 });
 
-test("DT10: JS numbers are evaluated", async () => {
+test("JS numbers are evaluated", async () => {
   const { tokens, modes } = await import("../tokens/web/tokens.js");
   assert.equal(tokens["material-chrome"], 0.9406);
   assert.equal(modes.dark["material-thick"], 0.9472);
@@ -130,7 +130,7 @@ test("evaluate: arithmetic only, never code", () => {
   for (const bad of ["process.exit(1)", "1; alert(1)", "calc(1 + )", "constructor"]) assert.throws(() => evaluate(bad), bad);
 });
 
-test("DT07: aliases are redeclared where their target changes, so a dark subtree is dark", () => {
+test("aliases are redeclared where their target changes, so a dark subtree is dark", () => {
   const css = buildCss(src);
   const dark = css.match(/^\[data-theme="dark"\] \{\n([\s\S]*?)\n\}/m)[1];
   assert.match(dark, /--status-success-bg: var\(--success-100\);/);
@@ -139,7 +139,7 @@ test("DT07: aliases are redeclared where their target changes, so a dark subtree
   assert.match(plain, /--status-success-bg: var\(--success-100\);/);
 });
 
-test("DT11: the contrast gate passes on the tokens and catches a weak pair", () => {
+test("the contrast gate passes on the tokens and catches a weak pair", () => {
   assert.deepEqual(checkContrast(src).failures, []);
   const weak = { ...src, tokens: src.tokens.map((t) => (t.path.join(".") === "text.secondary" ? { ...t, value: "#B4AB97" } : t)) };
   const { failures } = checkContrast(weak);
@@ -147,13 +147,13 @@ test("DT11: the contrast gate passes on the tokens and catches a weak pair", () 
   assert.ok(failures.every((f) => f.ratio < f.need));
 });
 
-test("DT11: the sheet ghost-text limit holds at the floor", () => {
+test("the sheet ghost-text limit holds at the floor", () => {
   const { ghosts } = checkContrast(src);
   assert.ok(ghosts.length >= 2);
   for (const g of ghosts) assert.ok(g.ratio <= 1.25, `${g.where}: ${g.ratio}`);
 });
 
-test("DT10: the fallbacks also reach a nested dark subtree", () => {
+test("the fallbacks also reach a nested dark subtree", () => {
   const css = readFileSync(join(ROOT, "tokens/web/effects.css"), "utf8");
   for (const head of ["@media (prefers-reduced-transparency: reduce) {", "@supports not (backdrop-filter: blur(1px)) {"]) {
     const at = css.indexOf(head);
@@ -161,7 +161,7 @@ test("DT10: the fallbacks also reach a nested dark subtree", () => {
   }
 });
 
-test("DT11: glass is checked over any content, black and white included, for muted and status text too", () => {
+test("glass is checked over any content, black and white included, for muted and status text too", () => {
   const { rows } = checkContrast(src);
   for (const theme of ["light", "dark"]) {
     for (const backdrop of ["black content", "white content"]) {
@@ -177,18 +177,18 @@ test("a nested light subtree inside a dark page gets the light values back", () 
   assert.match(css, /^:root, \[data-theme="light"\] \{\n  color-scheme: light;/m);
   for (const head of ["@media (prefers-reduced-transparency: reduce) {", "@supports not (backdrop-filter: blur(1px)) {", "@media (prefers-contrast: more) {"]) {
     const at = css.indexOf(head);
-    assert.match(css.slice(at, at + 140), /\n  :root, \[data-theme="light"\](, \[data-theme="dark"\])? \{/, `${head} must also select [data-theme="light"]`);
+    assert.match(css.slice(at, at + 140), /\n  :root, \[data-theme="light"\](\[data-theme="dark"\])? \{/, `${head} must also select [data-theme="light"]`);
   }
 });
 
-test("DT12: form-control edges keep 3:1 on every surface, the lifted dark sunken included", () => {
+test("form-control edges keep 3:1 on every surface, the lifted dark sunken included", () => {
   const { rows } = checkContrast(src);
   const edges = rows.filter((r) => r.what === "Form control edge");
-  assert.equal(edges.length, 8, "page, card, elevated (DT23), sunken, in light and dark");
+  assert.equal(edges.length, 8, "page, card, elevated, sunken, in light and dark");
   for (const r of edges) assert.ok(r.pass, `${r.theme} border.control on ${r.against}: ${r.ratio}`);
 });
 
-test("DT13: no coloured glow token: glass and filled controls carry contact shadows only", () => {
+test("no coloured glow token: glass and filled controls carry contact shadows only", () => {
   assert.equal(byKey.get("material.glow"), undefined, "material.glow is removed, with no alias");
   const css = readFileSync(join(ROOT, "tokens/web/effects.css"), "utf8");
   assert.doesNotMatch(css, /--material-glow/);

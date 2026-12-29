@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { load, cssFile, cssName, swiftName } from "../scripts/build.mjs";
 
-// DT34: the viewport widths as tokens. CSS cannot read a custom property inside a media query, so the width stays a
+// the viewport widths as tokens. CSS cannot read a custom property inside a media query, so the width stays a
 // literal in a stylesheet: `min-width: W`, and `max-width: W - 1` for the width just below it. The tokens are for
 // docs, scripts and Swift; this test is the check that a literal width in the generated CSS is on the scale.
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");

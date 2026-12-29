@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// DT30: release gate. Checks, then PRINTS the tag and release commands. It never tags, pushes or publishes:
+// release gate. Checks, then PRINTS the tag and release commands. It never tags, pushes or publishes:
 // tagging is the coordinator's step (docs/consumers.md, "Releasing a new version").
 import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";

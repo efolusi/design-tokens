@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { load, descriptionProblems, ROLE_GROUPS } from "../scripts/build.mjs";
 
-// DT36: every surface, text, border, accent and status role token says in its $description when to use it,
+// every surface, text, border, accent and status role token says in its $description when to use it,
 // and the build fails a role token without one.
 const tok = (name, type, description) => ({ path: name.split("."), type, value: "#000000", modes: {}, description });
 const WHEN = "The page ground behind every card and panel.";
