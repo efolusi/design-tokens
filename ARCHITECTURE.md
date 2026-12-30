@@ -10,10 +10,10 @@ design-tokens/
 ├── tokens/web/           # tokens.css, 4 split .css, tokens.js (generated)
 ├── tokens/native/        # GlamorTokens.swift (generated)
 ├── tokens/email/         # email-tokens.json (generated)
-├── docs/                 # token docs and consumer notes; index in docs/README.md
+├── docs/                 # token docs, consumer notes and the generated token list; index in docs/README.md
 ├── scripts/              # build.mjs, check-contrast.mjs, release.mjs, rc-check.mjs
 ├── tests/                # node --test
-└── README, ARCHITECTURE, CONTRIBUTING, SECURITY, …
+└── README, AGENTS, ARCHITECTURE, CONTRIBUTING, SECURITY, …
 ```
 
 ## Rules
@@ -30,6 +30,7 @@ design-tokens/
 | `tokens/web/*` | `scripts/build.mjs` | Generated, committed |
 | `tokens/native/*` | `scripts/build.mjs` | Generated, committed |
 | `tokens/email/*` | `scripts/build.mjs` | Generated, committed |
+| `docs/tokens.md`, `docs/palette-*.svg` | `scripts/build.mjs` | Generated, committed |
 
 ## Consumers
 

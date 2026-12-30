@@ -31,6 +31,8 @@ const withAccent = (accent) => {
 // A vivid blue (#0055FF) checks the claims where the result can leave sRGB.
 const ACCENTS = { copper: "#CD8F69", olive: "#928409", teal: "#0B83A7", blue: "#0055FF" };
 const MODES = { light: null, dark: "dark" };
+// With both Increase contrast modes. increased-dark falls back to dark, as in the CSS.
+const ALL_MODES = { ...MODES, increased: "increased", "increased-dark": ["increased-dark", "dark"] };
 const hueGap = (a, b) => { const d = Math.abs(a - b) % 360; return Math.min(d, 360 - d); };
 
 test("each derived token is a relative colour of the accent, in every mode it has", () => {
@@ -104,13 +106,6 @@ for (const [name, accent] of Object.entries(ACCENTS)) {
       assert.ok(ratio(value("focus.ring-color", mode), page) >= 3);
     });
 
-    test(`${name} ${theme}: accent.text reads 4.5:1 on the page, card, panel, sunken and subtle grounds`, () => {
-      for (const ground of ["surface.page", "surface.card", "surface.panel", "surface.sunken", "surface.subtle"]) {
-        const r = ratio(value("accent.text", mode), value(ground, mode));
-        assert.ok(r >= 4.5, `accent.text on ${ground}: ${r.toFixed(2)}`);
-      }
-    });
-
     test(`${name} ${theme}: subtle-border on subtle is at least border.default on the page`, () => {
       const need = ratio(value("border.default", mode), page);
       assert.ok(ratio(value("accent.subtle-border", mode), value("accent.subtle", mode)) >= need);
@@ -138,9 +133,20 @@ for (const [name, accent] of Object.entries(ACCENTS)) {
   }
 }
 
+for (const [name, accent] of Object.entries(ACCENTS)) {
+  for (const [theme, mode] of Object.entries(ALL_MODES)) {
+    test(`${name} ${theme}: accent.text reads 4.5:1 on the page, card, panel, sunken and subtle grounds`, () => {
+      const value = withAccent(accent);
+      for (const ground of ["surface.page", "surface.card", "surface.panel", "surface.sunken", "surface.subtle"]) {
+        const r = ratio(value("accent.text", mode), value(ground, mode));
+        assert.ok(r >= 4.5, `accent.text on ${ground}: ${r.toFixed(2)}`);
+      }
+    });
+  }
+}
+
 // Status text on a selected row: every status text colour reads 4.5:1 on the selection tint, for every sample accent,
 // in light, dark and both Increase contrast modes.
-const ALL_MODES = { light: null, dark: "dark", increased: "increased", "increased-dark": ["increased-dark", "dark"] };
 for (const [name, accent] of Object.entries({ ...ACCENTS, "olive #3C4110": "#3C4110" })) {
   test(`${name}: status text reads 4.5:1 on the selection tint in every mode`, () => {
     const value = withAccent(accent);

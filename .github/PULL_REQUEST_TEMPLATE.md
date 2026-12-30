@@ -4,7 +4,7 @@
 
 ## Checklist (from CONTRIBUTING.md)
 
-- [ ] `npm run build`, `npm test` and `npm run contrast` are green
-- [ ] The regenerated files under `tokens/` are committed with `tokens.json`; none is edited by hand
+- [ ] `npm run build`, `npm run lint`, `npm test` and `npm run contrast` are green
+- [ ] The regenerated files under `tokens/` and `docs/` are committed with `tokens.json`; none is edited by hand
 - [ ] The effect on Meridian and on Glamor is named, even when only one changes now
 - [ ] `CHANGELOG.md` says what a consumer does

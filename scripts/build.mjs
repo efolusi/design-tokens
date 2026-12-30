@@ -3,6 +3,8 @@
 //   tokens/web/tokens.js              ES module of resolved values per mode
 //   tokens/native/GlamorTokens.swift  values only, no SwiftUI import
 //   tokens/email/email-tokens.json    resolved hex per email role, light and dark, for the email layout
+//   docs/tokens.md                    every token: its names, values and use
+//   docs/palette-{light,dark}.svg     every colour token, drawn on the page ground of that mode
 // Usage: node scripts/build.mjs [--check]
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -478,6 +480,92 @@ export function buildEmail({ tokens }) {
   return `${JSON.stringify({ $generated: "Generated from tokens.json by scripts/build.mjs. Do not edit.", roles, size, font: EMAIL_FONT }, null, 2)}\n`;
 }
 
+// ---- Docs ----
+// The page that covers a group in more depth, linked from its section of docs/tokens.md.
+export const GROUP_PAGES = {
+  accent: "consumers.md#the-accent-family", breakpoint: "breakpoints.md", category: "categories.md", control: "sizes.md", dur: "motion.md",
+  ease: "motion.md", glass: "glass.md", guard: "motion.md", hold: "motion.md", illustration: "illustration.md", material: "glass.md",
+  motion: "motion.md", severity: "severity.md", shift: "motion.md", status: "status.md", terminal: "terminal.md", text: "sizes.md", tone: "tones.md",
+};
+
+const byGroup = (tokens) => {
+  const groups = new Map();
+  for (const t of tokens) groups.set(t.path[0], [...(groups.get(t.path[0]) ?? []), t]);
+  return groups;
+};
+
+export function buildTokenList({ tokens }) {
+  const resolve = resolver(tokens);
+  const value = (t, mode) => {
+    const v = resolve(valueIn(t, mode), mode);
+    // Hex is written in lower case, so a colour does not read as a code or an issue key in running text.
+    return isMath(v) ? `${evaluate(v)}${isNumberToken(t) ? "" : "px"}` : v.replace(/#[0-9A-F]{6}\b/gi, (hex) => hex.toLowerCase());
+  };
+  const row = (cells) => `| ${cells.map((c) => String(c).replace(/\s+/g, " ").replace(/\|/g, "\\|")).join(" | ")} |`;
+  const code = (s) => `\`${s}\``;
+  let out = `<!-- Generated from tokens.json by scripts/build.mjs. Do not edit. -->
+# Every token
+
+All ${tokens.length} tokens of \`tokens.json\`, by group. Aliases are resolved to the value they give. The values are the default ones; a Dark column appears where a group has a token that changes in dark. The Increase contrast, compact, coarse pointer and reduced-motion values are in \`modes\` in [tokens/web/tokens.js](../tokens/web/tokens.js), and [consumers.md](consumers.md#modes) says when each mode applies.
+
+Swift names are inside \`GlamorTokens\`; "web only" means the token is not in the Swift file. The accent family shows the values of the Efolusi copper: on the web it [follows \`--accent\`](consumers.md#the-accent-family).
+
+Jump to the [palette](#palette): every colour token in one picture per mode.
+`;
+  for (const [group, list] of byGroup(tokens)) {
+    const dark = list.some((t) => value(t, "dark") !== value(t, null));
+    const use = list.some((t) => t.description);
+    const head = ["Token", "CSS", "Swift", dark ? "Light" : "Value", ...(dark ? ["Dark"] : []), ...(use ? ["Use"] : [])];
+    out += `\n## ${group}\n\n${GROUP_PAGES[group] ? `More in [${GROUP_PAGES[group].split("#")[0]}](${GROUP_PAGES[group]}).\n\n` : ""}`;
+    out += `${row(head)}\n|${"---|".repeat(head.length)}\n`;
+    for (const t of list) {
+      const kind = swiftKind(t);
+      out += `${row([
+        code(t.path.join(".")), code(`--${cssName(t.path)}`), kind ? code(`${kind}.${swiftName(t.path)}`) : "web only", code(value(t, null)),
+        ...(dark ? [code(value(t, "dark"))] : []), ...(use ? [t.description ?? ""] : []),
+      ])}\n`;
+    }
+  }
+  out += `
+## Palette
+
+Every colour token on the page ground of its mode. A see-through colour shows the ground behind it.
+
+![Every colour token by group, in light mode, on the light page ground](palette-light.svg)
+
+![Every colour token by group, in dark mode, on the dark page ground](palette-dark.svg)
+`;
+  return out;
+}
+
+// One picture per mode: a swatch per colour token under its group's name, drawn with the tokens' own ground, text and border.
+export const buildPalette = (mode) => ({ tokens }) => {
+  const resolve = resolver(tokens);
+  const colors = tokens.filter((t) => t.type === "color");
+  const byKey = new Map(tokens.map((t) => [t.path.join("."), t]));
+  const value = (t) => resolve(valueIn(t, mode), mode);
+  const of = (key) => value(byKey.get(key));
+  const [columns, pitch, left, step] = [6, 156, 24, 50];
+  let y = 24, body = "";
+  for (const [group, list] of byGroup(colors)) {
+    body += `<text x="${left}" y="${y + 12}" font-size="14" font-weight="600" fill="${of("text.primary")}">${group}</text>\n`;
+    y += 24;
+    list.forEach((t, i) => {
+      const x = left + (i % columns) * pitch, top = y + Math.floor(i / columns) * step;
+      const leaf = t.path.slice(1).join(".").replace(/^_$/, group);
+      body += `<rect x="${x}" y="${top}" width="144" height="22" rx="4" fill="${value(t)}" stroke="${of("border.control")}"/>`;
+      body += `<text x="${x}" y="${top + 36}" font-size="11" fill="${of("text.secondary")}">${leaf}</text>\n`;
+    });
+    y += Math.ceil(list.length / columns) * step + 12;
+  }
+  const width = left * 2 + columns * pitch - 12;
+  return `<!-- Generated from tokens.json by scripts/build.mjs. Do not edit. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${y}" viewBox="0 0 ${width} ${y}" role="img" aria-label="Every colour token in ${mode ?? "light"} mode" font-family="ui-sans-serif, system-ui, sans-serif">
+<rect width="${width}" height="${y}" fill="${of("surface.page")}"/>
+${body}</svg>
+`;
+};
+
 export const OUTPUTS = {
   "tokens/web/tokens.css": buildCss,
   "tokens/web/colors.css": part("colors"),
@@ -487,6 +575,9 @@ export const OUTPUTS = {
   "tokens/web/tokens.js": buildJs,
   "tokens/native/GlamorTokens.swift": buildSwift,
   "tokens/email/email-tokens.json": buildEmail,
+  "docs/tokens.md": buildTokenList,
+  "docs/palette-light.svg": buildPalette(null),
+  "docs/palette-dark.svg": buildPalette("dark"),
 };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

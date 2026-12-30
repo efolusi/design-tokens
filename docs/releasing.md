@@ -8,9 +8,11 @@ Web and native tokens stay identical only if both consumers move together:
 
 1. Set `version` in `package.json`, the top `CHANGELOG.md` heading (`vX.Y.Z - YYYY-MM-DD`) and the tag in the README's [Install](../README.md#install) section to the same version (`npm test` checks all three). The date is the day of the tag in Western Indonesia Time (UTC+7).
    The CHANGELOG section ends with two items: **What a consumer does** (the re-vendor step for Meridian, Glamor and the email file, and what each draws differently) and **Rollback** (the tag a consumer stays on, and whether that tag changes). `node scripts/release.mjs --notes` prints that section as the release notes, so the CHANGELOG and the release page say the same.
+   A token that was renamed or removed since the previous release is named there: its old and new name on one line, or its old name and the word "removed".
+   On a pull request that changes the version, `checks` runs `node scripts/release.mjs --pull-request HEAD^1`: the version, the heading, the Install section, the two items and the renamed tokens.
 2. Merge to main once `checks` is green.
 3. Release candidate: push the annotated tag `vX.Y.Z-rc.N` on the merge commit; CI runs both consumer checks (see [Release candidate](#release-candidate)). Fix on main and repeat while either check fails.
-4. Run `node scripts/release.mjs` on main: it checks the version, the branch, the tree, the tests and `build.mjs --check`, then prints the commands. Tag the same merge commit `vX.Y.Z` with them and publish a release whose title is the tag, `vX.Y.Z`, and nothing else. Check it with `gh release list`.
+4. Run `node scripts/release.mjs` on main: it checks the release text again, the branch, the tree, the release candidate, the tests and `build.mjs --check`, then prints the commands. It refuses the final tag unless an annotated tag `vX.Y.Z-rc.N` exists on the same commit, and names the command that makes one. It reads the tags of your checkout, so run `git fetch --tags` first; it does not read the result of the `rc-check` run, so look at that yourself. Tag the same merge commit `vX.Y.Z` with them and publish a release whose title is the tag, `vX.Y.Z`, and nothing else. Check it with `gh release list`.
 5. Re-vendor it in Meridian (`node scripts/sync_tokens.mjs <tag>`) and in Glamor (set `TOKENS_VERSION` and `TOKENS_COMMIT`, run `scripts/vendor-tokens.sh`), to the same tag.
 6. Neither Meridian nor Glamor releases while it pins a different design-tokens version than the other.
 
@@ -40,5 +42,4 @@ What CI does not cover (these are still checked by hand):
 
 - Meridian's and Glamor's own test and build runs on the new CSS and Swift. Run them by hand in the throwaway worktree: they are the second half of the pass rule above.
 - A tag that CI never saw. A lightweight tag is refused with exit 2, so the run goes red; check the tag with `git cat-file -t refs/tags/vX.Y.Z-rc.N` before pushing.
-- The first real run. The workflow was checked with `actionlint` and `zizmor --offline` only; it has not run on a pushed tag yet, so the first `-rc` tag is also its test.
 - A consumer that goes private: its checkout would then need a token that can read it, and that secret is a separate decision.

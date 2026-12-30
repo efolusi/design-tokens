@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 // release gate. Checks, then PRINTS the tag and release commands. It never tags, pushes or publishes:
-// tagging is the coordinator's step (docs/releasing.md, "Steps").
+// tagging is the maintainer's step (docs/releasing.md, "Steps").
+// Usage: node scripts/release.mjs                         the whole gate, on main, before the final tag
+//        node scripts/release.mjs --pull-request <base>   the checks of the release text, in CI, when the version differs from <base>
+//        node scripts/release.mjs --notes                 the release notes
 import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -52,6 +55,41 @@ export function gitProblems({ branch, status }) {
   return out;
 }
 
+// The final tag goes on the commit an annotated candidate tag vX.Y.Z-rc.N points at (docs/releasing.md, "Release candidate").
+// `tags` is [{ name, type, commit }]: type is "tag" for an annotated tag, "commit" for a lightweight one.
+export function candidateProblems(version, sha, tags) {
+  const prefix = `v${version}-rc.`;
+  const candidates = tags.filter((t) => t.name.startsWith(prefix) && /^\d+$/.test(t.name.slice(prefix.length)));
+  if (candidates.some((t) => t.type === "tag" && t.commit === sha)) return [];
+  const next = `${prefix}${Math.max(0, ...candidates.map((t) => Number(t.name.slice(prefix.length)))) + 1}`;
+  return [
+    `no annotated release candidate tag ${prefix}N on ${sha}. If it was pushed from another checkout, run: git fetch --tags. ` +
+    `Else make one, then wait for a green rc-check run: git tag -a ${next} -m ${next} ${sha} && git push origin ${next}`,
+  ];
+}
+
+// `git for-each-ref` lines "name type object peeled" -> the list candidateProblems reads.
+export const parseTags = (text) => text.split("\n").filter(Boolean).map((l) => {
+  const [name, type, object, peeled] = l.split(" ");
+  return { name, type, commit: peeled || object };
+});
+
+// The names in a tokens.json document, such as "text.primary".
+export function tokenNames(node, path = []) {
+  return Object.entries(node).filter(([k]) => !k.startsWith("$")).flatMap(([k, v]) =>
+    "$value" in v ? [[...path, k].join(".")] : tokenNames(v, [...path, k]));
+}
+
+// A token of the previous release that is gone needs a line in the release notes with its old name and the token that takes its
+// place, or its old name and the word "removed". Names are in backticks, as in tokens.json.
+export function renameProblems(before, after, notes) {
+  const now = new Set(after);
+  const lines = notes.split("\n").map((l) => ({ removed: /\bremoved\b/i.test(l), names: [...l.matchAll(/`([^`]+)`/g)].map((m) => m[1]) }));
+  return before.filter((n) => !now.has(n))
+    .filter((n) => !lines.some((l) => l.names.includes(n) && (l.removed || l.names.some((x) => now.has(x)))))
+    .map((n) => `token ${n} is gone, and no line of the top CHANGELOG section names \`${n}\` with its new name or the word "removed"`);
+}
+
 // The body of the top CHANGELOG section, for the release notes.
 export function topNotes(log) {
   const lines = log.split("\n");
@@ -74,17 +112,41 @@ export function releaseCommands(version, sha) {
 
 const sh = (cmd, args) => execFileSync(cmd, args, { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
 
+// The previous release is the second CHANGELOG heading; its token list is read from its tag.
+function renamesSincePrevious(log) {
+  const previous = headings(log)[1]?.match(HEADING)?.[1];
+  if (!previous) return [];
+  let before;
+  try { before = sh("git", ["show", `v${previous}:tokens.json`]); } catch { return [`cannot read tokens.json of v${previous}: run git fetch --tags`]; }
+  return renameProblems(tokenNames(JSON.parse(before)), tokenNames(JSON.parse(readFileSync(join(ROOT, "tokens.json"), "utf8"))), topNotes(log));
+}
+
 function main(argv) {
   const log = readFileSync(join(ROOT, "CHANGELOG.md"), "utf8");
   if (argv.includes("--notes")) return console.log(topNotes(log));
   const version = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")).version;
+  const pr = argv.indexOf("--pull-request");
+  const base = pr < 0 ? null : argv[pr + 1];
+  if (pr >= 0) {
+    if (!base) { console.error("--pull-request needs the base commit"); process.exit(2); }
+    const was = JSON.parse(sh("git", ["show", `${base}:package.json`])).version;
+    if (was === version) return console.log(`Not a release pull request: the version stays ${version}.`);
+  }
   const problems = [
     ...releaseProblems(version, log),
     ...readmeProblems(version, readFileSync(join(ROOT, "README.md"), "utf8")),
     ...consumerItemProblems(log, [version]),
-    ...gitProblems({ branch: sh("git", ["branch", "--show-current"]).trim(), status: sh("git", ["status", "--porcelain"]) }),
+    ...renamesSincePrevious(log),
   ];
-  if (problems.length === 0) {
+  // Branch, tree and candidate tag exist only after the merge; the pull request's CI runs the tests and the build check as own steps.
+  if (!base) {
+    const tags = parseTags(sh("git", ["for-each-ref", "refs/tags", "--format=%(refname:strip=2) %(objecttype) %(objectname) %(*objectname)"]));
+    problems.push(
+      ...gitProblems({ branch: sh("git", ["branch", "--show-current"]).trim(), status: sh("git", ["status", "--porcelain"]) }),
+      ...candidateProblems(version, sh("git", ["rev-parse", "HEAD"]).trim(), tags),
+    );
+  }
+  if (problems.length === 0 && !base) {
     for (const [name, cmd, args] of [["npm test", "npm", ["test"]], ["build.mjs --check", "node", ["scripts/build.mjs", "--check"]]]) {
       try { sh(cmd, args); } catch (e) { problems.push(`${name} failed:\n${e.stdout ?? ""}${e.stderr ?? ""}`.trimEnd()); }
     }
@@ -93,6 +155,7 @@ function main(argv) {
     console.error(problems.map((p) => `- ${p}`).join("\n"));
     process.exit(1);
   }
+  if (base) return console.log(`The release text of v${version} passes.`);
   console.log(`Checks pass for v${version}. Run these yourself (the script does not tag, push or publish):\n`);
   console.log(releaseCommands(version, sh("git", ["rev-parse", "HEAD"]).trim()).join("\n"));
 }

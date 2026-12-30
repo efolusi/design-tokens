@@ -1,10 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { spawnSync } from "node:child_process";
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { releaseProblems, readmeProblems, consumerItemProblems, gitProblems, topNotes, releaseCommands } from "../scripts/release.mjs";
+import { releaseProblems, readmeProblems, consumerItemProblems, gitProblems, topNotes, releaseCommands, candidateProblems, parseTags, tokenNames, renameProblems } from "../scripts/release.mjs";
 
 // the package version is the top CHANGELOG heading, and every heading is `## vX.Y.Z - YYYY-MM-DD`.
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -91,4 +92,82 @@ test("--notes prints the top CHANGELOG body from the real file", () => {
   assert.equal(r.status, 0);
   assert.ok(r.stdout.trim().length > 0);
   assert.doesNotMatch(r.stdout, /^## /m);
+});
+
+test("a final tag needs an annotated candidate of the same version on the same commit", () => {
+  const tag = (name, commit = "abc", type = "tag") => ({ name, type, commit });
+  assert.deepEqual(candidateProblems("0.23.0", "abc", [tag("v0.23.0-rc.1")]), []);
+  assert.deepEqual(candidateProblems("0.23.0", "abc", [tag("v0.23.0-rc.1", "old"), tag("v0.23.0-rc.2")]), []);
+  const refused = [
+    [[], "v0.23.0-rc.1"],
+    [[tag("v0.23.0-rc.1", "old"), tag("v0.23.0-rc.10", "old")], "v0.23.0-rc.11"],
+    [[tag("v0.23.0-rc.1", "abc", "commit")], "v0.23.0-rc.2"],
+    [[tag("v0.22.0-rc.1"), tag("v0.23.0"), tag("v0.23.0-rc.x"), tag("v0.23.01-rc.1")], "v0.23.0-rc.1"],
+  ];
+  for (const [tags, next] of refused) {
+    const problems = candidateProblems("0.23.0", "abc", tags);
+    assert.equal(problems.length, 1, next);
+    assert.ok(problems[0].endsWith(`git tag -a ${next} -m ${next} abc && git push origin ${next}`), problems[0]);
+  }
+});
+
+test("a tag line gives the commit an annotated tag points at, and the object of a lightweight one", () => {
+  assert.deepEqual(parseTags("v1-rc.1 tag t1 c1\nv1 commit c2 \n"), [
+    { name: "v1-rc.1", type: "tag", commit: "c1" }, { name: "v1", type: "commit", commit: "c2" },
+  ]);
+});
+
+test("a token that is gone needs its old name beside its new name, or the word removed, in the notes", () => {
+  const before = tokenNames({ $schema: "x", dur: { med: { $value: "1ms" }, long: { $value: "2ms" }, fast: { $value: "0ms" } } });
+  assert.deepEqual(before, ["dur.med", "dur.long", "dur.fast"]);
+  const after = ["dur.base", "dur.fast"];
+  const gone = (notes) => renameProblems(before, after, notes).map((p) => p.split(" ")[1]);
+  assert.deepEqual(gone("| `--dur-med` (`dur.med`) | `dur.base` |\n- `dur.long` is removed."), []);
+  assert.deepEqual(gone("- `dur.med` changed.\n- `dur.base` is new."), ["dur.med", "dur.long"], "old and new on one line");
+  assert.deepEqual(gone("- `dur.med` is now `dur.bse`.\n- `dur.long` is removed."), ["dur.med"], "the new name must exist");
+  assert.deepEqual(renameProblems(["dur.fast"], after, ""), []);
+});
+
+// The real script in a small repository of its own, so its git reads are checked too.
+test("the gate in a real repository: refused without a candidate, passed with one, and the pull request mode", () => {
+  const dir = mkdtempSync(join(tmpdir(), "release-gate-"));
+  const git = (...args) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false", "-c", "tag.gpgsign=false", ...args], { cwd: dir, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+  const gate = (...args) => spawnSync(process.execPath, ["scripts/release.mjs", ...args], { cwd: dir, encoding: "utf8" });
+  const items = "- **What a consumer does**: x\n- **Rollback**: y\n";
+  const release = (version, log) => {
+    writeFileSync(join(dir, "package.json"), JSON.stringify({ version, type: "module", scripts: { test: "node -e 0" } }));
+    writeFileSync(join(dir, "README.md"), `# X\n\n## Install\n\nv${version}\n`);
+    writeFileSync(join(dir, "CHANGELOG.md"), `# Changelog\n\n${log}`);
+    git("add", "-A");
+    git("commit", "-qm", version);
+  };
+  const first = `## v0.1.0 - 2026-12-01\n\n${items}`;
+  try {
+    for (const path of ["scripts", "tokens", "docs", "tokens.json"]) cpSync(join(ROOT, path), join(dir, path), { recursive: true });
+    git("init", "-q", "-b", "main");
+    release("0.1.0", first);
+    git("tag", "-a", "v0.1.0", "-m", "v0.1.0");
+    release("0.2.0", `## v0.2.0 - 2026-12-02\n\n${items}\n${first}`);
+
+    const refused = gate();
+    assert.equal(refused.status, 1);
+    assert.match(refused.stderr, /git tag -a v0\.2\.0-rc\.1 -m v0\.2\.0-rc\.1 [0-9a-f]{40} && git push origin v0\.2\.0-rc\.1/);
+    assert.equal(refused.stdout, "", "no tag command is printed");
+
+    git("tag", "v0.2.0-rc.1");
+    assert.equal(gate().status, 1, "a lightweight candidate is refused");
+    git("tag", "-a", "v0.2.0-rc.2", "-m", "v0.2.0-rc.2");
+    const passed = gate();
+    assert.equal(passed.status, 0, passed.stderr);
+    assert.match(passed.stdout, /^git tag -a v0\.2\.0 -m v0\.2\.0 /m);
+
+    assert.match(gate("--pull-request", "HEAD").stdout, /^Not a release pull request/);
+    assert.equal(gate("--pull-request", "HEAD^1").status, 0);
+    release("0.3.0", `## Unreleased\n\n## v0.2.0 - 2026-12-02\n\n${items}\n${first}`);
+    const text = gate("--pull-request", "HEAD^1");
+    assert.equal(text.status, 1);
+    assert.match(text.stderr, /package\.json is 0\.3\.0/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

@@ -4,7 +4,48 @@ How to read the tokens on each platform: the name rule, the modes and the accent
 
 ## Use the tokens in your own project
 
-Any web page can load `tokens/web/tokens.css` and read the custom properties; the README's [Install](../README.md#install) section shows the download, the pin and the link tag. Read the sections below for the name of a token on your platform and the selectors of each mode. A Swift app takes the tokens through [Glamor](https://github.com/efolusi/glamor), which wraps `GlamorTokens.swift` in SwiftUI types. A mail layout copies `tokens/email/email-tokens.json`.
+Any web page can load `tokens/web/tokens.css` and read the custom properties; the README's [Install](../README.md#install) section shows the download, the pin and the link tag. Read the sections below for the name of a token on your platform and the selectors of each mode. An Apple app takes them through Glamor ([In an Apple app](#in-an-apple-app)). A mail layout copies `tokens/email/email-tokens.json`.
+
+Every token with its value is in [tokens.md](tokens.md).
+
+## In an Apple app
+
+Use [Glamor](https://github.com/efolusi/glamor), not the Swift file of this repo. Glamor is a Swift package that already holds `GlamorTokens.swift` at a pinned tag and gives you SwiftUI colours that follow dark mode and Increase Contrast, spacing, type and components. Its README, "Use it", has the steps: add the package, `import Glamor`, and read `G.text`, `G.window` or `G.Space.s24`.
+
+Take the file itself only when the app cannot use Glamor (it needs macOS 15 or iOS 18). It holds plain numbers and imports nothing, so you write the step to SwiftUI yourself:
+
+1. Copy `tokens/native/GlamorTokens.swift` from a [release tag](../README.md#install) into your app target. Do not edit it; replace it when you move to another tag.
+2. Add this beside it. It picks one of the four values of a colour:
+
+   ```swift
+   import SwiftUI
+
+   extension GlamorTokens.ColorPair {
+       func color(_ scheme: ColorScheme, _ contrast: ColorSchemeContrast) -> SwiftUI.Color {
+           let high = contrast == .increased
+           let c = scheme == .dark ? (high ? increasedDark : dark) : (high ? increasedLight : light)
+           return SwiftUI.Color(.sRGB, red: c.red, green: c.green, blue: c.blue, opacity: c.alpha)
+       }
+   }
+   ```
+
+3. Read a token in a view:
+
+   ```swift
+   struct Note: View {
+       @Environment(\.colorScheme) private var scheme
+       @Environment(\.colorSchemeContrast) private var contrast
+
+       var body: some View {
+           Text("Design Tokens loaded.")
+               .foregroundStyle(GlamorTokens.Color.textPrimary.color(scheme, contrast))
+               .padding(CGFloat(GlamorTokens.Length.space4))
+               .background(GlamorTokens.Color.surfaceCard.color(scheme, contrast))
+       }
+   }
+   ```
+
+Lengths are points and durations are seconds. A `Bezier` goes into `Animation.timingCurve(_:_:_:_:duration:)`. Reduce Motion and Reduce Transparency are yours to apply; the file has no values for them (see [Modes](#modes)).
 
 ## Names
 
@@ -48,7 +89,7 @@ A product site that sets only `--accent` gets a matching accent family on the we
 ```
 
 - Set `--accent` on `:root`, where the family is declared. A custom property is computed where it is declared, so an `--accent` set on a lower element does not re-derive the family there.
-- Because the lightness is fixed, the contrast of the family does not depend on the accent: `tests/accent-family.test.mjs` checks the copper, an olive, a teal and a vivid blue (`#0055FF`) for hue (within 20 degrees), subtle text (4.5:1), accent text on the page, card, panel, sunken and subtle grounds (4.5:1), the focus ring (3:1) and the subtle border (at least `--border-default` on the page).
+- Because the lightness is fixed, the contrast of the family does not depend on the accent: `tests/accent-family.test.mjs` checks the copper, an olive, a teal and a vivid blue (`#0055FF`) for hue (within 20 degrees), subtle text (4.5:1), accent text on the page, card, panel, sunken and subtle grounds (4.5:1, also in both Increase contrast modes), the focus ring (3:1) and the subtle border (at least `--border-default` on the page).
 - A selected row must not read as a success verdict. In light, `--accent-subtle` and `--accent-subtle-border` turn the hue by `18 - clamp(0, h - 99, 18) + clamp(0, h - 148, 18)` degrees (17 and `h - 100` for the border): the full turn for most accents, shrinking to 0 as the accent's hue nears 117 degrees and growing back above 148, so the tint stays 30 degrees or more from the success hue. Dark turns away from green already (-4 and -3). The test checks the 30-degree gap for every sample accent in light and dark, and reports the gap to warning, danger and info and the tint's chroma without gating them.
 - An accent whose own hue lies between about 118 and 183 degrees is green: its selection tint cannot keep 30 degrees from success. In light the limit is about 165 (above 148 the tint sits at `2h - 148`); dark turns -4, so it holds the band up to about 183. Choose another accent, or give the selected row another cue.
 - With the Efolusi copper every value is within deltaE OK 2 of the approved look (the same test).
@@ -78,4 +119,4 @@ Meridian, Glamor and the email package pin one tag each and copy the built files
 | [Glamor](https://github.com/efolusi/glamor) | SwiftUI | `tokens/native/GlamorTokens.swift` | `TOKENS_VERSION` and `TOKENS_COMMIT` in `scripts/vendor-tokens.sh`; `--check` |
 | `@efolusi/email` (sso-cloud `packages/email`, shared by every -cloud product) | Node, TypeScript; emails cannot read CSS variables | `tokens/email/email-tokens.json` | The tag it was copied from, written beside the file; a test in that package will compare the copy to the tag |
 
-A release that renames a token (0.4.0 renamed `dur.med`, `ease.out`, `ease.in-out` and `ease.spring`) lists every old and new name in its CHANGELOG and in [motion.md](motion.md); the consumer updates its callers in its own change, with no alias.
+A release that renames a token (0.4.0 renamed `dur.med`, `ease.out`, `ease.in-out` and `ease.spring`) lists every old and new name in its CHANGELOG (`scripts/release.mjs` checks this); the consumer updates its callers in its own change, with no alias.
