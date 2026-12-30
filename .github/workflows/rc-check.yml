@@ -1,7 +1,7 @@
 name: rc-check
 
 # a release candidate tag (annotated vX.Y.Z-rc.N) is taken by Meridian and Glamor
-# in throwaway copies, and each runs its own --check. See docs/consumers.md, "Release candidate".
+# in throwaway copies, and each runs its own --check. See docs/releasing.md, "Release candidate".
 on:
   push:
     tags: ["v*-rc.*"]

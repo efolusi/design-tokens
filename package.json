@@ -2,7 +2,7 @@
   "name": "@efolusi/design-tokens",
   "version": "0.21.0",
   "private": true,
-  "description": "Shared design tokens for Meridian (web) and Glamor (SwiftUI).",
+  "description": "Shared design tokens for Meridian (web) and Glamor (SwiftUI, for Mac, iPhone and iPad).",
   "license": "Apache-2.0",
   "repository": "github:efolusi/design-tokens",
   "type": "module",

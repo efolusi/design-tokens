@@ -1,10 +1,11 @@
 # Documentation
 
-One file per token group, plus how the consumers take a release.
+One file per token group, plus how a consumer reads the tokens and how a release is made.
 
 | File | What it covers |
 |---|---|
-| [consumers.md](consumers.md) | How Meridian, Glamor and the email package take a release, the name rule per platform, the release and release-candidate steps |
+| [consumers.md](consumers.md) | How to read the tokens on each platform: the name rule, the modes, the accent family, and the three consumers |
+| [releasing.md](releasing.md) | The maintainers' release and release-candidate steps |
 | [glass.md](glass.md) | The warm glass palette, `glass.strength` and the material derived from it, the fallbacks, the rules for components |
 | [status.md](status.md) | The status layer, the brand and sand mappings, the loop durations |
 | [severity.md](severity.md) | The six severity colours for findings: a mark and a chip per level, and their gates |
