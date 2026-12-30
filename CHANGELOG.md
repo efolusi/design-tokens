@@ -6,6 +6,22 @@ Releases are tags on this repo. Consumers re-vendor to the same tag (see [docs/c
 - **Where the history starts**: the tags start at v0.0.1, this changelog at v0.4.0 and the GitHub releases at v0.6.0. For v0.0.1 to v0.3.0 read the commits of the tag; v0.4.0 and v0.5.0 are described here but have no release page.
 - **Tags ending in `-rc.N`** (such as `v0.21.0-rc.1`) are release candidates: the tag the consumer checks run on before the release. They are not releases (`v0.21.0-rc.1` shows on the Releases page as a pre-release), and nothing should pin one.
 
+## v0.22.0 - 2026-12-30
+
+Semver level: MINOR (no token is added, renamed, removed or changed in value; the release check gains two rules and the docs change).
+
+- **Install without the GitHub CLI** ([README](README.md#install)): download the tag's source archive with `curl` and `tar`, no account; `gh release download` stays as the second way. The README also says how to load and pin a release.
+- **npm wording**: the README says the package is not on the npm registry (`"private": true`) and installs from the tag with `npm install github:efolusi/design-tokens#vX.Y.Z`.
+- **The chrome glass rule** ([docs/glass.md](docs/glass.md)) now names what the contrast gate checks on a bar: `text.primary`, `text.muted` and the status text sit on chrome glass; `text.secondary` sits on regular and thick glass, and on clear glass inside a bar. `tests/warm-glass.test.mjs` fails when the rule and the gate disagree.
+- **Release notes**: v0.18.0 to v0.21.0 gain their "What a consumer does" and "Rollback" items. The CHANGELOG opens with notes on dates (Western Indonesia Time, so GitHub can show the day before), where the history starts, and `-rc.N` tags.
+- **Release steps** move from `docs/consumers.md` to [docs/releasing.md](docs/releasing.md). `scripts/release.mjs` and `tests/release.test.mjs` now refuse a release whose README Install section names another version, or whose CHANGELOG section lacks "What a consumer does" or "Rollback".
+- **Older tone values** ([docs/tones.md](docs/tones.md#the-older-tones)): `tone.peach`, `tone.band` and `tone.amber` get a table of what each points at and its light and dark hex; `tests/docs-tables.test.mjs` checks it against `tokens.json`. `docs/status.md` names v0.5.0 as the release that brought `info`.
+- **Support**: a usage question has its own issue form (`.github/ISSUE_TEMPLATE/question.md`).
+- **SwiftUI wording**: Glamor is named as SwiftUI for Mac, iPhone and iPad (`package.json` description and docs).
+- **Comments and descriptions** name work in words instead of internal ids, in docs, tests, scripts, the CHANGELOG and three `$description` texts in `tokens.json`; No value or built file changes.
+- **What a consumer does**: nothing. No token value, name or built file changes, so Meridian, Glamor and `tokens/email/email-tokens.json` stay as they are on v0.21.0. A consumer may re-vendor to v0.22.0 to keep its pin on the newest tag: Meridian `node scripts/sync_tokens.mjs v0.22.0`, then `--check` (no diff); Glamor: set `TOKENS_VERSION` and `TOKENS_COMMIT` in `scripts/vendor-tokens.sh` and run it (`GlamorTokens.swift` does not change).
+- **Rollback**: pin v0.21.0 again; the tokens are the same, only the docs and the release check go back.
+
 ## v0.21.0 - 2026-12-30
 
 Semver level: MINOR (18 tokens added; no token is renamed, removed or changed in value).
