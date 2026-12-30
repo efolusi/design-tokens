@@ -1,6 +1,6 @@
 # Card tones and the bands
 
-Colours for the cards and the bands of a product's marketing page. They sit beside the three older feature-card tones (`tone.peach`, `tone.band`, `tone.amber`), which keep their names and values.
+Colours for the cards and the bands of a product's marketing page. They sit beside the three older feature-card tones (`tone.peach`, `tone.band`, `tone.amber`), which keep their names and values; [the older tones](#the-older-tones) gives them.
 
 ## Card tones
 
@@ -54,6 +54,21 @@ The accent fill (`accent._`, copper) is 1.47:1 against the light band, so a copp
 The focus ring keeps its tokens on the band. In light `focus.ring-color` is close to the band (2.04:1), and the white `focus.ring-offset` inside it carries the edge (14.53:1); in dark the ring itself does (7.74:1).
 
 On the dark page the band is 1.05:1 off the page. It takes `shadow.lg`, whose 1px ring draws its edge in dark, as a raised card's does.
+
+## The older tones
+
+`tone.peach`, `tone.band` and `tone.amber` are the ground and the text of a feature card. They carry only `fill` and `on-fill`: a card that needs a muted line, an edge or an icon disc takes one of the card tones above. CSS names are `--tone-<tone>-fill` and `--tone-<tone>-on-fill`; Swift names are `GlamorTokens.Color.tone<Tone>Fill` and `tone<Tone>OnFill`.
+
+| Token | Points at | Light | Dark |
+|---|---|---|---|
+| `tone.peach.fill` | `brand.100` | `#F4E9D2` | `#F4E9D2` |
+| `tone.peach.on-fill` | `sand.950` | `#1E1A14` | `#1E1A14` |
+| `tone.band.fill` | `surface.brand` | `#F4E9D2` | `#3A2418` |
+| `tone.band.on-fill` | `text.on-brand` | `#1E1A14` | `#F4E9D2` |
+| `tone.amber.fill` | `warning.100` | `#FDF3E0` | `#2E2413` |
+| `tone.amber.on-fill` | `text.primary` | `#1E1A14` | `#F3EFE7` |
+
+`tone.peach` stays light in dark. `tone.band` follows `surface.brand`, so it is pale sand in light and cocoa in dark.
 
 ## Rules
 

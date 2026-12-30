@@ -1,12 +1,12 @@
 # Contributing to design-tokens
 
-Apache-2.0. Token changes here should stay usable by both Meridian (web) and Glamor (native).
+Apache-2.0. Token changes here should stay usable by both Meridian (web) and Glamor (SwiftUI, for Mac, iPhone and iPad).
 
 ## Layout
 
 - Authored source: root `tokens.json`
 - Generated exports: `tokens/web/`, `tokens/native/`, `tokens/email/` (written by `npm run build`, never by hand)
-- Docs: [docs/README.md](docs/README.md); how the consumers take a release: `docs/consumers.md`
+- Docs: [docs/README.md](docs/README.md); how a consumer reads the tokens: [docs/consumers.md](docs/consumers.md); how a release is made: [docs/releasing.md](docs/releasing.md)
 
 Do not add a deep product-specific tree. Keep names and roles shared.
 

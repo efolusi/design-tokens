@@ -194,3 +194,13 @@ test("no coloured glow token: glass and filled controls carry contact shadows on
   assert.doesNotMatch(css, /--material-glow/);
   assert.doesNotMatch(buildSwift(src), /materialGlow/);
 });
+
+test("the glass.md rule for chrome glass names the same texts the contrast gate checks on a bar", () => {
+  const md = readFileSync(join(ROOT, "docs/glass.md"), "utf8");
+  const rule = md.split("\n").find((l) => l.startsWith("- On chrome glass"));
+  assert.ok(rule, 'a rule line that starts "- On chrome glass"');
+  for (const t of ["`text.primary`", "`text.muted`", "`status.<s>.text`"]) assert.ok(rule.includes(t), `the rule names ${t}`);
+  assert.ok(!/Only `text.primary`/.test(md), "no rule limits chrome glass to text.primary");
+  const gate = readFileSync(join(ROOT, "scripts/check-contrast.mjs"), "utf8");
+  for (const what of ["Bar text on chrome glass", "Muted text on chrome glass", "Status text on chrome glass"]) assert.ok(gate.includes(what), `the gate checks ${what}`);
+});

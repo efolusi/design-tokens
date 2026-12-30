@@ -34,9 +34,11 @@ design-tokens/
 ## Consumers
 
 - **Meridian** maps tokens into CSS custom properties and related web artifacts. It vendors `tokens.json` and `tokens/web/*.css` at a tag (`tokens/design-tokens.lock.json`, `scripts/sync_tokens.mjs --check`).
-- **Glamor** maps the same roles into Swift (`K` / `MK`) and will consume `tokens/native/GlamorTokens.swift` and wrap the values in SwiftUI types.
+- **Glamor** (SwiftUI, for Mac, iPhone and iPad) vendors `tokens/native/GlamorTokens.swift` at a tag (`TOKENS_VERSION` and `TOKENS_COMMIT` in `scripts/vendor-tokens.sh`, `--check`) and wraps the values in SwiftUI types.
 
-Details: [docs/consumers.md](docs/consumers.md).
+- **`@efolusi/email`** copies `tokens/email/email-tokens.json` at a tag.
+
+Details: [docs/consumers.md](docs/consumers.md). The release steps: [docs/releasing.md](docs/releasing.md).
 
 ## Invariants
 

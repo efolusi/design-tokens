@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // release gate. Checks, then PRINTS the tag and release commands. It never tags, pushes or publishes:
-// tagging is the coordinator's step (docs/consumers.md, "Releasing a new version").
+// tagging is the coordinator's step (docs/releasing.md, "Steps").
 import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -19,6 +19,28 @@ export function releaseProblems(version, log, { unreleased = false } = {}) {
   const out = all.filter((h) => !HEADING.test(h)).map((h) => `heading is not "## vX.Y.Z - YYYY-MM-DD": ${h}`);
   const top = all[0]?.match(HEADING)?.[1];
   if (top !== version) out.push(`package.json is ${version}, the top CHANGELOG heading is ${top}`);
+  return out;
+}
+
+// The README's Install section names the tag to download; it must be the package version, so a reader pins the newest release.
+export function readmeProblems(version, readme) {
+  const start = readme.search(/^## Install$/m);
+  if (start < 0) return ["README.md has no \"## Install\" section"];
+  const rest = readme.slice(start + 1);
+  const end = rest.search(/^## /m);
+  const tags = [...(end < 0 ? rest : rest.slice(0, end)).matchAll(/v?(\d+\.\d+\.\d+)\b/g)].map((m) => m[1]);
+  if (tags.length === 0) return [`README.md Install names no version; it should name v${version}`];
+  return [...new Set(tags.filter((t) => t !== version))].map((t) => `README.md Install names ${t}, package.json is ${version}`);
+}
+
+// Each release section ends with what a consumer does and the rollback, the two items a consumer acts on.
+export function consumerItemProblems(log, versions) {
+  const out = [];
+  for (const v of versions) {
+    const notes = topNotes(log.slice(log.search(new RegExp(`^## v${v.replace(/\./g, "\\.")} - `, "m"))));
+    if (!/^- \*\*What a consumer does\*\*/m.test(notes)) out.push(`v${v} has no "What a consumer does" item`);
+    if (!/^- \*\*Rollback\*\*/m.test(notes)) out.push(`v${v} has no "Rollback" item`);
+  }
   return out;
 }
 
@@ -58,6 +80,8 @@ function main(argv) {
   const version = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")).version;
   const problems = [
     ...releaseProblems(version, log),
+    ...readmeProblems(version, readFileSync(join(ROOT, "README.md"), "utf8")),
+    ...consumerItemProblems(log, [version]),
     ...gitProblems({ branch: sh("git", ["branch", "--show-current"]).trim(), status: sh("git", ["status", "--porcelain"]) }),
   ];
   if (problems.length === 0) {
