@@ -16,7 +16,7 @@ Four statuses (`success`, `warning`, `danger`, `info`), five tokens each. CSS na
 
 `tests/status.test.mjs` checks every pair in light, dark, and both Increase contrast modes. `tests/accent-family.test.mjs` also checks each `text` at 4.5:1 on the selection tint (`accent.subtle`, a selected row) for every sample accent, in the same four modes. In dark, `bg`, `border` and `text` take different values from light: the tint turns dark and the text turns light.
 
-`info` is new in this release. Its ramp (`info.100`, `.300`, `.600`, `.on-dark`, `.contrast`) follows the other statuses, but components read `status.info.*`, not the ramp.
+`info` came in v0.5.0, the fourth status. Its ramp (`info.100`, `.300`, `.600`, `.on-dark`, `.contrast`) follows the other statuses, but components read `status.info.*`, not the ramp.
 
 Note: status border is decorative; a component that shows status by its outline alone uses `status-<s>-solid` for the outline.
 

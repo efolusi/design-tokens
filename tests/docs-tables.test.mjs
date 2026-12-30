@@ -111,3 +111,24 @@ test("the checks report a renamed token, a wrong name and a wrong value", () => 
   assert.deepEqual(controlProblems([["control.h-xl", "52px", "46px", "tap.min"]]), ["control.h-xl: coarse is none, the doc says tap.min"]);
   assert.deepEqual(stepProblems([["space.2", "--space-2", "GlamorTokens.Length.space2", "10px"]]), ["space.2: 8px, the doc says 10px"]);
 });
+
+// The older tones table in docs/tones.md: token, the token it points at, light and dark hex.
+function olderToneProblems(rows) {
+  const out = [];
+  for (const [name, target, light, dark] of rows) {
+    const t = byPath.get(name);
+    if (!t) { out.push(`${name}: no such token`); continue; }
+    if (valueIn(t, null) !== `{${target}}`) out.push(`${name}: points at ${valueIn(t, null)}, the doc says ${target}`);
+    for (const [mode, doc] of [[null, light], [["dark"], dark]]) {
+      const got = String(resolve(valueIn(t, mode), mode)).toUpperCase();
+      if (got !== doc.toUpperCase()) out.push(`${name}: ${mode ? "dark" : "light"} is ${got}, the doc says ${doc}`);
+    }
+  }
+  return out;
+}
+
+test("the tones.md older tones table gives every fill and on-fill of peach, band and amber with its value", () => {
+  const rows = tableRows(read("docs/tones.md"), "The older tones");
+  assert.deepEqual(rows.map((r) => r[0]).sort(), ["peach", "band", "amber"].flatMap((k) => [`tone.${k}.fill`, `tone.${k}.on-fill`]).sort());
+  assert.deepEqual(olderToneProblems(rows), []);
+});
