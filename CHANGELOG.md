@@ -2,6 +2,10 @@
 
 Releases are tags on this repo. Consumers re-vendor to the same tag (see [docs/consumers.md](docs/consumers.md)).
 
+- **Dates** are the day the tag was made in Western Indonesia Time (UTC+7). GitHub shows a release in UTC, so a release made before 07:00 WIB shows the day before there (v0.20.0: 2026-12-29 here, 2026-12-28 19:57 UTC on GitHub).
+- **Where the history starts**: the tags start at v0.0.1, this changelog at v0.4.0 and the GitHub releases at v0.6.0. For v0.0.1 to v0.3.0 read the commits of the tag; v0.4.0 and v0.5.0 are described here but have no release page.
+- **Tags ending in `-rc.N`** (such as `v0.21.0-rc.1`) are release candidates: the tag the consumer checks run on before the release. They are not releases (`v0.21.0-rc.1` shows on the Releases page as a pre-release), and nothing should pin one.
+
 ## v0.21.0 - 2026-12-30
 
 Semver level: MINOR (18 tokens added; no token is renamed, removed or changed in value).
@@ -10,6 +14,8 @@ Semver level: MINOR (18 tokens added; no token is renamed, removed or changed in
 - **Tests**: `tests/severity.test.mjs` fails when a solid drops below 3:1 on the page, card or sunken ground (4.5:1 in Increase contrast, and never below its base mode), when chip text drops below 4.5:1 on its ground or the card (7:1 in Increase contrast), when two solids come closer than 8 in normal vision or 4 under protan, deutan or tritan simulation, or when a chip ground comes within 4 of `accent.subtle` for any of the four sample accents.
 - **Tests**: the colour-vision simulation and OKLab distance move from `tests/category-terminal.test.mjs` to `tests/cvd.mjs`, shared by both tests. No check changes.
 - **Tests**: the `tokens.css` size limit rises from 35400 to 44700 bytes (37216 measured with the severity colours, plus 20%, rounded up to 100, the rule in `tests/budget.test.mjs`).
+- **What a consumer does**: nothing until it reads a severity colour. Re-vendor to v0.21.0 to read them: Meridian `node scripts/sync_tokens.mjs v0.21.0`, then `--check` (18 new custom properties, no value changes); Glamor: set `TOKENS_VERSION` and `TOKENS_COMMIT` in `scripts/vendor-tokens.sh` and run it (`GlamorTokens.swift` gains the `severity*` constants; no existing constant changes). `tokens/email/email-tokens.json` does not change.
+- **Rollback**: pin v0.20.0 again; the severity colours are then gone, and nothing else changes.
 
 ## v0.20.0 - 2026-12-29
 
@@ -19,6 +25,8 @@ Semver level: MINOR (no token is added, renamed or removed, but three status val
 - **Status text reads 4.5:1 on a selected row.** Success and warning text measured 4.13 to 4.44:1 on `accent.subtle` in light (copper success 4.37:1). Their lightness drops, hue held (success goes further, so it stays apart from `category.1` under tritan simulation): `success.600` light `#2F7A40` -> `#1E6E32`, its Increase contrast `#2D753D` -> `#1A6B2F`, `warning.600` light `#B05109` -> `#A84A00`. This moves `status.success.text`, `status.success.solid`, `status.warning.text` and `status.warning.solid` with them. Dark, danger and info do not change.
 - **Build**: the relative colour resolver reads `clamp(0, h - X, N)` terms in the hue turn.
 - **Tests**: `tests/accent-family.test.mjs` fails when the selection tint or its border comes within 30 degrees of a success token, for the copper, an olive, a teal and a vivid blue in light and dark, and names a green accent that cannot pass. The gaps to warning, danger and info, and the tint's chroma, are reported. A second check fails when any status text drops below 4.5:1 on the selection tint, for every sample accent in light, dark and both Increase contrast modes.
+- **What a consumer does**: re-vendor to v0.20.0. Success and warning text, and the success and warning solids, draw a little darker in light; a reference picture that shows them is taken again. Meridian: `node scripts/sync_tokens.mjs v0.20.0`, then `--check`. Glamor: set `TOKENS_VERSION` and `TOKENS_COMMIT` in `scripts/vendor-tokens.sh` and run it; the light values of `success600`, `warning600`, `statusSuccessText`, `statusSuccessSolid`, `statusWarningText` and `statusWarningSolid` change. `@efolusi/email`: copy `tokens/email/email-tokens.json` again (its success and warning roles change in light).
+- **Rollback**: pin v0.19.0 again; `success.600` and `warning.600` light return to their lighter values and the olive light selection tint to `#E4EEDD`.
 
 ## v0.19.0 - 2026-12-28
 
@@ -26,6 +34,8 @@ Semver level: MINOR (one token added; no token is renamed, removed or changed in
 
 - **`accent.text`** (`--accent-text`, Swift `accentText`): an accent-coloured word that is not a link. The accent's hue and chroma at a fixed lightness, `oklch(from var(--accent) 0.52 c h)` in light and `0.78` in dark, so it keeps 4.5:1 on the page, card, panel, sunken and subtle grounds for any accent. With the copper: `#925934` light, `#E7A780` dark. The plain `--accent` (about 2.6:1 on white) stays a fill. Links stay `text.link`.
 - **Tests**: `tests/contrast.test.mjs` and `tests/accent-family.test.mjs` fail when `accent.text` drops below 4.5:1 in light or dark, for the copper, an olive, a teal and a vivid blue.
+- **What a consumer does**: nothing until it reads `accent.text`. Re-vendor to v0.19.0 to read it: Meridian `node scripts/sync_tokens.mjs v0.19.0`, then `--check` (one new custom property, no value changes); Glamor: set `TOKENS_VERSION` and `TOKENS_COMMIT` in `scripts/vendor-tokens.sh` and run it (`GlamorTokens.swift` gains `accentText`; no existing constant changes). `tokens/email/email-tokens.json` does not change.
+- **Rollback**: pin v0.18.0 again; `accent.text` (`--accent-text`, Swift `accentText`) is then gone, and nothing else changes.
 
 ## v0.18.0 - 2026-12-27
 
@@ -37,6 +47,8 @@ Semver level: MINOR (no token is renamed or removed; two copper values move by d
 - **Browser support**: relative colour needs Chrome 119, Safari 18 or Firefox 128. The CSS writes the resolved copper hex first and the relative form inside `@supports (color: oklch(from red l c h))`, so an older browser draws the copper family. The hue turn is at most 18 degrees; the drawn hue stays within 20.
 - **Build**: resolving a relative colour throws when the accent is not six-digit hex, instead of writing the raw form into JS, Swift or email.
 - **Release check**: the CHANGELOG may open with `## Unreleased` between tags; `scripts/release.mjs` still refuses it before a tag.
+- **What a consumer does**: re-vendor to v0.18.0. Meridian: `node scripts/sync_tokens.mjs v0.18.0`, then `--check`; a product site that sets `--accent` on `:root` now gets the accent family in its own hue, so look at its hover, selected and focus states. Glamor: set `TOKENS_VERSION` and `TOKENS_COMMIT` in `scripts/vendor-tokens.sh` and run it; only `accentSubtle` light, `accentSubtleBorder` dark and `terminalSelection` light (the same tint) change. `@efolusi/email`: copy `tokens/email/email-tokens.json` again.
+- **Rollback**: pin v0.17.0 again; the accent family is then Efolusi's copper whatever `--accent` says, and the two copper values return.
 
 ## v0.17.0 - 2026-12-23
 

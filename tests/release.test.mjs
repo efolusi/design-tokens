@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { releaseProblems, gitProblems, topNotes, releaseCommands } from "../scripts/release.mjs";
+import { releaseProblems, readmeProblems, consumerItemProblems, gitProblems, topNotes, releaseCommands } from "../scripts/release.mjs";
 
 // the package version is the top CHANGELOG heading, and every heading is `## vX.Y.Z - YYYY-MM-DD`.
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -13,6 +13,32 @@ const read = (f) => readFileSync(join(ROOT, f), "utf8");
 test("the package version equals the top CHANGELOG heading and every heading has the agreed form", () => {
   // Between releases the top section may be "## Unreleased"; the gate before a tag (release.mjs) does not allow it.
   assert.deepEqual(releaseProblems(JSON.parse(read("package.json")).version, read("CHANGELOG.md"), { unreleased: true }), []);
+});
+
+test("the README Install section names the package version and no other", () => {
+  assert.deepEqual(readmeProblems(JSON.parse(read("package.json")).version, read("README.md")), []);
+});
+
+test("the README check reports an old tag, a missing tag and a missing section", () => {
+  const readme = (body) => `# X\n\n## Install\n\n${body}\n\n## Example\n\nv9.9.9\n`;
+  assert.deepEqual(readmeProblems("0.22.0", readme("curl .../v0.21.0.tar.gz")), ["README.md Install names 0.21.0, package.json is 0.22.0"]);
+  assert.deepEqual(readmeProblems("0.22.0", readme("Take the newest one.")), ["README.md Install names no version; it should name v0.22.0"]);
+  assert.deepEqual(readmeProblems("0.22.0", "# X\n"), ['README.md has no "## Install" section']);
+  assert.deepEqual(readmeProblems("0.22.0", readme("v0.22.0 and design-tokens-0.22.0")), [], "a later section is not read");
+});
+
+test("every release from v0.18.0 says what a consumer does and how to roll back", () => {
+  const versions = [...read("CHANGELOG.md").matchAll(/^## v(\d+)\.(\d+)\.(\d+) - /gm)]
+    .filter((m) => Number(m[1]) > 0 || Number(m[2]) >= 18)
+    .map((m) => `${m[1]}.${m[2]}.${m[3]}`);
+  assert.ok(versions.includes("0.18.0"));
+  assert.deepEqual(consumerItemProblems(read("CHANGELOG.md"), versions), []);
+});
+
+test("the consumer item check reports a section without either item", () => {
+  const log = "# Changelog\n\n## v0.2.0 - 2026-12-02\n\n- **What a consumer does**: x\n- **Rollback**: y\n\n## v0.1.0 - 2026-12-01\n\n- x\n";
+  assert.deepEqual(consumerItemProblems(log, ["0.2.0"]), []);
+  assert.deepEqual(consumerItemProblems(log, ["0.1.0"]), ['v0.1.0 has no "What a consumer does" item', 'v0.1.0 has no "Rollback" item']);
 });
 
 test("an Unreleased top section passes between releases and fails the gate before a tag", () => {
