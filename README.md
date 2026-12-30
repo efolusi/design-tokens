@@ -58,7 +58,7 @@ The newest release is v0.22.0. Each release is a Git tag; the files are in the s
 
 **npm.** The package is not on the npm registry (`"private": true`). The `exports` map in `package.json` names the public files for an install from the tag, `npm install github:efolusi/design-tokens#v0.22.0`; a bundler then reads `@efolusi/design-tokens/tokens.css`.
 
-**Other platforms.** An Apple app takes the tokens through Glamor, which wraps `GlamorTokens.swift` (values only) in SwiftUI types. A mail layout copies `tokens/email/email-tokens.json`. Meridian and Glamor pin a tag and re-vendor from it; the name of a token on each platform and the selectors of each mode are in [docs/consumers.md](docs/consumers.md).
+**Other platforms.** An Apple app takes the tokens through Glamor, which wraps `GlamorTokens.swift` (values only) in SwiftUI types; the steps are in [docs/consumers.md](docs/consumers.md#in-an-apple-app). A mail layout copies `tokens/email/email-tokens.json`. Meridian and Glamor pin a tag and re-vendor from it; the name of a token on each platform and the selectors of each mode are in [docs/consumers.md](docs/consumers.md).
 
 The same token in Swift is `GlamorTokens.Color.textPrimary`; the rule that maps one name to the other is in [docs/consumers.md](docs/consumers.md#names).
 
@@ -67,13 +67,14 @@ The same token in Swift is `GlamorTokens.Color.textPrimary`; the rule that maps 
 Needs Node 20 or newer. No dependencies.
 
 ```bash
-npm run build     # write tokens/web/, tokens/native/ and tokens/email/
+npm run build     # write tokens/web/, tokens/native/, tokens/email/ and the token list in docs/
 npm test          # aliases, names, stale exports, Swift type-check (needs swiftc)
 npm run contrast  # every pair on glass, light and dark
 ```
 
 ## Documentation
 
+- [docs/tokens.md](docs/tokens.md): every token, its value and use, and the [palette](docs/tokens.md#palette)
 - [docs/README.md](docs/README.md): every token group and its rules
 - [ARCHITECTURE.md](ARCHITECTURE.md): how the source, the build and the consumers fit together
 - [CHANGELOG.md](CHANGELOG.md): what each release changed and what a consumer does

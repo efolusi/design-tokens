@@ -5,6 +5,7 @@ One file per token group, plus how a consumer reads the tokens and how a release
 | File | What it covers |
 |---|---|
 | [consumers.md](consumers.md) | How to read the tokens on each platform: the name rule, the modes, the accent family, and the three consumers |
+| [tokens.md](tokens.md) | Every token with its CSS name, Swift name, value and use, and the palette as a picture (generated) |
 | [releasing.md](releasing.md) | The maintainers' release and release-candidate steps |
 | [glass.md](glass.md) | The warm glass palette, `glass.strength` and the material derived from it, the fallbacks, the rules for components |
 | [status.md](status.md) | The status layer, the brand and sand mappings, the loop durations |
