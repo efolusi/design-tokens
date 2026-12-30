@@ -18,16 +18,26 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
+          # The release gate reads the base commit and the tokens of the previous release's tag.
+          fetch-depth: 0
+          fetch-tags: true
           # Nothing in this workflow pushes, so the token is not kept.
           persist-credentials: false
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 22
       - run: swiftc --version
+      - run: google-chrome --version
+      - run: npm run lint
       - run: npm run check
       - run: npm test
         env:
           REQUIRE_SWIFTC: "1"
+          CHROME: google-chrome
+      # The checkout is the merge of the pull request into its base, so HEAD^1 is the base.
+      - name: Release gate, when the pull request changes the version
+        if: github.event_name == 'pull_request'
+        run: node scripts/release.mjs --pull-request HEAD^1
 
   contrast:
     runs-on: ubuntu-latest

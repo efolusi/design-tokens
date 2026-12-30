@@ -14,3 +14,10 @@ for (const name of readdirSync(dir).filter((n) => n.endsWith('.yml'))) {
     assert.doesNotMatch(src, /git push/);
   });
 }
+
+test('checks.yml runs the lint, and the release gate on every pull request', () => {
+  const src = readFileSync(new URL('checks.yml', dir), 'utf8');
+  assert.match(src, /^ {6}- run: npm run lint$/m);
+  assert.match(src, /if: github\.event_name == 'pull_request'\n +run: node scripts\/release\.mjs --pull-request HEAD\^1\n/);
+  assert.match(src, /fetch-depth: 0/);
+});
