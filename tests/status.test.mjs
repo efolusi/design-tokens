@@ -4,8 +4,9 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { load, resolver, valueIn, parseColor } from "../scripts/build.mjs";
+import { checkContrast } from "../scripts/check-contrast.mjs";
 
-// The semantic status layer: five tokens per status, remapped per theme, so a component never reads a
+// The semantic status layer: six tokens per status, remapped per theme, so a component never reads a
 // status ramp stop and a rebrand or a dark theme restyles status UI in one place.
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const src = load();
@@ -13,7 +14,7 @@ const resolve = resolver(src.tokens);
 const byKey = new Map(src.tokens.map((t) => [t.path.join("."), t]));
 const MODES = { light: null, dark: ["dark"], increased: ["increased"], "increased-dark": ["increased-dark", "dark"] };
 const STATUSES = ["success", "warning", "danger", "info"];
-const PARTS = ["bg", "border", "text", "solid", "on-solid"];
+const PARTS = ["bg", "border", "text", "solid", "on-solid", "edge"];
 
 const value = (key, mode) => {
   const t = byKey.get(key);
@@ -28,7 +29,7 @@ const ratio = (a, b) => {
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 };
 
-test("every status has bg, border, text, solid and on-solid, all colours", () => {
+test("every status has bg, border, text, solid, on-solid and edge, all colours", () => {
   for (const s of STATUSES) {
     for (const p of PARTS) {
       const t = byKey.get(`status.${s}.${p}`);
@@ -82,6 +83,26 @@ test("solid shows against the card at 3:1 in every mode", () => {
     }
   }
   assert.deepEqual(low, []);
+});
+
+test("the edge is the solid colour in light and dark, and has its own values with Increase contrast", () => {
+  for (const s of STATUSES) {
+    assert.equal(byKey.get(`status.${s}.edge`).value, `{status.${s}.solid}`, s);
+    for (const mode of ["light", "dark"]) assert.equal(value(`status.${s}.edge`, mode), value(`status.${s}.solid`, mode), `${s} [${mode}]`);
+    for (const mode of ["increased", "increased-dark"]) assert.notEqual(value(`status.${s}.edge`, mode), value(`status.${s}.solid`, mode), `${s} [${mode}]`);
+  }
+});
+
+test("the contrast gate holds each status edge at 3:1 on six grounds in four modes, and sees a solid tone fall short", () => {
+  const edges = (r) => r.what.startsWith("Status shape");
+  const { rows, failures } = checkContrast(src);
+  assert.equal(rows.filter(edges).length, STATUSES.length * 6 * 4);
+  assert.deepEqual(failures.filter(edges), []);
+  // Without its Increase contrast values an edge is the solid tone, which the border ground swallows.
+  const weak = { ...src, tokens: src.tokens.map((t) => (t.path[0] === "status" && t.path[2] === "edge" ? { ...t, modes: {} } : t)) };
+  const bad = checkContrast(weak).failures.filter(edges);
+  assert.equal(bad.length, STATUSES.length * 2);
+  assert.ok(bad.every((r) => r.against === "border" && r.theme.includes("increased")));
 });
 
 test("dark remaps the tint, the border and the text: nothing keeps the light value", () => {
@@ -146,7 +167,7 @@ test("loop durations: 1.4 s and 1.6 s, durations, in CSS, JS and Swift, with no 
   assert.match(swift, /static let durLoopSlow: Double = 1\.6$/m);
 });
 
-test("tokens.js holds the same 20 status values as tokens.json, in light and dark", async () => {
+test("tokens.js holds the same 24 status values as tokens.json, in light and dark", async () => {
   const { tokens, modes } = await import("../tokens/web/tokens.js");
   let n = 0;
   for (const s of STATUSES) {
@@ -157,7 +178,7 @@ test("tokens.js holds the same 20 status values as tokens.json, in light and dar
       n++;
     }
   }
-  assert.equal(n, 20);
+  assert.equal(n, 24);
 });
 
 test("docs/status.md says the border is decorative and where an outline gets its colour", () => {

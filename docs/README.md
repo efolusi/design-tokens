@@ -10,7 +10,7 @@ One file per token group, plus how a consumer reads the tokens and how a release
 | [glass.md](glass.md) | The warm glass palette, `glass.strength` and the material derived from it, the fallbacks, the rules for components |
 | [status.md](status.md) | The status layer, the brand and sand mappings, the loop durations |
 | [severity.md](severity.md) | The six severity colours for findings: a mark and a chip per level, and their gates |
-| [motion.md](motion.md) | The motion scale, its reduced-motion rule and the renames |
+| [motion.md](motion.md) | The motion scale, what each moment means, one table of web and native motion per component, the reduced-motion rule and the renames |
 | [sizes.md](sizes.md) | The font size steps, the control heights and the steps for product pages |
 | [breakpoints.md](breakpoints.md) | The four viewport width steps (`breakpoint.xs` to `breakpoint.lg`) and why CSS keeps the width as a literal |
 | [tones.md](tones.md) | The marketing card tones, the strong band and the dark band, with their measured contrast |

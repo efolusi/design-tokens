@@ -94,7 +94,7 @@ A product site that sets only `--accent` gets a matching accent family on the we
 - An accent whose own hue lies between about 118 and 183 degrees is green: its selection tint cannot keep 30 degrees from success. In light the limit is about 165 (above 148 the tint sits at `2h - 148`); dark turns -4, so it holds the band up to about 183. Choose another accent, or give the selected row another cue.
 - With the Efolusi copper every value is within deltaE OK 2 of the approved look (the same test).
 - `--accent-contrast` (the label on the fill) is not derived: check it on your accent, or set it too.
-- The Increase contrast values of `--accent-edge` stay fixed.
+- With Increase contrast `--accent-edge` follows the accent too: lightness 0.36 in light and 0.885 in dark, 3:1 or more on the page, card, raised card, sunken, track and border for each sample accent. The dark value holds for any hue up to an OKLCH chroma of 0.2; a stronger pink or magenta can fall to 2.8:1 on the border, so measure it or set `--accent-edge` yourself.
 - Relative colour needs Chrome 119, Safari 18 or Firefox 128 or later. Each block writes the resolved copper hex first and the relative form again inside `@supports (color: oklch(from red l c h))`, so an older browser draws the Efolusi copper family instead of nothing.
 - Swift (`GlamorTokens.swift`), `tokens.js` and `tokens/email/email-tokens.json` cannot use relative colour: they hold the resolved values for the Efolusi copper. The build resolves the form the way a browser does, clipping a channel that leaves sRGB.
 

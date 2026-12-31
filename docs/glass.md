@@ -13,7 +13,7 @@ The palette, the glass material and the rules that go with them. This direction 
 | `surface.elevated` | `{surface.card}` | `#2E2721` | A raised card, tile, notice or sticker; pair with `shadow.elevated` |
 | `surface.brand` | `{brand.100}` | `#3A2418` | The warm band (was a cocoa slab); text on it is `text.on-brand` |
 | `accent` | `{copper.500}` | `{copper.500}` | Primary actions: the fill, one hue in both themes |
-| `accent.edge` | the accent at lightness 0.57 (`#A0693C` with the copper) | `{accent._}` | The 1px edge of the accent fill and the colour of a copper icon, line or thin fill on a light surface; Increase contrast: `{sand.800}` light, `{brand.200}` dark |
+| `accent.edge` | the accent at lightness 0.57 (`#A0693C` with the copper) | `{accent._}` | The 1px edge of the accent fill and the colour of a copper icon, line or thin fill on a light surface; Increase contrast: the accent at lightness 0.36 light, 0.885 dark |
 | `text.link`, `focus.ring-color` | `{brand.700}` | `{copper.400}` | Links and focus |
 | `field.0` to `field.3` | paper and three warm glows | dark paper and three warm glows | The field behind the page that glass blurs |
 
@@ -30,15 +30,24 @@ Copper is lighter than the ember it replaced, so the accent works as a fill and 
 
 `accent` as a shape reads 2.12 to 2.72:1 on a light surface, so a component never draws a copper shape without `accent.edge`. In dark the edge is the fill, so it is invisible and moves no layout. Hover and pressed are the accent one lightness step up and down (`#DBA582` and `#BD805A` with the copper) in both themes; see [the accent family](consumers.md#the-accent-family). Cocoa stays out: `text.link-hover` uses `brand.800` and `accent.subtle-fg` lands on its value with the copper, no token uses `brand.900` or `brand.950`.
 
-With Increase contrast (`prefers-contrast: more`) the border ground becomes the control edge (`#948A74` light, `#7C725E` dark), where the copper edge reads only 1.34 and 1.75. So `accent.edge` has its own values in that mode: `sand.800` `#443D32` in light and `brand.200` `#EFCFAC` in dark. The edge turns neutral brown or tan there, and in dark it is visible against the copper fill, which is the point of the mode. Measured, 3:1 needed:
+`accent.warm` and `accent.soft` are under 3:1 on a light surface too. They are decoration only, never a control's only edge:
+
+| Token | On the page | On a card | On sunken | Used by a token | Used in Meridian | Used in Glamor |
+|---|---|---|---|---|---|---|
+| `accent.warm` | 2.89 | 2.99 | 2.72 | none | no component; the Tailwind preset passes the name on | no view |
+| `accent.soft` | 1.83 | 1.89 | 1.72 | none | no component; the Tailwind preset passes the name on | no view |
+
+Read on the main branch of both on 2026-12-31. Three checks keep it so: `tests/accent-copper.test.mjs` here (no token points at either), `tests/accent-edge-shapes.test.mjs` in Meridian (no fill, border, stroke or text outside a gradient) and `scripts/check-colors.sh` in Glamor (no view names them). A shape takes `accent.edge`.
+
+With Increase contrast (`prefers-contrast: more`) the border ground becomes the control edge (`#948A74` light, `#7C725E` dark), where the copper edge reads only 1.34 and 1.75. So `accent.edge` has its own values in that mode: the accent at lightness 0.36 in light (`#443B32` with the copper) and 0.885 in dark (`#EED4B9`). They follow `--accent`, so the edge keeps the hue of the product's accent, faintly in light. The edge turns neutral brown or tan there with the copper, and in dark it is visible against the copper fill, which is the point of the mode. Measured, 3:1 needed:
 
 | Ground | Light | Dark | Light, increased | Dark, increased |
 |---|---|---|---|---|
-| page | 4.43 | 6.49 | 10.36 | 11.92 |
-| card | 4.58 | 5.92 | 10.72 | 10.88 |
-| sunken | 4.17 | 5.34 | 9.75 | 9.80 |
-| track | 3.58 | 4.63 | 8.36 | 8.51 |
-| border | 3.79 | 4.63 | 3.14 | 3.21 |
+| page | 4.43 | 6.49 | 10.59 | 12.40 |
+| card | 4.58 | 5.92 | 10.95 | 11.31 |
+| sunken | 4.17 | 5.34 | 9.96 | 10.19 |
+| track | 3.58 | 4.63 | 8.55 | 8.84 |
+| border | 3.79 | 4.63 | 3.21 | 3.33 |
 
 `brand.800` (2.96 on the light control edge) and `copper.300` (2.57 on the dark one) were tried and fall short; `brand.900` and `brand.950` are cocoa and stay out.
 

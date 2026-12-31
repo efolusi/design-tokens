@@ -110,6 +110,17 @@ export function checkContrast(src) {
       rows.push({ theme, what: "Accent shape or icon (accent.edge)", against: name, ratio: Math.round(r * 100) / 100, need: NON_TEXT, pass: r >= NON_TEXT });
     }
   }
+  // status.<s>.edge is the status as a shape on a track or a border. The 600 tones read 1.7 to 2.0:1 on the border ground with
+  // Increase contrast, so the edge has its own values there, as accent.edge does.
+  for (const [theme, mode] of EDGE_MODES) {
+    for (const s of ["success", "warning", "danger", "info"]) {
+      const edge = parseColor(raw(`status.${s}.edge`, mode)).slice(0, 3);
+      for (const [name, key] of EDGE_GROUNDS) {
+        const r = ratio(edge, parseColor(raw(key, mode)).slice(0, 3));
+        rows.push({ theme, what: `Status shape (status.${s}.edge)`, against: name, ratio: Math.round(r * 100) / 100, need: NON_TEXT, pass: r >= NON_TEXT });
+      }
+    }
+  }
   // a raised card reads as raised in dark. The lighter step and the ring are measured against the page; with Increase contrast the
   // ring (border.control) is a 3:1 edge in both themes. Light has no ring: its depth is the soft shadow, which is not a contrast pair.
   for (const [theme, mode] of EDGE_MODES) {

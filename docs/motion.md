@@ -19,14 +19,14 @@ The shared motion scale: durations, curves, distance steps, enter scales and hol
 
 ## Curves
 
-All four are `cubic-bezier` with four numbers. Every enter, exit and state change takes an ease-out: `ease.enter` or `ease.exit`, one curve. Loops use `linear`. Web uses them as written. SwiftUI uses `Animation.timingCurve(x1, y1, x2, y2, duration:)` with the same numbers, so both platforms run one curve.
+All four are `cubic-bezier` with four numbers. Every enter, exit and state change takes an ease-out: `ease.enter` or `ease.exit`, one curve. The one exception is the thumb of the web switch, which takes `ease.emphasised`. Loops use `linear`. Web uses them as written. SwiftUI uses `Animation.timingCurve(x1, y1, x2, y2, duration:)` with the same numbers, so both platforms run one curve.
 
 | Token | CSS | Curve | Use |
 |---|---|---|---|
 | `ease.standard` | `--ease-standard` | `.65, 0, .35, 1` | A pulse or a loop that runs both ways, such as a breathing dot. Not a state change: that takes `ease.enter` or `ease.exit`. |
 | `ease.enter` | `--ease-enter` | `.22, 1, .36, 1` | Arriving: fast start, decelerates, no overshoot. |
 | `ease.exit` | `--ease-exit` | `.22, 1, .36, 1` | Leaving: the same curve as `ease.enter`. An exit uses ease-out too. |
-| `ease.emphasised` | `--ease-emphasised` | `.3, 1.04, .35, 1` | One clear moment: a toast landing, a counter finishing. Overshoots slightly. |
+| `ease.emphasised` | `--ease-emphasised` | `.3, 1.04, .35, 1` | One clear moment: a toast landing, a counter finishing, the thumb of a web switch. Overshoots slightly. |
 
 ## Distance
 
@@ -64,7 +64,7 @@ The fast enter is the floor: nothing is shorter than `dur.fast`, so it exits at 
 ## House values
 
 - Press 0.98 and fast 120 are the house values. `motion.press` is 0.98 on every web control of an app screen, `motion.press-page` is 0.96 on the buttons of a product page, and `dur.fast` is 120 ms in both libraries. Native presses with a colour. A product does not pick its own press scale or hover time.
-- Ease-out for every enter, exit and state change. Loops use `linear`: a skeleton, a shimmer, a spinner.
+- Ease-out for every enter, exit and state change, except the thumb of the web switch (see Curves). Loops use `linear`: a skeleton, a shimmer, a spinner.
 - On the web a hover takes `dur.hover`, which is `dur.fast`. A native hover follows the native app's own rule.
 - Springs are for things with weight, and only on native: a sheet opening, a drag settling, a slider thumb. A colour or opacity change never takes a spring. A spring has `bounce` 0.
 
@@ -99,10 +99,62 @@ Web: `effects.css` swaps the tokens (durations, shifts and the curve) inside `@m
 ## Rules for consumers
 
 - Take a duration and a curve from the tokens. A literal duration or curve in a component is a bug.
-- Animate `opacity` and `transform`. A `transition` on `width`, `height`, `top` or `left` makes the browser lay the page out on every frame.
+- Animate `opacity` and `transform`. A `transition` on `width`, `height`, `top` or `left` makes the browser lay the page out on every frame. The one exception is the width of the web sidebar: the page beside it has to take the space, so the layout changes in any case.
 - Hold the motion budget: product UI never runs longer than `dur.slow`, except a modal, a drawer or a panel arriving, which takes `dur.modal`, and a marker travelling between two places, which takes `dur.indicator`.
 - A loop that signals loading keeps running under reduced motion, at its own duration and not shortened: a spinner (`dur.spin`), a skeleton or loader pulse (`dur.loop`), a shimmer, which becomes an in-place pulse over `dur.loop-slow`. A frozen one reads as a hung page. A loop that does not signal loading (a caret, a marquee, a growing ring, a decoration) stops. Native: a loading indicator keeps running, `reduceMotion` stops the rest.
 - A notice follows the rules in Notices below.
+
+## Meaning of each moment
+
+A movement means the same thing on web and native. What moves may differ: the next table says how, per component.
+
+| Moment | What it tells | Token |
+|---|---|---|
+| Enter | Something arrived, and from where | `dur.base` in place, `dur.modal` for a modal, drawer or panel on the web; `ease.enter` |
+| Exit | It left; the exit is shorter than the enter | The step in Exit pairing; `ease.exit` |
+| Press | The control took the press | Web: `motion.press` or a deeper fill over `dur.fast`. Native: a fill, at once |
+| Hover | This can be used | Web: a colour over `dur.hover`. Native: a colour, at once |
+| Loading | Work is still running | A spinner after `hold.spinner-delay`, kept for `hold.spinner-min`; a loop at `dur.spin`, `dur.loop` or `dur.loop-slow` |
+| Done | It worked: a check mark, with a word | The symbol over `dur.fast`; the word at once |
+| Failed | It did not work: a cross or an alert mark, with a word | The symbol over `dur.fast`; the word at once. The notice stays until someone dismisses it |
+| Removed | The thing is gone from its place | An overlay or a notice takes its exit; a row in a list goes at once |
+
+## Components on web and native
+
+One row per component that moves on at least one platform. "Same" means the same movement and the same token. "Chosen" means the platforms differ on purpose, with the reason. Every web enter and exit is an opacity fade under reduced motion unless Reduced motion above says otherwise; native moves become a `dur.fast` fade.
+
+| Component | Web (Meridian) | Native (Glamor) | Difference |
+|---|---|---|---|
+| Button | Press scales to `motion.press`; hover colour over `dur.hover` | Hover and press change the fill at once | Chosen: a Mac control answers with its fill and does not shrink |
+| Button, loading | Spinner after `hold.spinner-delay`, at least `hold.spinner-min`, one turn per `dur.spin` | The system spinner, with the same `hold.spinner-delay` and `hold.spinner-min` | Chosen: the turn is the system's |
+| Copy button | The icon becomes a check over `dur.fast`, back after `hold.confirm`; the word changes at once | The icon is replaced by a check over `dur.fast`, back after `hold.confirm` | Chosen: the native symbol replace is the system's own effect |
+| Checkbox | The tick fades over `dur.fast` and grows over `dur.base`; press scales to `motion.press` | Changes at once | Chosen: selection is instant on native |
+| Switch | The thumb travels over `dur.base` with `ease.emphasised` | The thumb jumps | Chosen: a setting is true on the first frame on native |
+| Tabs | The underline travels over `dur.indicator` | The marker jumps | Chosen: switching places is frequent on native, so it is instant |
+| Segmented control | The fill changes over `dur.fast` | The thumb jumps | Chosen: switching places is frequent on native, so it is instant |
+| Sidebar | Its width folds over `dur.base` | A section's chevron turns and its rows fade over `dur.fast` | Chosen: web folds the whole bar, native folds one section |
+| Accordion | The chevron turns over `dur.base` | None: a sidebar section is the native part that folds | Chosen: native has no accordion |
+| Dialog and alert | Grows from `motion.enter-scale.lg` and fades over `dur.modal`; leaves over `dur.slow` | The system's sheet and alert motion | Chosen: the system's motion stays the system's |
+| Sheet and drawer | Slides in over `dur.modal`, out over `dur.slow`, opaque | A sheet is the system's. A drawer slides from the trailing edge and fades over `dur.slow` | Chosen: nothing is longer than `dur.slow` in a native app |
+| Menu | Scales from `motion.enter-scale.sm` and moves `shift.sm` over `dur.base`; leaves over `dur.fast` | The system's menu motion | Chosen: the system's motion stays the system's |
+| Popover | Moves `shift.sm` over `dur.base`, fades over `dur.fast`; leaves over `dur.fast` | The system's popover motion | Chosen: the system's motion stays the system's |
+| Tooltip | Scales from `motion.enter-scale.sm` over `dur.fast`; leaves over `dur.fast` | The system's tooltip | Chosen: the system's motion stays the system's |
+| Command palette | Arrives as a dialog does; the selected row's fill changes over `dur.fast` | Opens and closes at once; the selection moves at once | Chosen: the palette is opened many times a day on native, so it never makes anyone wait |
+| Notice | A toast rises and fades in over `dur.slow`; leaves over `dur.base` | A banner moves `shift.md` from above and fades over `dur.base`; leaves with a `dur.fast` fade | Chosen: a web toast floats at the page edge, a native banner sits above the content and pushes it |
+| Approval card | Appears at once | Moves `shift.md` from below and fades over `dur.base`; ignores clicks for `guard.click` | Chosen: the native card arrives on its own, so it must not take a click meant for what was there |
+| Progress bar | The fill moves over `dur.progress`, `linear` | The fill moves over `dur.progress`, `linear` | Same |
+| Skeleton | Pulses over `dur.loop`, or a shimmer over `dur.loop-slow` | A shimmer over `dur.loop-slow`, after `hold.spinner-delay` | Chosen: native has the shimmer only |
+| Table, loading rows | Bars pulse over `dur.loop` until the rows are there | A skeleton takes the place of the table; rows come and go at once | Chosen: native keeps one loading shape |
+| Tool call | A glyph spinner, one turn per `dur.spin`; the chevron turns over `dur.base` | The spinner is replaced by a check or a cross over `dur.fast` | Chosen: the native symbol replace is the system's own effect |
+| Status dot | A ring grows from the dot while the thing is live, where the page asks for it | Still | Chosen: on native only the spinner and the skeleton may loop |
+| Card | On a product page a card that is a link rises on hover over `dur.base`; elsewhere its border changes over `dur.hover` | The fill and the shadow change at once | Chosen: a native hover is instant |
+
+The table is the contract. Compared with the main branch of Meridian and Glamor on 2026-12-31, these parts still differ from it, and the part is what changes:
+
+- Tabs, web: the underline travels over `dur.base`; the contract is `dur.indicator`.
+- Copy button, web: the icon swaps at once and the check stays 1600 ms; the contract is `dur.fast`, then `hold.confirm` (1500 ms).
+- Table, loading rows, web: the bars pulse over a literal 1.2 s; the contract is `dur.loop`.
+- Notice, native: the banner leaves over `dur.base`; the contract is `dur.fast`.
 
 ## Notices
 
