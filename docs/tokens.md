@@ -718,21 +718,21 @@ More in [motion.md](motion.md).
 
 ## opacity
 
-| Token | CSS | Swift | Value |
-|---|---|---|---|
-| `opacity.tint` | `--opacity-tint` | `Number.opacityTint` | `0.12` |
-| `opacity.pill` | `--opacity-pill` | `Number.opacityPill` | `0.1` |
-| `opacity.increased` | `--opacity-increased` | `Number.opacityIncreased` | `0.16` |
-| `opacity.banner` | `--opacity-banner` | `Number.opacityBanner` | `0.1` |
-| `opacity.selected` | `--opacity-selected` | `Number.opacitySelected` | `0.1` |
-| `opacity.banner-edge` | `--opacity-banner-edge` | `Number.opacityBannerEdge` | `0.25` |
-| `opacity.attention` | `--opacity-attention` | `Number.opacityAttention` | `0.05` |
-| `opacity.attention-edge` | `--opacity-attention-edge` | `Number.opacityAttentionEdge` | `0.25` |
-| `opacity.ring` | `--opacity-ring` | `Number.opacityRing` | `0.7` |
-| `opacity.kbd` | `--opacity-kbd` | `Number.opacityKbd` | `0.18` |
-| `opacity.soft-hairline` | `--opacity-soft-hairline` | `Number.opacitySoftHairline` | `0.7` |
-| `opacity.chip` | `--opacity-chip` | `Number.opacityChip` | `0.6` |
-| `opacity.disabled` | `--opacity-disabled` | `Number.opacityDisabled` | `0.3` |
+| Token | CSS | Swift | Value | Use |
+|---|---|---|---|---|
+| `opacity.tint` | `--opacity-tint` | `Number.opacityTint` | `0.12` |  |
+| `opacity.pill` | `--opacity-pill` | `Number.opacityPill` | `0.1` |  |
+| `opacity.increased` | `--opacity-increased` | `Number.opacityIncreased` | `0.16` |  |
+| `opacity.banner` | `--opacity-banner` | `Number.opacityBanner` | `0.1` |  |
+| `opacity.selected` | `--opacity-selected` | `Number.opacitySelected` | `0.1` |  |
+| `opacity.banner-edge` | `--opacity-banner-edge` | `Number.opacityBannerEdge` | `0.25` |  |
+| `opacity.attention` | `--opacity-attention` | `Number.opacityAttention` | `0.05` |  |
+| `opacity.attention-edge` | `--opacity-attention-edge` | `Number.opacityAttentionEdge` | `0.25` |  |
+| `opacity.ring` | `--opacity-ring` | `Number.opacityRing` | `0.7` |  |
+| `opacity.kbd` | `--opacity-kbd` | `Number.opacityKbd` | `0.18` |  |
+| `opacity.soft-hairline` | `--opacity-soft-hairline` | `Number.opacitySoftHairline` | `0.7` |  |
+| `opacity.chip` | `--opacity-chip` | `Number.opacityChip` | `0.6` |  |
+| `opacity.disabled` | `--opacity-disabled` | `Number.opacityDisabled` | `0.5` | Opacity of a disabled control: the lowest step at which its text.primary label keeps 3:1 on the page, a card and a raised card, in light (3.29) and dark (4.36). WCAG 1.4.3 exempts a disabled control; the label stays legible anyway. Not for the accent fill under a muted label: in dark that label reads 2.26 to 2.56:1. |
 
 ## Palette
 

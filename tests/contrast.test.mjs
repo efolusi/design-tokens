@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { load, resolver, valueIn, parseColor } from "../scripts/build.mjs";
+import { checkContrast } from "../scripts/check-contrast.mjs";
 
 // Text and status colours keep WCAG AA (4.5:1) on every ground they sit on, in light, dark and both
 // Increase contrast modes. Meridian and Glamor both read these tokens, so a palette change that
@@ -107,6 +108,17 @@ test("accent, link, focus and status pairs keep their ratios in every mode", () 
     }
   }
   assert.deepEqual(low, []);
+});
+
+test("a disabled label keeps 3:1 at opacity.disabled in every mode, and 0.45 falls short in light", () => {
+  const disabled = (r) => r.what.startsWith("Disabled label");
+  const { rows } = checkContrast(src);
+  assert.equal(byKey.get("opacity.disabled").value, "0.5");
+  assert.equal(rows.filter(disabled).length, 12, "page, card and elevated in four modes");
+  assert.deepEqual(rows.filter((r) => disabled(r) && !r.pass), []);
+  const weak = { ...src, tokens: src.tokens.map((t) => (t.path.join(".") === "opacity.disabled" ? { ...t, value: "0.45" } : t)) };
+  const bad = checkContrast(weak).failures.filter(disabled);
+  assert.deepEqual([...new Set(bad.map((r) => r.theme))].sort(), ["light", "light, increased"]);
 });
 
 test("feature-card tones keep 4.5:1 for their text in every mode", () => {
