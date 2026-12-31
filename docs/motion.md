@@ -151,12 +151,10 @@ One row per component that moves on at least one platform. "Same" means the same
 
 The table is the contract. Compared with the main branch of Meridian and Glamor on 2026-12-31, these parts still differ from it, and the part is what changes:
 
-| Component | Platform | Today | Contract |
-|---|---|---|---|
-| Tabs | Web | The underline travels over `dur.base` | `dur.indicator` |
-| Copy button | Web | The icon swaps at once and the check stays 1600 ms | `dur.fast`, then `hold.confirm` (1500 ms) |
-| Table, loading rows | Web | The bars pulse over a literal 1.2 s | `dur.loop` |
-| Notice | Native | The banner leaves over `dur.base` | `dur.fast` |
+- Tabs, web: the underline travels over `dur.base`; the contract is `dur.indicator`.
+- Copy button, web: the icon swaps at once and the check stays 1600 ms; the contract is `dur.fast`, then `hold.confirm` (1500 ms).
+- Table, loading rows, web: the bars pulse over a literal 1.2 s; the contract is `dur.loop`.
+- Notice, native: the banner leaves over `dur.base`; the contract is `dur.fast`.
 
 ## Notices
 
