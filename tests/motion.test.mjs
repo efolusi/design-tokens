@@ -297,6 +297,38 @@ test("docs/motion.md tells Glamor the same curve swap", () => {
   assert.match(doc, /Glamor/);
 });
 
+// Cells of the table rows under a `## heading`, header and divider rows left out.
+const rowsUnder = (doc, heading) => {
+  const part = doc.split(/^## /m).find((s) => s.startsWith(`${heading}\n`)) ?? "";
+  return part.split("\n").filter((l) => l.startsWith("|")).slice(2).map((l) => l.split("|").slice(1, -1).map((c) => c.trim()));
+};
+
+// One message per row that is incomplete, names an unknown token or does not say whether the difference is chosen.
+const componentProblems = (rows) => rows.flatMap((row) => {
+  const [name, web, native, difference] = row;
+  const out = [];
+  if (row.length !== 4 || [name, web, native, difference].some((c) => !c)) out.push(`${name}: a cell is missing`);
+  if (difference !== "Same" && !/^Chosen: \S+ \S+/.test(difference ?? "")) out.push(`${name}: the difference is "Same" or "Chosen: <reason>"`);
+  if (difference === "Same" && web !== native) out.push(`${name}: says Same, but the lines differ`);
+  for (const [, t] of row.join(" ").matchAll(/`((?:dur|ease|shift|hold|guard|motion)\.[\w.-]+)`/g)) if (!token(t)) out.push(`${name}: ${t} is not a token`);
+  return out;
+});
+
+test("docs/motion.md gives each component a web line, a native line and a chosen difference, with tokens that exist", () => {
+  const rows = rowsUnder(read("docs/motion.md"), "Components on web and native");
+  assert.ok(rows.length >= 20, `${rows.length} rows`);
+  assert.equal(new Set(rows.map((r) => r[0])).size, rows.length, "a component is listed twice");
+  assert.deepEqual(componentProblems(rows), []);
+  assert.equal(componentProblems([["Toast", "Fades over `dur.gone`", "", "Differs"]]).length, 3);
+  assert.equal(componentProblems([["Toast", "Fades", "Slides", "Same"]]).length, 1);
+});
+
+test("docs/motion.md gives the meaning of the eight moments, with tokens that exist", () => {
+  const rows = rowsUnder(read("docs/motion.md"), "Meaning of each moment");
+  assert.deepEqual(rows.map((r) => r[0]), ["Enter", "Exit", "Press", "Hover", "Loading", "Done", "Failed", "Removed"]);
+  for (const r of rows) for (const [, t] of r.join(" ").matchAll(/`((?:dur|ease|shift|hold|guard|motion)\.[\w.-]+)`/g)) assert.ok(token(t), `${r[0]}: ${t}`);
+});
+
 test("docs/motion.md states the three notice rules as rules, not suggestions", () => {
   const doc = read("docs/motion.md");
   const section = doc.slice(doc.indexOf("## Notices"), doc.indexOf("## Renamed"));
