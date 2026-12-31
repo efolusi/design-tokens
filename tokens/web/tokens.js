@@ -422,7 +422,7 @@ export const tokens = {
   "opacity-kbd": 0.18,
   "opacity-soft-hairline": 0.7,
   "opacity-chip": 0.6,
-  "opacity-disabled": 0.5
+  "opacity-disabled": 0.3
 };
 
 export const modes = {

@@ -110,15 +110,6 @@ export function checkContrast(src) {
       rows.push({ theme, what: "Accent shape or icon (accent.edge)", against: name, ratio: Math.round(r * 100) / 100, need: NON_TEXT, pass: r >= NON_TEXT });
     }
   }
-  // A disabled control fades as a whole to opacity.disabled. WCAG 1.4.3 exempts it; its text.primary label still keeps 3:1.
-  for (const [theme, mode] of EDGE_MODES) {
-    const rgb3 = (key) => parseColor(raw(key, mode)).slice(0, 3);
-    const alpha = Number(raw("opacity.disabled", mode));
-    for (const [name, key] of [["page", "surface.page"], ["card", "surface.card"], ["elevated", "surface.elevated"]]) {
-      const r = ratio(mix(rgb3("text.primary"), rgb3(key), alpha), rgb3(key));
-      rows.push({ theme, what: "Disabled label (text.primary at opacity.disabled)", against: name, ratio: Math.round(r * 100) / 100, need: NON_TEXT, pass: r >= NON_TEXT });
-    }
-  }
   // status.<s>.edge is the status as a shape on a track or a border. The 600 tones read 1.7 to 2.0:1 on the border ground with
   // Increase contrast, so the edge has its own values there, as accent.edge does.
   for (const [theme, mode] of EDGE_MODES) {

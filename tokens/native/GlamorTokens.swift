@@ -438,7 +438,7 @@ public enum GlamorTokens {
         public static let opacityKbd: Double = 0.18
         public static let opacitySoftHairline: Double = 0.7
         public static let opacityChip: Double = 0.6
-        public static let opacityDisabled: Double = 0.5
+        public static let opacityDisabled: Double = 0.3
     }
 
     /// Letter spacing as a fraction of the font size.
