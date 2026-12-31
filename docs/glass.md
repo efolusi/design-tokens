@@ -30,7 +30,7 @@ Copper is lighter than the ember it replaced, so the accent works as a fill and 
 
 `accent` as a shape reads 2.12 to 2.72:1 on a light surface, so a component never draws a copper shape without `accent.edge`. In dark the edge is the fill, so it is invisible and moves no layout. Hover and pressed are the accent one lightness step up and down (`#DBA582` and `#BD805A` with the copper) in both themes; see [the accent family](consumers.md#the-accent-family). Cocoa stays out: `text.link-hover` uses `brand.800` and `accent.subtle-fg` lands on its value with the copper, no token uses `brand.900` or `brand.950`.
 
-`accent.warm` and `accent.soft` are weaker still on a light surface, so they are decoration only, never a control's only edge:
+`accent.warm` and `accent.soft` are under 3:1 on a light surface too. They are decoration only, never a control's only edge:
 
 | Token | On the page | On a card | On sunken | Used by a token | Used in Meridian | Used in Glamor |
 |---|---|---|---|---|---|---|
