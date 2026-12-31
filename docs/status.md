@@ -63,7 +63,7 @@ Where a ramp stop was used raw, use the semantic token that already exists, or o
 
 Added: `border.hover`, `surface.track`, `surface.brand-hover`, `text.disabled`, `accent.warm`, `accent.soft`.
 
-`accent.warm` is 2.99:1 on a white card, so it is a mark, never the only carrier of meaning.
+`accent.warm` is 2.99:1 on a white card, so it is a mark, never the only carrier of meaning and never a control's only edge ([where it is used](glass.md#the-accent)).
 
 ## Loop durations
 

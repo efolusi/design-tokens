@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { load, resolver, valueIn, parseColor, buildCss, buildSwift } from "../scripts/build.mjs";
-import { checkContrast } from "../scripts/check-contrast.mjs";
+import { checkContrast, ratio } from "../scripts/check-contrast.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const src = load();
@@ -93,6 +93,22 @@ test("the gate checks the edge in the two Increase contrast modes too, and fails
   const weak = { ...src, tokens: src.tokens.map((t) => (t.path.join(".") === "accent.edge" ? { ...t, modes: { dark: t.modes.dark } } : t)) };
   const bad = checkContrast(weak).failures.filter((f) => f.what.startsWith("Accent shape or icon") && f.against === "border");
   assert.deepEqual(bad.map((f) => f.theme).sort(), ["dark, increased", "light, increased"]);
+});
+
+// accent.warm and accent.soft are decoration: under 3:1 on every light surface. A token that pointed at one would hand it to a control.
+const lowAccentReaders = (tokens) => tokens
+  .filter((t) => [t.value, ...Object.values(t.modes)].some((v) => /\{accent\.(warm|soft)\}/.test(v)))
+  .map((t) => t.path.join("."));
+
+test("no token points at accent.warm or accent.soft, and each says it is never a control's only edge", () => {
+  assert.deepEqual(lowAccentReaders(src.tokens), []);
+  assert.deepEqual(lowAccentReaders([{ path: ["border", "x"], value: "{accent.soft}", modes: {} }]), ["border.x"]);
+  for (const key of ["accent.warm", "accent.soft"]) {
+    for (const ground of ["surface.page", "surface.card", "surface.sunken"]) {
+      assert.ok(ratio(parseColor(value(key)), parseColor(value(ground))) < 3, `${key} on ${ground} reaches 3:1: the rule can go`);
+    }
+    assert.match(byKey.get(key).description, /never a control's only edge/, key);
+  }
 });
 
 test("the ember ramp is removed with no alias, from the source and from every output", () => {

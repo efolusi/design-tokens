@@ -30,6 +30,15 @@ Copper is lighter than the ember it replaced, so the accent works as a fill and 
 
 `accent` as a shape reads 2.12 to 2.72:1 on a light surface, so a component never draws a copper shape without `accent.edge`. In dark the edge is the fill, so it is invisible and moves no layout. Hover and pressed are the accent one lightness step up and down (`#DBA582` and `#BD805A` with the copper) in both themes; see [the accent family](consumers.md#the-accent-family). Cocoa stays out: `text.link-hover` uses `brand.800` and `accent.subtle-fg` lands on its value with the copper, no token uses `brand.900` or `brand.950`.
 
+`accent.warm` and `accent.soft` are weaker still on a light surface, so they are decoration only, never a control's only edge:
+
+| Token | On the page | On a card | On sunken | Used by a token | Used in Meridian | Used in Glamor |
+|---|---|---|---|---|---|---|
+| `accent.warm` | 2.89 | 2.99 | 2.72 | none | no component; the Tailwind preset passes the name on | no view |
+| `accent.soft` | 1.83 | 1.89 | 1.72 | none | no component; the Tailwind preset passes the name on | no view |
+
+Read on the main branch of both on 2026-12-31. Three checks keep it so: `tests/accent-copper.test.mjs` here (no token points at either), `tests/accent-edge-shapes.test.mjs` in Meridian (no fill, border, stroke or text outside a gradient) and `scripts/check-colors.sh` in Glamor (no view names them). A shape takes `accent.edge`.
+
 With Increase contrast (`prefers-contrast: more`) the border ground becomes the control edge (`#948A74` light, `#7C725E` dark), where the copper edge reads only 1.34 and 1.75. So `accent.edge` has its own values in that mode: the accent at lightness 0.36 in light (`#443B32` with the copper) and 0.885 in dark (`#EED4B9`). They follow `--accent`, so an olive product gets an olive edge. The edge turns neutral brown or tan there with the copper, and in dark it is visible against the copper fill, which is the point of the mode. Measured, 3:1 needed:
 
 | Ground | Light | Dark | Light, increased | Dark, increased |
