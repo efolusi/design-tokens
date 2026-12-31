@@ -56,12 +56,12 @@ test("accent.edge is the accent at brand.600's lightness in light and the fill i
   assert.notEqual(value("accent.edge"), value("accent._"), "in light the edge is not the fill");
 });
 
-test("accent.edge has its own Increase contrast values: sand.800 in light, brand.200 in dark (neither is cocoa)", () => {
+test("accent.edge has its own Increase contrast values, derived from the accent at a fixed lightness (neither is cocoa)", () => {
   const t = byKey.get("accent.edge");
-  assert.equal(t.modes.increased, "{sand.800}");
-  assert.equal(t.modes["increased-dark"], "{brand.200}");
-  assert.equal(value("accent.edge", ["increased"]), "#443D32");
-  assert.equal(value("accent.edge", ["increased-dark", "dark"]), "#EFCFAC");
+  assert.equal(t.modes.increased, "oklch(from {accent._} 0.36 calc(c * 0.22) calc(h + 17))");
+  assert.equal(t.modes["increased-dark"], "oklch(from {accent._} 0.885 calc(c * 0.5) calc(h + 17))");
+  assert.equal(value("accent.edge", ["increased"]), "#443B32");
+  assert.equal(value("accent.edge", ["increased-dark", "dark"]), "#EED4B9");
   for (const v of [t.value, ...Object.values(t.modes)]) assert.doesNotMatch(v, /brand\.9\d0|cocoa/, `${v} is cocoa`);
 });
 

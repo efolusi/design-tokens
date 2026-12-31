@@ -145,6 +145,32 @@ for (const [name, accent] of Object.entries(ACCENTS)) {
   }
 }
 
+// The edge follows the accent in both Increase contrast modes. There border.default is the control edge, the hardest ground.
+const EDGE_GROUNDS = ["surface.page", "surface.card", "surface.elevated", "surface.sunken", "surface.track", "border.default"];
+for (const [name, accent] of Object.entries({ ...ACCENTS, "olive #3C4110": "#3C4110" })) {
+  test(`${name}: accent.edge keeps the accent's hue and reads 3:1 on every ground with Increase contrast`, () => {
+    const value = withAccent(accent);
+    const hue = oklch(parseColor(accent))[2];
+    for (const [theme, mode] of Object.entries(ALL_MODES).filter(([m]) => m.startsWith("increased"))) {
+      const edge = value("accent.edge", mode);
+      assert.ok(hueGap(oklch(edge)[2], hue) <= 20, `${theme}: hue ${oklch(edge)[2].toFixed(1)} vs ${hue.toFixed(1)}`);
+      for (const ground of EDGE_GROUNDS) {
+        const r = ratio(edge, value(ground, mode));
+        assert.ok(r >= 3, `${theme} accent.edge on ${ground}: ${r.toFixed(2)}`);
+      }
+    }
+  });
+}
+
+test("the Increase contrast edge is written in the web CSS as a relative colour of --accent, after its hex", () => {
+  const css = buildCss(src);
+  for (const [hex, l, c] of [["#443B32", "0.36", "0.22"], ["#EED4B9", "0.885", "0.5"]]) {
+    const at = css.indexOf(`--accent-edge: ${hex};`);
+    const rel = css.indexOf(`--accent-edge: oklch(from var(--accent) ${l} calc(c * ${c}) calc(h + 17));`);
+    assert.ok(at > 0 && rel > at, `${hex} then its relative form`);
+  }
+});
+
 // Status text on a selected row: every status text colour reads 4.5:1 on the selection tint, for every sample accent,
 // in light, dark and both Increase contrast modes.
 for (const [name, accent] of Object.entries({ ...ACCENTS, "olive #3C4110": "#3C4110" })) {
