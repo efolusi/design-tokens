@@ -1,7 +1,7 @@
 <!-- Generated from tokens.json by scripts/build.mjs. Do not edit. -->
 # Every token
 
-All 417 tokens of `tokens.json`, by group. Aliases are resolved to the value they give. The values are the default ones; a Dark column appears where a group has a token that changes in dark. The Increase contrast, compact, coarse pointer and reduced-motion values are in `modes` in [tokens/web/tokens.js](../tokens/web/tokens.js), and [consumers.md](consumers.md#modes) says when each mode applies.
+All 421 tokens of `tokens.json`, by group. Aliases are resolved to the value they give. The values are the default ones; a Dark column appears where a group has a token that changes in dark. The Increase contrast, compact, coarse pointer and reduced-motion values are in `modes` in [tokens/web/tokens.js](../tokens/web/tokens.js), and [consumers.md](consumers.md#modes) says when each mode applies.
 
 Swift names are inside `GlamorTokens`; "web only" means the token is not in the Swift file. The accent family shows the values of the Efolusi copper: on the web it [follows `--accent`](consumers.md#the-accent-family).
 
@@ -139,21 +139,25 @@ More in [status.md](status.md).
 | `status.success.text` | `--status-success-text` | `Color.statusSuccessText` | `#1e6e32` | `#5fb86e` | Success text and icons: 4.5:1 on the tint, the card and the page. |
 | `status.success.solid` | `--status-success-solid` | `Color.statusSuccessSolid` | `#1e6e32` | `#5fb86e` | Solid success fill (a filled badge, a dot, a bar). |
 | `status.success.on-solid` | `--status-success-on-solid` | `Color.statusSuccessOnSolid` | `#ffffff` | `#1e1a14` | Text and icons on the solid success fill. |
+| `status.success.edge` | `--status-success-edge` | `Color.statusSuccessEdge` | `#1e6e32` | `#5fb86e` | A success shape on a track, a border or a surface: a progress fill, an outline, an icon alone. The solid colour in light and dark; with Increase contrast darker in light and paler in dark, so it keeps 3:1 on border.default. |
 | `status.warning.bg` | `--status-warning-bg` | `Color.statusWarningBg` | `#fdf3e0` | `#2e2413` | Tint behind a warning message, badge or row. |
 | `status.warning.border` | `--status-warning-border` | `Color.statusWarningBorder` | `#f3d9a8` | `#4a3a1d` | Border of a warning tint. |
 | `status.warning.text` | `--status-warning-text` | `Color.statusWarningText` | `#a84a00` | `#d9822b` | Warning text and icons: 4.5:1 on the tint, the card and the page. |
 | `status.warning.solid` | `--status-warning-solid` | `Color.statusWarningSolid` | `#a84a00` | `#d9822b` | Solid warning fill (a filled badge, a dot, a bar). |
 | `status.warning.on-solid` | `--status-warning-on-solid` | `Color.statusWarningOnSolid` | `#ffffff` | `#1e1a14` | Text and icons on the solid warning fill. |
+| `status.warning.edge` | `--status-warning-edge` | `Color.statusWarningEdge` | `#a84a00` | `#d9822b` | A warning shape on a track, a border or a surface: a progress fill, an outline, an icon alone. The solid colour in light and dark; with Increase contrast darker in light and paler in dark, so it keeps 3:1 on border.default. |
 | `status.danger.bg` | `--status-danger-bg` | `Color.statusDangerBg` | `#fdeeec` | `#321b18` | Tint behind a danger message, badge or row. |
 | `status.danger.border` | `--status-danger-border` | `Color.statusDangerBorder` | `#f5c6c0` | `#54291f` | Border of a danger tint. |
 | `status.danger.text` | `--status-danger-text` | `Color.statusDangerText` | `#b91c1c` | `#f47765` | Danger text and icons: 4.5:1 on the tint, the card and the page. |
 | `status.danger.solid` | `--status-danger-solid` | `Color.statusDangerSolid` | `#c81e1e` | `#eb6e5c` | Solid danger fill (a filled badge, a dot, a bar). |
 | `status.danger.on-solid` | `--status-danger-on-solid` | `Color.statusDangerOnSolid` | `#ffffff` | `#1e1a14` | Text and icons on the solid danger fill. |
+| `status.danger.edge` | `--status-danger-edge` | `Color.statusDangerEdge` | `#c81e1e` | `#eb6e5c` | A danger shape on a track, a border or a surface: a progress fill, an outline, an icon alone. The solid colour in light and dark; with Increase contrast darker in light and paler in dark, so it keeps 3:1 on border.default. |
 | `status.info.bg` | `--status-info-bg` | `Color.statusInfoBg` | `#eaf2fb` | `#16222f` | Tint behind an info message, badge or row. |
 | `status.info.border` | `--status-info-border` | `Color.statusInfoBorder` | `#bbd5f2` | `#24405e` | Border of a info tint. |
 | `status.info.text` | `--status-info-text` | `Color.statusInfoText` | `#1f5fa8` | `#6fa8e6` | Info text and icons: 4.5:1 on the tint, the card and the page. |
 | `status.info.solid` | `--status-info-solid` | `Color.statusInfoSolid` | `#1f5fa8` | `#6fa8e6` | Solid info fill (a filled badge, a dot, a bar). |
 | `status.info.on-solid` | `--status-info-on-solid` | `Color.statusInfoOnSolid` | `#ffffff` | `#1e1a14` | Text and icons on the solid info fill. |
+| `status.info.edge` | `--status-info-edge` | `Color.statusInfoEdge` | `#1f5fa8` | `#6fa8e6` | A info shape on a track, a border or a surface: a progress fill, an outline, an icon alone. The solid colour in light and dark; with Increase contrast darker in light and paler in dark, so it keeps 3:1 on border.default. |
 
 ## severity
 
