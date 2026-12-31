@@ -39,7 +39,7 @@ Copper is lighter than the ember it replaced, so the accent works as a fill and 
 
 Read on the main branch of both on 2026-12-31. Three checks keep it so: `tests/accent-copper.test.mjs` here (no token points at either), `tests/accent-edge-shapes.test.mjs` in Meridian (no fill, border, stroke or text outside a gradient) and `scripts/check-colors.sh` in Glamor (no view names them). A shape takes `accent.edge`.
 
-With Increase contrast (`prefers-contrast: more`) the border ground becomes the control edge (`#948A74` light, `#7C725E` dark), where the copper edge reads only 1.34 and 1.75. So `accent.edge` has its own values in that mode: the accent at lightness 0.36 in light (`#443B32` with the copper) and 0.885 in dark (`#EED4B9`). They follow `--accent`, so an olive product gets an olive edge. The edge turns neutral brown or tan there with the copper, and in dark it is visible against the copper fill, which is the point of the mode. Measured, 3:1 needed:
+With Increase contrast (`prefers-contrast: more`) the border ground becomes the control edge (`#948A74` light, `#7C725E` dark), where the copper edge reads only 1.34 and 1.75. So `accent.edge` has its own values in that mode: the accent at lightness 0.36 in light (`#443B32` with the copper) and 0.885 in dark (`#EED4B9`). They follow `--accent`, so the edge keeps the hue of the product's accent, faintly in light. The edge turns neutral brown or tan there with the copper, and in dark it is visible against the copper fill, which is the point of the mode. Measured, 3:1 needed:
 
 | Ground | Light | Dark | Light, increased | Dark, increased |
 |---|---|---|---|---|

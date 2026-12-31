@@ -157,7 +157,7 @@ More in [status.md](status.md).
 | `status.info.text` | `--status-info-text` | `Color.statusInfoText` | `#1f5fa8` | `#6fa8e6` | Info text and icons: 4.5:1 on the tint, the card and the page. |
 | `status.info.solid` | `--status-info-solid` | `Color.statusInfoSolid` | `#1f5fa8` | `#6fa8e6` | Solid info fill (a filled badge, a dot, a bar). |
 | `status.info.on-solid` | `--status-info-on-solid` | `Color.statusInfoOnSolid` | `#ffffff` | `#1e1a14` | Text and icons on the solid info fill. |
-| `status.info.edge` | `--status-info-edge` | `Color.statusInfoEdge` | `#1f5fa8` | `#6fa8e6` | A info shape on a track, a border or a surface: a progress fill, an outline, an icon alone. The solid colour in light and dark; with Increase contrast darker in light and paler in dark, so it keeps 3:1 on border.default. |
+| `status.info.edge` | `--status-info-edge` | `Color.statusInfoEdge` | `#1f5fa8` | `#6fa8e6` | An info shape on a track, a border or a surface: a progress fill, an outline, an icon alone. The solid colour in light and dark; with Increase contrast darker in light and paler in dark, so it keeps 3:1 on border.default. |
 
 ## severity
 
